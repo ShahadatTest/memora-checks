@@ -43,7 +43,9 @@ Official framework APIs: [LangChain BaseRetriever](https://reference.langchain.c
 
 ## Promptfoo and DeepEval: reuse your existing evaluations
 
-[Local interoperability example](paired_framework_exports.py). These two bridges validate the documented export/observation contracts against synthetic fixtures using Memora Checks 0.1.3. **Native Promptfoo and DeepEval execution has not yet been verified.** They are examples, not official integrations or plugins.
+[Local interoperability example](paired_framework_exports.py). These two bridges validate the documented export/observation contracts against synthetic fixtures using Memora Checks 0.1.3. **Native synthetic interoperability verified 2026-12-16** with Promptfoo 0.128.0 and DeepEval 4.3.7, using the published Memora Checks 0.1.3 SDK. Both jobs completed successfully: [public run and logs](https://github.com/danielfullsite/memora-checks/actions/runs/49924934727). Promptfoo executed a deterministic local script provider and emitted real JSONL files; DeepEval instantiated native LLMTestCase objects with structured source IDs. Both detected one new regression despite equal 2/3 accuracy and accepted the repaired 3/3 version. See [native smoke source](native_framework_smoke.py). No grading model, API key, hosted evaluation service, or customer data used. This is version-scoped synthetic compatibility, not partner certification, production correctness or proof of adoption.
+
+These are examples, not official integrations or plugins.
 
 Run the zero-model, zero-network contract demonstration with the installed Memora Checks SDK alone:
 
