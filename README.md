@@ -8,6 +8,22 @@ Memora Checks is a standalone, local evaluation SDK and CLI for developers build
 
 Why compare pairs? An aggregate accuracy score can stay unchanged even while a previously correct result becomes wrong.
 
+## Memora AI Knowledge Challenge
+
+**Can your AI knowledge survive an update?**
+
+Take the free challenge with your own RAG application, knowledge assistant, or support agent. The goal is not a higher average score: it is to verify that a previously correct retrieval still works after a knowledge change.
+
+1. Reproduce the synthetic example below locally (no account or model API required for the file comparison).
+2. Select a handful of authorized, representative questions from your application and record the expected stable document IDs or abstention.
+3. Compare a reviewed baseline with a candidate after a document, policy, retriever, or index update. Keep labels and question order fixed.
+4. Investigate any new misses, fix the candidate, and rerun the same cases. Repeat on your next knowledge update.
+5. Optionally [share your sanitized aggregate results](https://github.com/danielfullsite/memora-checks/issues/new): framework, number of labeled cases, baseline/candidate totals, new regressions, fixes, and whether you reran. Do not include questions, documents, credentials, user information, private repository links, or raw outputs. Feedback is voluntary and public.
+
+A result of zero regressions is equally useful; there is no prize, leaderboard, or requirement to find a failure. This challenge is about paired retrieval checks, not evaluating generated answers, guaranteeing production reliability, or comparing different teams' accuracy. The synthetic example is reproducible, but is not an independent benchmark. The standalone SDK and CLI are Apache-2.0; proprietary Memora Core and Cloud are not included.
+
+**Update knowledge. Detect regressions. Ship with confidence.**
+
 ## Reproduce a regression in minutes (free, local)
 
 No Memora account, hosted backend, model API or runtime dependency is required for local checks. Choose Node.js 20+ or Python 3.10+ in a fresh project or environment.
