@@ -4,13 +4,27 @@
 
 ## Install and reproduce
 
-Clone this public SDK repository over HTTPS and run from its root:
+Clone this public SDK repository over HTTPS and run from its root. For a fresh Python 3.11 environment, choose **only** the framework you use.
+
+**LangChain**
 ```bash
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install memora-checks==0.1.3 langchain-core==1.9.5 llama-index-core==0.14.26
-LANGSMITH_TRACING=false LANGCHAIN_TRACING_V2=false python examples/framework_retrieval.py
+python3.11 -m venv .venv-langchain
+source .venv-langchain/bin/activate
+python -m pip install --only-binary=:all: memora-checks==0.1.3 langchain-core==1.9.5
+LANGSMITH_TRACING=false LANGCHAIN_TRACING_V2=false python examples/framework_retrieval.py --framework langchain
 ```
+
+**LlamaIndex**
+```bash
+python3.11 -m venv .venv-llamaindex
+source .venv-llamaindex/bin/activate
+python -m pip install --only-binary=:all: memora-checks==0.1.3 llama-index-core==0.14.26
+python examples/framework_retrieval.py --framework llamaindex
+```
+
+Already using either framework? In your application's existing environment, install only `memora-checks==0.1.3` and reuse your existing retriever. Keep your framework version unchanged and validate compatibility with your environment. You do not need to clone this repository if you write your own callback using `memora_checks.collect` and `memora_checks.check`.
+
+If both compatible frameworks are installed, use `--framework both` (or omit the option). The single-framework runs explicitly verified that the other framework was absent. All three isolated jobs and the original default invocation passed: [public CI evidence, Dec 16, 2026](https://github.com/danielfullsite/memora-checks/actions/runs/49927743044). This verifies pinned native APIs and synthetic cases, not an external production deployment.
 
 [PyPI](https://pypi.org/project/memora-checks/0.1.3/) · [npm](https://www.npmjs.com/package/memora-checks) · [GitHub Marketplace action](https://github.com/marketplace/actions/memora-release-gate)
 
