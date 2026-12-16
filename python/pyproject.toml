@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "memora-checks"
+version = "0.1.3"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+description = "Paired regression checks for agent memory retrieval"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = []
+keywords = ["ai-agents", "rag", "retrieval", "regression-testing", "evaluation"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3 :: Only",
+    "Topic :: Software Development :: Testing",
+]
+
+[project.urls]
+Homepage = "https://memora.services"
+Documentation = "https://memora.services/developers"
+Source = "https://github.com/danielfullsite/memora-checks"
+"GitHub Actions" = "https://memora.services/github"
+
+[project.scripts]
+memora-checks = "memora_checks.__main__:main"
+
+[tool.setuptools]
+packages = ["memora_checks"]
+
+[tool.setuptools.package-data]
+memora_checks = ["py.typed"]
