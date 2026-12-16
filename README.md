@@ -24,6 +24,20 @@ A result of zero regressions is equally useful; there is no prize, leaderboard, 
 
 **Update knowledge. Detect regressions. Ship with confidence.**
 
+## Choose your existing stack
+
+Already have retrieval evaluations? Keep them. Memora only compares the same reviewed cases across two knowledge versions.
+
+| Your existing stack | Start here |
+| --- | --- |
+| LangChain | [Independent LangChain installation](examples/README.md#install-and-reproduce) |
+| LlamaIndex | [Independent LlamaIndex installation](examples/README.md#install-and-reproduce) |
+| Promptfoo | [Reuse local JSONL exports](examples/README.md#promptfoo-check-a-local-jsonl-export) |
+| DeepEval | [Reuse retrieved source IDs](examples/README.md#deepeval-compare-actual-retrieved-source-ids) |
+| Other frameworks / raw JSON | [Own-project CLI check](#your-first-own-project-check) |
+
+If your application already has its retriever and evaluation dependencies installed, add only the Memora Checks package for your language. The file comparison runs locally without a model API or Memora account. The examples use pinned, separately tested framework versions; verify your own version before enforcing a release gate.
+
 ## Reproduce a regression in minutes (free, local)
 
 No Memora account, hosted backend, model API or runtime dependency is required for local checks. Choose Node.js 20+ or Python 3.10+ in a fresh project or environment.
