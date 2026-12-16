@@ -4,21 +4,15 @@ Compare a candidate retrieval run to an approved baseline. Fail the build when a
 
 The Node.js 20+ ES module ships with TypeScript declarations and the `memora-check` command. It has no runtime dependencies. Checks on existing files run locally without a server, model or account.
 
-[Try the interactive example](https://memora.services/start?lang=en) · [Guía en español](https://memora.services/start?lang=es) · [GitHub Actions](https://memora.services/github)
+[Source quickstart and feedback](../README.md) · [Standalone GitHub Action](https://github.com/danielfullsite/memora-action)
 
-## Install
+## Install from public source
 
-Install version 0.1.2 directly from Memora. From source, run `node scripts/pack-checks.js` inside `cloud` and use the file in `dist`. Commit the lockfile to pin the archive.
-
-```sh
-npm install --save-dev https://memora.services/memora-checks-0.1.2.tgz
-```
-
-For an offline installation, save the file first and run `npm install --offline --ignore-scripts --save-dev ./memora-checks-0.1.2.tgz` in the download folder. The [0.1.1 archive](https://memora.services/memora-checks-0.1.1.tgz) remains available for existing projects.
+Use the [root quickstart](../README.md) to clone the independent public repository. Run the CLI directly with `node javascript/cli/check.js` from the root. For local package use, run `npm install --offline --ignore-scripts --save-dev /absolute/path/to/memora-checks/javascript` in your application. Official registry publication of 0.1.3 is not verified.
 
 ## Try a known regression
 
-Create two UTF-8 CSV files. The candidate retrieves a note when it should abstain. It also fixes one previous mistake. Both versions score 2/3.
+From the `javascript` directory of the cloned repository, create two UTF-8 CSV files. The candidate retrieves a note when it should abstain. It also fixes one previous mistake. Both versions score 2/3.
 
 **baseline.csv**
 
@@ -39,7 +33,7 @@ Who is my manager?,manager,manager
 ```
 
 ```sh
-npx --offline memora-check baseline.csv candidate.csv --max-regressions 0 --json
+node cli/check.js baseline.csv candidate.csv --max-regressions 0 --json
 ```
 
 The command exits 1 because the candidate returned the city for a rent question. For this exercise, replace **candidate.csv** with the simulated output of a corrected agent. The rent question now has an empty result and the manager answer stays correct.
@@ -54,7 +48,7 @@ Who is my manager?,manager,manager
 Run the same command with the original baseline and policy.
 
 ```sh
-npx --offline memora-check baseline.csv candidate.csv --max-regressions 0 --json
+node cli/check.js baseline.csv candidate.csv --max-regressions 0 --json
 ```
 
 The command exits 0 with 3/3 correct and zero regressions. For a real agent, fix retrieval and regenerate the candidate from the agent's actual responses. Keep the expected answers and baseline unchanged.
@@ -69,7 +63,7 @@ The CLI also accepts JSON arrays or objects containing a `cases` array, includin
 
 ## SDK
 
-Save this example in `check.mjs` and run `node check.mjs`. Replace the map lookup with your own retriever.
+After installing the local SDK in your application, save this example in `check.mjs` and run `node check.mjs`. Replace the map lookup with your own retriever.
 
 ```js
 import { check, collect, summarize } from "memora-checks";
@@ -107,7 +101,7 @@ Returns the same aggregate fields as CLI `--json`. The counts include answerable
 
 ## GitHub Actions
 
-Commit your approved baseline and use your project’s test command to generate the candidate on every pull request. In a job with checkout and Node.js 20+ configured, add these steps. Replace `npm run collect` with your own candidate generation command.
+Commit your approved baseline and use your project’s test command to generate the candidate on every pull request. In a job with checkout, the SDK installed from reviewed source, and Node.js 20+ configured, add these steps. Replace `npm run collect` with your own candidate generation command.
 
 ```yaml
 - run: npm ci
@@ -125,8 +119,8 @@ The optional **Review counts in Memora** link in that Markdown opens an editable
 | 1    | One or both thresholds missed                                           |
 | 2    | Invalid input, bad arguments, incompatible cases or summary write error |
 
-To check the archived sample from the `cloud` directory, run `node cli/check.js public/bm25.json public/example.json --max-regressions 0 --min-accuracy 75`. The candidate scores 47/60 with 14 fixes and 6 regressions. The zero-regression policy blocks that change and the command exits 1.
+Run the synthetic example in the [root quickstart](../README.md) for a reproducible paired comparison.
 
 ## License
 
-This standalone distribution is licensed under Apache-2.0; see LICENSE and NOTICE. Hosted Memora services and proprietary modules are not included. Version 0.1.3 is the Apache-2.0 distribution. The existing public 0.1.2 download instructions above refer to the previous distribution.
+This standalone distribution is licensed under Apache-2.0; see LICENSE and NOTICE. Hosted Memora services and proprietary modules are not included. Version 0.1.3 is the Apache-2.0 distribution. Official registry publication has not been verified.
