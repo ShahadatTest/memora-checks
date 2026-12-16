@@ -40,3 +40,60 @@ Use the `llamaindex_callback` adapter with your own retriever implementing `retr
 The script asserts both expected decisions; its exit 0 means the demonstration succeeded, not that every candidate passed. This checks top-1 identity and abstention, not answer correctness, ranking beyond top-1, or general safety. Three synthetic questions are not enough to certify a real application. No official LangChain/LlamaIndex partnership is implied.
 
 Official framework APIs: [LangChain BaseRetriever](https://reference.langchain.com/python/langchain-core/retrievers/BaseRetriever) and [LlamaIndex custom retrievers](https://docs.llamaindex.ai/en/stable/examples/query_engine/CustomRetrievers/).
+
+## Promptfoo and DeepEval: reuse your existing evaluations
+
+[Local interoperability example](paired_framework_exports.py). These two bridges validate the documented export/observation contracts against synthetic fixtures using Memora Checks 0.1.3. **Native Promptfoo and DeepEval execution has not yet been verified.** They are examples, not official integrations or plugins.
+
+Run the zero-model, zero-network contract demonstration with the installed Memora Checks SDK alone:
+
+```sh
+python examples/paired_framework_exports.py
+```
+
+Expected: both bridges detect the equal-accuracy regression, accept the repaired version and reject incomplete or duplicated observations. The example has eleven assertions; exit 0 means the demonstration succeeded, not that your application passed.
+
+### Promptfoo: check a local JSONL export
+
+Use the [documented JSONL output](https://www.promptfoo.dev/docs/configuration/outputs/) with exactly one prompt/provider result per test case and the same ordered, reviewed labels across versions. Set up your own local provider to emit this explicit JSON object as its output (it may be JSON text):
+
+```json
+{"question":"returns","knowledge_id":"returns:v2"}
+```
+
+Use `null` for a recorded abstention, not a failed provider call. Do not treat an answer, a grade or an arbitrary chunk of text as a stable knowledge ID. Export the actual retrieved first source ID from your development pipeline. Keep the reviewed expected source IDs independent of the provider. Use previously captured exports if available; no Promptfoo run is needed to compare files. If you generate a new export, use a local provider and avoid paid assertions, disable telemetry/sharing, and keep data local.
+
+From the repository root with the SDK installed:
+
+```python
+from examples.paired_framework_exports import read_promptfoo_jsonl, from_promptfoo_jsonl, compare
+
+labels = [{"question": "returns", "expected": "returns:v2"}]  # replace with reviewed cases
+baseline = from_promptfoo_jsonl(labels, read_promptfoo_jsonl("baseline.jsonl"))
+candidate = from_promptfoo_jsonl(labels, read_promptfoo_jsonl("candidate.jsonl"))
+report = compare(baseline, candidate, min_accuracy=100)  # choose a reviewed threshold
+print(report.to_dict())
+raise SystemExit(0 if report.passed else 1)
+```
+
+Pin and validate your actual Promptfoo version before using this bridge. Its export must include `testIdx` and `response.output`. Missing, duplicate, mismatched or error observations fail explicitly; use one evaluation per version, not a mix of providers. The local bridge does not prove the provenance or freshness of the input file.
+
+### DeepEval: compare actual retrieved source IDs
+
+The [DeepEval test case contract](https://deepeval.com/docs/evaluation-test-cases) describes structured retrieval context with a `source` field. Populate that field with your own reviewed stable source/version ID when creating test cases from your retrieval pipeline. Plain context strings alone are insufficient for identity comparisons.
+
+```python
+from examples.paired_framework_exports import from_deepeval_cases, compare
+
+# labels: reviewed list of question/expected source-ID rows
+# baseline_cases and candidate_cases: your existing populated LLMTestCase lists
+baseline = from_deepeval_cases(labels, baseline_cases)
+candidate = from_deepeval_cases(labels, candidate_cases)
+report = compare(baseline, candidate, min_accuracy=YOUR_REVIEWED_THRESHOLD)
+print(report.to_dict())
+raise SystemExit(0 if report.passed else 1)
+```
+
+An observed empty list counts as abstention; missing context or an unlabeled first source is invalid. Do not instantiate a paid model or run DeepEval grading solely for this check. The bridge compares top-1 identity, not the correctness of generated answers, and complements rather than replaces your existing metrics. Pin and test your actual DeepEval version before relying on the bridge.
+
+On the next distinct knowledge update, repeat the same paired check and preserve the reviewed baseline until your release decision. [Share optional sanitized milestone feedback](https://github.com/danielfullsite/memora-checks/issues/4), never prompts, documents, IDs, credentials or raw results.
