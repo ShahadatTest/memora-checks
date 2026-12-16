@@ -2,17 +2,11 @@
 
 Catch newly incorrect memory lookups after changing an agent, even when overall accuracy improves. Python 3.10 or newer, no runtime dependencies. The check runs locally and requires no account.
 
-[Try the interactive example](https://memora.services/start?lang=en) · [Guía en español](https://memora.services/start?lang=es) · [GitHub Actions](https://memora.services/github)
+[Source quickstart and feedback](../README.md) · [Standalone GitHub Action](https://github.com/danielfullsite/memora-action)
 
-## Install
+## Run from public source
 
-Install version 0.1.2 directly from Memora. Use a Python virtual environment.
-
-```sh
-python -m pip install https://memora.services/memora_checks-0.1.2-py3-none-any.whl
-```
-
-For an offline installation, save the file first and run `python -m pip install --no-index ./memora_checks-0.1.2-py3-none-any.whl` in the download folder. The [0.1.1 archive](https://memora.services/memora_checks-0.1.1-py3-none-any.whl) remains available for existing projects.
+Clone the independent repository using the [root quickstart](../README.md). From its `python` directory, run `python3 -m memora_checks`. For SDK use from another directory, add the reviewed local `python` directory to your Python import path. No registry installation is required for this example; official publication of 0.1.3 is not verified.
 
 ## Check your retriever
 
@@ -60,16 +54,7 @@ Exit status **0** means both thresholds passed, **1** means at least one failed,
 
 The GitHub summary includes a **Review counts in Memora** link. Its URL fragment contains only the total, baseline and candidate correct counts, wins, losses and both thresholds. Anyone can edit these numbers, so use the CI job result to verify the outcome. The CLI makes no network requests. Opening the link loads the web app in your browser.
 
-After checkout, Python setup and generation of your retrieval logs, install the same direct download and compare both versions.
-
-```yaml
-- name: Install Memora Checks
-  run: python -m pip install https://memora.services/memora_checks-0.1.2-py3-none-any.whl
-- name: Compare retrieval runs
-  run: >
-    python -m memora_checks baseline.json candidate.json
-    --max-regressions 0 --min-accuracy 75 --json --github-summary
-```
+For CI, use the reviewed local source on the runner and generate your own candidate. Run the command above with the package on Python's import path.
 
 ## Interpret the result
 
@@ -84,8 +69,8 @@ After checkout, Python setup and generation of your retrieval logs, install the 
 
 ## Develop
 
-From `sdk/python`, use `python -m unittest discover -s tests -v`. The optional reference test compares the bundled browser fixtures when present. Build the wheel with `python -m pip wheel . --no-deps --wheel-dir dist`.
+Run the [root synthetic example](../README.md) from the public source. Build the wheel with `python -m pip wheel . --no-deps --wheel-dir dist`.
 
 ## License
 
-This standalone distribution is licensed under Apache-2.0; see LICENSE and NOTICE. Hosted Memora services and proprietary modules are not included. Version 0.1.3 is the Apache-2.0 distribution. The existing public 0.1.2 download instructions above refer to the previous distribution.
+This standalone distribution is licensed under Apache-2.0; see LICENSE and NOTICE. Hosted Memora services and proprietary modules are not included. Version 0.1.3 is the Apache-2.0 distribution. Official registry publication has not been verified.
