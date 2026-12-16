@@ -74,9 +74,32 @@ Expected result: baseline 2/3, candidate 2/3, one fix, one regression, exit code
 
 ## Try your own application
 
-1. Choose a handful of representative, authorized questions and expected stable document IDs.
-2. Capture outputs from a reviewed baseline and the proposed version, keeping question order and expectations fixed.
-3. Compare locally. Investigate new misses and regenerate the candidate after fixing the retriever.
+### Your first own-project check
+
+After reproducing the synthetic example above:
+
+1. Choose 5–10 representative questions from your own development environment for which you have permission to run tests. Review the expected stable document ID for each question (or `null` if retrieval should abstain). This small set is a starting point, not a comprehensive benchmark.
+2. Run the questions against your current, reviewed knowledge base. Export the expected and actual first document IDs in the JSON format above as `baseline.json`. Keep this baseline locally and do not overwrite it when changing the knowledge base.
+3. Update a document, policy or index in a test environment. Run the same questions with the same labels and order against the proposed version. Export the new actual IDs as `candidate.json`.
+4. Run one of these commands using the installed package:
+
+```sh
+python -m memora_checks baseline.json candidate.json --max-regressions 0 --json
+```
+
+```sh
+./node_modules/.bin/memora-check baseline.json candidate.json --max-regressions 0 --json
+```
+
+Exit 0 means your configured thresholds pass; exit 1 means at least one threshold fails; exit 2 means invalid input or another local CLI error. Inspect baseline accuracy as well as regressions: no new regressions does not mean all cases are correct. Choose a minimum accuracy threshold appropriate for your reviewed test set using `--min-accuracy` (0–100).
+
+Keep both files local. If a previously correct case fails, investigate the candidate, fix it and rerun the same comparison. If the revised knowledge intentionally changes the correct answer, review and version that label change separately; do not silently relabel the paired test to make a regression disappear.
+
+### Make the check part of your next release
+
+On your next distinct knowledge update, repeat the comparison before releasing. Only promote a reviewed candidate to the new baseline after the release decision. Keep the reviewed label set and baseline version associated with that decision. Once the local workflow is reliable, run the same command as part of your CI tests and verify that nonzero exit codes fail the job before depending on it as a release gate. A passing retrieval check is only one condition for release; generated-answer quality and other application tests still matter.
+
+Need help? [Join the Challenge support thread](https://github.com/danielfullsite/memora-checks/issues/4). Optionally report which milestone you reached: installation, synthetic example, first own-project comparison, a second distinct knowledge update, or a verified CI check. Share aggregate counts only and omit project-identifying details if you prefer. You do not need to post anything to use the local CLI.
 
 Do not commit actual customer data or evaluation records to this public repository. Your own retrieval callback may make external requests; the local file comparison does not require any.
 
