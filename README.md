@@ -18,7 +18,7 @@ Take the free challenge with your own RAG application, knowledge assistant, or s
 2. Select a handful of authorized, representative questions from your application and record the expected stable document IDs or abstention.
 3. Compare a reviewed baseline with a candidate after a document, policy, retriever, or index update. Keep labels and question order fixed.
 4. Investigate any new misses, fix the candidate, and rerun the same cases. Repeat on your next knowledge update.
-5. Optionally [share your sanitized aggregate results](https://github.com/danielfullsite/memora-checks/issues/new): framework, number of labeled cases, baseline/candidate totals, new regressions, fixes, and whether you reran. Do not include questions, documents, credentials, user information, private repository links, or raw outputs. Feedback is voluntary and public.
+5. Optionally [share your sanitized aggregate results in the Challenge support thread](https://github.com/danielfullsite/memora-checks/issues/4): framework, number of labeled cases, baseline/candidate totals, new regressions, fixes, and whether you reran. Do not include questions, documents, credentials, user information, private repository links, or raw outputs. Feedback is voluntary and public.
 
 A result of zero regressions is equally useful; there is no prize, leaderboard, or requirement to find a failure. This challenge is about paired retrieval checks, not evaluating generated answers, guaranteeing production reliability, or comparing different teams' accuracy. The synthetic example is reproducible, but is not an independent benchmark. The standalone SDK and CLI are Apache-2.0; proprietary Memora Core and Cloud are not included.
 
