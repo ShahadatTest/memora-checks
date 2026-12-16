@@ -105,7 +105,7 @@ Do not commit actual customer data or evaluation records to this public reposito
 
 - [JavaScript SDK and CLI](javascript/README.md)
 - [Python SDK and CLI](python/README.md)
-- [Framework examples: LangChain, LlamaIndex, Promptfoo, DeepEval](examples/README.md) — LangChain/LlamaIndex synthetic native examples; Promptfoo/DeepEval local contract examples, native execution pending.
+- [Framework examples: LangChain, LlamaIndex, Promptfoo, DeepEval](examples/README.md) — Native synthetic examples verified for all four frameworks; see pinned versions and scope in examples.
 - [Standalone GitHub Action](https://github.com/danielfullsite/memora-action)
 
 **Release 0.1.3:** npm and PyPI list the standalone packages. GitHub Marketplace listing is not confirmed. The published release supports local paired retrieval evaluation; this does not certify agent performance in production.
