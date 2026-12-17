@@ -126,3 +126,13 @@ raise SystemExit(0 if report.passed else 1)
 An observed empty list counts as abstention; missing context or an unlabeled first source is invalid. Do not instantiate a paid model or run DeepEval grading solely for this check. The bridge compares top-1 identity, not the correctness of generated answers, and complements rather than replaces your existing metrics. Pin and test your actual DeepEval version before relying on the bridge.
 
 On the next distinct knowledge update, repeat the same paired check and preserve the reviewed baseline until your release decision. [Share optional sanitized milestone feedback](https://github.com/danielfullsite/memora-checks/issues/4), never prompts, documents, IDs, credentials or raw results.
+
+## Can RAG lose evidence if Recall@2 and MRR stay flat?
+
+Memora hidden evidence v1 enumerates 36 retrieval runs and all 1,260 ordered pairs of different runs. Run [the Python script](hidden_losses.py) with `python examples/hidden_losses.py` from the repository root. Only the standard library is required.
+
+Each of two queries requires both of its own sources (AB or CD). Rank two distinct IDs from those two and one irrelevant X. For each query compare the old required IDs found with the new ones. Flag a loss if any previously retrieved required ID disappears, even if another required ID replaces it.
+
+Of 896 pairs with a loss, 168 preserve all four averages at k=2 (recall, hit rate, fraction with both sources and mean reciprocal rank). In 64 of those 168 a query's recall drops. In the other 104 the identity of evidence changes without a per-query recall drop. Hit rate is always 1 by construction. These counts describe an exhaustive synthetic fixture, with no estimate of production prevalence or answer quality.
+
+[Inspect the four example rows](https://memora.services/rag-retrieval-metrics?case=support#hidden-evidence). For real exports, keep query IDs and labels fixed across builds and compare parent source IDs before generation. Use the framework notebooks above to obtain ranked results.
