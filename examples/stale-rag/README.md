@@ -22,6 +22,13 @@ node benchmark.mjs fixed.json
 
 Keep a reviewed current and retired ID, use versioned identifiers, and rerun after each rebuild. Set k to the context depth and compare actual post-filter results. An exact ID test cannot detect paraphrases or multiple retired versions.
 
+## Test stale retrieval after reindexing in LangChain or LlamaIndex
+
+Run one synthetic failure and its fix with no model key. Then use your own retriever locally and repeat after a rebuild. Keep private data out of hosted notebooks.
+
+- [LangChain notebook](https://github.com/danielfullsite/memora-checks/blob/main/examples/stale-rag/langchain-reindex.ipynb) · [Open in Colab](https://colab.research.google.com/github/danielfullsite/memora-checks/blob/main/examples/stale-rag/langchain-reindex.ipynb)
+- [LlamaIndex notebook](https://github.com/danielfullsite/memora-checks/blob/main/examples/stale-rag/llamaindex-reindex.ipynb) · [Open in Colab](https://colab.research.google.com/github/danielfullsite/memora-checks/blob/main/examples/stale-rag/llamaindex-reindex.ipynb)
+
 ## LangChain and LlamaIndex
 
 In an isolated Python environment, run the adapter test with the versions used for this example.
