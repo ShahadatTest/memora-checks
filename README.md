@@ -1,6 +1,8 @@
 # Memora Checks — retrieval regression testing for AI applications
 
 **Catch retrieval regressions that averages hide.**
+**Testing your own index?** [Save one real retrieval and check it after reindexing](examples/reindex/). Local Python, no dependencies. [Get help or report a result](https://github.com/danielfullsite/memora-checks/issues/4).
+
 
 Test your AI agent's memory and retrieval behavior before you ship changes.
 

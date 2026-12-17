@@ -1,0 +1,6 @@
+[
+  {"case":"rewrite","required":["contract"],"retrieved":[]},
+  {"case":"move-out","forbidden":["retired"],"retrieved":["other","retired"]},
+  {"case":"shift","required":["fnOne"],"retrieved":["fnOne"],"anchors_valid":false},
+  {"case":"claim","required":["reviewed"],"retrieved":["reviewed","decoy"]}
+]
