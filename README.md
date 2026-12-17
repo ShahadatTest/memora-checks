@@ -8,6 +8,16 @@ Memora Checks is a standalone, local evaluation SDK and CLI for developers build
 
 Why compare pairs? An aggregate accuracy score can stay unchanged even while a previously correct result becomes wrong.
 
+## Free Memora Skills
+
+Two agents can cite the latest policy and still give yesterday’s answer. Try three local skills in Claude Code, Codex, Cursor or a compatible client. No Memora account or model key needed for the included examples.
+
+- [Check](skills/memora-check/SKILL.md) finds a source regression or a missed abstention.
+- [Impact](skills/memora-impact/SKILL.md) shows which agents still return an old value after a knowledge change.
+- [Protect](skills/memora-protect/SKILL.md) keeps a reviewed source expectation for the next version.
+
+[Install and try the examples](skills/README.md) · [Guía en español](skills/README.es.md) · [Use in GitHub Actions](skills/github-actions.md)
+
 ## Memora AI Knowledge Challenge
 
 **Can your AI knowledge survive an update?**

@@ -1,0 +1,8 @@
+[
+  {
+    "id": "returns",
+    "expected": "policy-v2",
+    "baseline": "policy-v2",
+    "candidate": "policy-v1"
+  }
+]

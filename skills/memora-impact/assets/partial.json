@@ -1,0 +1,115 @@
+{
+  "schema": "memora.impact.v1",
+  "from": {
+    "schema": "memora.knowledge.v1",
+    "revision": 1,
+    "parent": null,
+    "entries": [
+      {
+        "id": "returns",
+        "source": "policy-v1",
+        "value": "14_days"
+      },
+      {
+        "id": "shipping",
+        "source": "delivery-v1",
+        "value": "48_hours"
+      }
+    ],
+    "digest": "5b78da3e03017ab27e5cb5000e6c4c7bf75d18a1088a60c41f98eff4ad6d3db3"
+  },
+  "to": {
+    "schema": "memora.knowledge.v1",
+    "revision": 2,
+    "parent": "5b78da3e03017ab27e5cb5000e6c4c7bf75d18a1088a60c41f98eff4ad6d3db3",
+    "entries": [
+      {
+        "id": "returns",
+        "source": "policy-v2",
+        "value": "30_days"
+      },
+      {
+        "id": "shipping",
+        "source": "delivery-v1",
+        "value": "48_hours"
+      }
+    ],
+    "digest": "4a47c601c443c3dbaf3b5ea3f3c0fe6924de23721b0b44d84c4b29fd7eefd0ab"
+  },
+  "before": [
+    {
+      "schema": "memora.observation.v1",
+      "agent": "Soporte",
+      "revision": 1,
+      "digest": "5b78da3e03017ab27e5cb5000e6c4c7bf75d18a1088a60c41f98eff4ad6d3db3",
+      "results": [
+        {
+          "id": "returns",
+          "source": "policy-v1",
+          "value": "14_days"
+        },
+        {
+          "id": "shipping",
+          "source": "delivery-v1",
+          "value": "48_hours"
+        }
+      ]
+    },
+    {
+      "schema": "memora.observation.v1",
+      "agent": "Ventas",
+      "revision": 1,
+      "digest": "5b78da3e03017ab27e5cb5000e6c4c7bf75d18a1088a60c41f98eff4ad6d3db3",
+      "results": [
+        {
+          "id": "returns",
+          "source": "policy-v1",
+          "value": "14_days"
+        },
+        {
+          "id": "shipping",
+          "source": "delivery-v1",
+          "value": "48_hours"
+        }
+      ]
+    }
+  ],
+  "after": [
+    {
+      "schema": "memora.observation.v1",
+      "agent": "Soporte",
+      "revision": 2,
+      "digest": "4a47c601c443c3dbaf3b5ea3f3c0fe6924de23721b0b44d84c4b29fd7eefd0ab",
+      "results": [
+        {
+          "id": "returns",
+          "source": "policy-v2",
+          "value": "30_days"
+        },
+        {
+          "id": "shipping",
+          "source": "delivery-v1",
+          "value": "48_hours"
+        }
+      ]
+    },
+    {
+      "schema": "memora.observation.v1",
+      "agent": "Ventas",
+      "revision": 2,
+      "digest": "4a47c601c443c3dbaf3b5ea3f3c0fe6924de23721b0b44d84c4b29fd7eefd0ab",
+      "results": [
+        {
+          "id": "returns",
+          "source": "policy-v2",
+          "value": "14_days"
+        },
+        {
+          "id": "shipping",
+          "source": "delivery-v1",
+          "value": "48_hours"
+        }
+      ]
+    }
+  ]
+}
