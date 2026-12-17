@@ -145,9 +145,9 @@ Do not commit actual customer data or evaluation records to this public reposito
 - [JavaScript SDK and CLI](javascript/README.md)
 - [Python SDK and CLI](python/README.md)
 - [Framework examples: LangChain, LlamaIndex, Promptfoo, DeepEval](examples/README.md) — Native synthetic examples verified for all four frameworks; see pinned versions and scope in examples.
-- [Standalone GitHub Action](https://github.com/danielfullsite/memora-action)
+- [Standalone GitHub Action](https://github.com/danielfullsite/memora-action) · [GitHub Marketplace listing](https://github.com/marketplace/actions/memora-release-gate)
 
-**Release 0.1.3:** npm and PyPI list the standalone packages. GitHub Marketplace listing is not confirmed. The published release supports local paired retrieval evaluation; this does not certify agent performance in production.
+**Releases:** npm and PyPI list the standalone SDKs at 0.1.3. The Action is listed on GitHub Marketplace as a prerelease; the separate [Action v0.2.0 prerelease](https://github.com/danielfullsite/memora-action/releases/tag/v0.2.0) adds ranked baseline/candidate comparison. Check the Action repository for its current instructions and pin a reviewed commit. Local paired retrieval checks do not certify agent performance in production.
 
 Memora Checks is licensed under Apache-2.0. Memora Core and Cloud are proprietary and are not part of this public distribution. The local check tests retrieved IDs and abstention, not generated-answer quality, general AI safety or policy correctness.
 
