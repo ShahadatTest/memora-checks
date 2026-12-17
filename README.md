@@ -8,6 +8,12 @@ Memora Checks is a standalone, local evaluation SDK and CLI for developers build
 
 Why compare pairs? An aggregate accuracy score can stay unchanged even while a previously correct result becomes wrong.
 
+## Why does RAG still retrieve outdated documents?
+
+The current policy ranks first, but an obsolete revision reaches the model at rank two. Recall@2 is still 100%. [Compare your own ranked IDs locally](https://memora.services/rag-stale-documents?utm_source=github&utm_medium=referral&utm_campaign=stale_rag) · [Detector en español](https://memora.services/es/fuentes-obsoletas-rag?utm_source=github&utm_medium=referral&utm_campaign=stale_rag).
+
+[Run the Python or Node.js example](examples/stale-rag/) with a failing and a corrected fixture. Repeat after each reindex with LangChain or LlamaIndex. The example checks the top k results separately from the SDK’s first-result comparison.
+
 ## Free Memora Skills
 
 Two agents can cite the latest policy and still give yesterday’s answer. Try three local skills in Claude Code, Codex, Cursor or a compatible client. No Memora account or model key needed for the included examples.

@@ -6,6 +6,12 @@ The Node.js 20+ ES module ships with TypeScript declarations and the `memora-che
 
 [Source quickstart and feedback](../README.md) · [Standalone GitHub Action](https://github.com/danielfullsite/memora-action)
 
+## Why does RAG still retrieve outdated documents?
+
+The current policy ranks first, but an obsolete revision reaches the model at rank two. Recall@2 is still 100%. [Compare your own ranked IDs locally](https://memora.services/rag-stale-documents?utm_source=npm&utm_medium=referral&utm_campaign=stale_rag) · [Detector en español](https://memora.services/es/fuentes-obsoletas-rag?utm_source=npm&utm_medium=referral&utm_campaign=stale_rag).
+
+[Run the Python or Node.js example](https://github.com/danielfullsite/memora-checks/tree/main/examples/stale-rag) with a failing and a corrected fixture. Repeat after each reindex with LangChain or LlamaIndex. The example checks the top k results separately from the SDK’s first-result comparison.
+
 ## Install from npm
 
 ```sh
