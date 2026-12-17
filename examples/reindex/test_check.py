@@ -1,6 +1,7 @@
 import json
 import subprocess
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -22,6 +23,16 @@ class Checks(unittest.TestCase):
 
     def test_bad_input(self):
         self.assertEqual(self.run_check("after.json", "--k", "0").returncode, 2)
+
+    def test_duplicate_json_keys_are_rejected_without_disclosing_values(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "duplicate.json"
+            path.write_text('[{"case":"private-id","required":["a"],'
+                            '"retrieved":["a"],"retrieved":[]}]', encoding="utf8")
+            result = self.run_check(str(path), "--k", "1")
+            self.assertEqual(result.returncode, 2)
+            self.assertEqual(result.stdout, "")
+            self.assertNotIn("private-id", result.stderr)
 
     def test_private(self):
         r = self.run_check("before.json", "--k", "2")
