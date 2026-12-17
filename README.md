@@ -10,6 +10,12 @@ Memora Checks is a standalone, local evaluation SDK and CLI for developers build
 
 Why compare pairs? An aggregate accuracy score can stay unchanged even while a previously correct result becomes wrong.
 
+## Explore retrieval changes on public benchmarks
+
+[Reranking can hide regressions at the context cutoff](https://memora.services/benchmarks/recall-at-k.html?method=rerank&corpus=scifact&k=3&q=scifact-1363#explore). In this SciFact example, the first judged hit moves from rank 1 to 4: it stays in the top 10 but misses a three-document context. Change the limit to inspect the saved rankings.
+
+Across 623 SciFact and NFCorpus queries, reranking the same BM25 top ten preserved Recall@10 by design. Among 464 queries with at least one judged hit, the first hit moved down in 86 and up in 105; 24 lost their last judged hit in the top three and 44 gained one. The experiment uses MiniLM bi-encoder rescoring, not a cross-encoder; judgments may be incomplete, the cutoff is illustrative, and generated-answer quality was not measured. [Method and offline replay](https://github.com/danielfullsite/memora-checks/tree/c72bec7824c80ec981a060772556fe2c32eb6417/research/rank-v3).
+
 ## Test stale retrieval after reindexing in LangChain or LlamaIndex
 
 Run one synthetic failure and its fix with no model key. Then use your own retriever locally and repeat after a rebuild. Keep private data out of hosted notebooks.
