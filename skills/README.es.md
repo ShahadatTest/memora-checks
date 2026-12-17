@@ -46,4 +46,12 @@ PASS (0) indica coincidencia. FAIL (1) indica errores. HOLD (2) pide revisar evi
 
 El texto libre necesita un adaptador que lo traduzca a valores comprobables. Mantén conversaciones, datos personales y credenciales fuera de los archivos. Tu asistente puede procesar contexto de forma remota.
 
+## Usar Protect en GitHub
+
+[Descarga el kit de GitHub Actions](https://raw.githubusercontent.com/danielfullsite/memora-checks/main/skills/kits/memora-protect-github.zip) sin registro. Ábrelo en una carpeta vacía y revisa `MEMORA-GITHUB.es.md`.
+
+El kit incluye el comparador y una plantilla para el último commit de cada envío a `main`. Añade tu prueba aprobada y un adaptador que ejecute tu agente. El flujo compara fuentes después del envío. Para condicionar un despliegue a este resultado, configura esa dependencia por separado. Se aplican los límites y costos de GitHub.
+
+SHA-256 `68e44ec58f5c0cfe6bcc73b4212c7541d442d3008ff9c53c641b62a5db6a1c6c`
+
 [Cuéntanos si te sirvió](https://github.com/danielfullsite/memora-checks/issues/4) con datos agregados y sin datos de clientes. Indica si usaste casos propios y, después de otra actualización, si volviste a ejecutar la prueba. La participación es voluntaria y pública.

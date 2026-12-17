@@ -52,6 +52,14 @@ For [GitHub Actions](github-actions.md), verify the tested commit separately, us
 
 Free-text answers require an adapter that extracts reviewed aliases. These tools do not connect to models, automatically install a workflow, certify a release or send data to Memora. Your coding assistant may process its own context remotely. Use only data you are allowed to share with it.
 
+## Use Protect on GitHub
+
+[Download the GitHub Actions kit](https://raw.githubusercontent.com/danielfullsite/memora-checks/main/skills/kits/memora-protect-github.zip) without an account. Extract it in an empty folder and review `MEMORA-GITHUB.md`.
+
+The kit contains the checker and a workflow template for the final commit of each push to `main`. Add a reviewed test and an adapter that runs your agent. The workflow checks sources after the push. Configure deployment dependencies separately if a release must wait for this result. GitHub usage limits and fees apply.
+
+SHA-256 `68e44ec58f5c0cfe6bcc73b4212c7541d442d3008ff9c53c641b62a5db6a1c6c`
+
 ## Did this help on your next release?
 
 [Share optional, public feedback](https://github.com/danielfullsite/memora-checks/issues/4). Tell us if you used your own cases, what broke in aggregate and whether you reran them on the next update. Update the same reply after your next release. Never include raw examples, personal details, customer information or private links.
