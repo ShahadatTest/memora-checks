@@ -1,5 +1,6 @@
 # Catch retrieval regressions that averages hide
 
+[Why is my RAG getting worse even though recall has not changed?](scifact/) · Reproduce the 300-query SciFact benchmark with LangChain and LlamaIndex replay.
 **Memora — AI knowledge regression testing.** A runnable offline example for LangChain and LlamaIndex. No Memora account, LLM API key or hosted backend is needed for this synthetic demonstration.
 
 ## Test stale retrieval after reindexing in LangChain or LlamaIndex
