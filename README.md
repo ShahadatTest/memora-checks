@@ -3,6 +3,8 @@
 **Catch retrieval regressions that averages hide.**
 **Testing your own index?** [Save one real retrieval and check it after reindexing](examples/reindex/). Local Python, no dependencies. [Get help or report a result](https://github.com/danielfullsite/memora-checks/issues/4).
 
+**First check in about five minutes:** [see a public ranking loss, save your own baseline, and return after reindexing](examples/reindex/first-check.md).
+
 
 Test your AI agent's memory and retrieval behavior before you ship changes.
 
