@@ -75,4 +75,14 @@ def main():
 
 
 if __name__ == "__main__":
+    if sys.argv[1:2] == ["--integrity"]:
+        sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "python"))
+        from memora_checks import integrity
+        try:
+            data = json.loads(Path(sys.argv[2]).read_text(encoding="utf8")) if len(sys.argv)==3 else None
+        except (ValueError, OSError, RecursionError):
+            data = None
+        report = integrity(data)
+        print(json.dumps(report))
+        sys.exit({"PASS": 0, "BLOCK": 1, "HOLD": 2}[report["decision"]])
     sys.exit(main())

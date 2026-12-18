@@ -150,3 +150,5 @@ export function summarize({
     minAccuracy,
   };
 }
+
+export { integrity } from "./integrityV1.js";
