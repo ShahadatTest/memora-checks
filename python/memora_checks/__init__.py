@@ -6,7 +6,7 @@ from __future__ import annotations
 from collections.abc import Callable, Mapping
 from dataclasses import asdict, dataclass
 
-__version__ = "0.1.3"
+__version__ = "0.1.4"
 from .integrity import integrity
 
 __all__ = ["integrity", "Report", "check", "collect"]
