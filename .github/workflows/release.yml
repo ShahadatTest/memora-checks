@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       target:
-        description: Publish only the selected registry after a reviewed v0.1.4 tag
+        description: Publish only the selected registry after a reviewed v0.1.5 tag
         type: choice
         default: verify
         options: [verify, npm, pypi]
@@ -37,13 +37,14 @@ jobs:
           cd /tmp/memora-smoke
           npm install --offline --ignore-scripts --no-audit --no-fund "$GITHUB_WORKSPACE"/dist/npm/*.tgz
           node --input-type=module -e 'import {check} from "memora-checks";const b=[{question:"q",expected:"a",actual:"a"}];if(!check(b,b).passed||check(b,[{...b[0],actual:"b"}]).passed)process.exit(1)'
+          python "$GITHUB_WORKSPACE/scripts/check-cli-privacy.py" "$PWD/node_modules/.bin/memora-check" "$(command -v memora-checks)"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: memora-distributions
           path: dist/
           if-no-files-found: error
   npm:
-    if: inputs.target == 'npm' && github.repository == 'danielfullsite/memora-checks' && github.ref == 'refs/tags/v0.1.4'
+    if: inputs.target == 'npm' && github.repository == 'danielfullsite/memora-checks' && github.ref == 'refs/tags/v0.1.5'
     needs: verify
     environment: npm
     runs-on: ubuntu-latest
@@ -59,9 +60,9 @@ jobs:
         with:
           name: memora-distributions
           path: dist
-      - run: npm publish --access public --ignore-scripts dist/npm/*.tgz
+      - run: npm publish --provenance --access public --ignore-scripts dist/npm/*.tgz
   pypi:
-    if: inputs.target == 'pypi' && github.repository == 'danielfullsite/memora-checks' && github.ref == 'refs/tags/v0.1.4'
+    if: inputs.target == 'pypi' && github.repository == 'danielfullsite/memora-checks' && github.ref == 'refs/tags/v0.1.5'
     needs: verify
     environment: pypi
     runs-on: ubuntu-latest

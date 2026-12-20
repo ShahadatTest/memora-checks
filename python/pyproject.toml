@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "memora-checks"
-version = "0.1.4"
+version = "0.1.5"
 license = "Apache-2.0"
 license-files = ["LICENSE", "NOTICE"]
 description = "Paired regression checks for agent memory retrieval"
@@ -33,4 +33,4 @@ memora-checks = "memora_checks.__main__:main"
 packages = ["memora_checks"]
 
 [tool.setuptools.package-data]
-memora_checks = ["py.typed"]
+memora_checks = ["py.typed", "memora-examples.json"]

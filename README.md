@@ -164,3 +164,9 @@ Memora Checks is licensed under Apache-2.0. Memora Core and Cloud are proprietar
 ## Feedback
 
 If you try this on your own application, [open an issue](https://github.com/danielfullsite/memora-checks/issues/new) with your framework, whether the first check ran, and what could be easier. Please share only sanitized aggregate results; never include questions, source documents or credentials.
+
+## CLI privacy / Privacidad del CLI
+
+Checks 0.1.5 does not transmit usage data or create an installation ID, even with MEMORA_TELEMETRY_URL set. Use `--no-telemetry` or `MEMORA_TELEMETRY=0` to opt out. The notice goes to stderr. SDK calls remain local.
+
+Checks 0.1.5 no transmite datos de uso ni crea un identificador incluso con MEMORA_TELEMETRY_URL configurada. Usa `--no-telemetry` o `MEMORA_TELEMETRY=0` para desactivar la medición. El aviso aparece en stderr. El SDK sigue siendo local.

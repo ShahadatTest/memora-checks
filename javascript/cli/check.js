@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // SPDX-License-Identifier: Apache-2.0
 import { appendFile, readFile, stat } from "node:fs/promises";
+import { measure } from "./measurement.js";
 import { parseArgs } from "node:util";
 import { parseCases } from "../src/evaluate.js";
 import { check, summarize, integrity } from "../src/checks.js";
@@ -13,6 +14,7 @@ Usage: memora-check BASELINE CANDIDATE [options]
   BASELINE CANDIDATE    Ordered UTF-8 CSV or JSON files with question, expected and actual
   --max-regressions N   Maximum newly incorrect cases (integer 0–100000, default 0)
   --min-accuracy PCT    Minimum candidate accuracy (integer 0–100, default 0)
+  --no-telemetry        Disable CLI metrics (off in 0.1.5). MEMORA_TELEMETRY=0 also works.
   --json                Print only an aggregate JSON summary
   --github-summary      Append aggregate Markdown to GITHUB_STEP_SUMMARY
   -h, --help            Show this help
@@ -88,7 +90,7 @@ function reportLink(s) {
     s.maxRegressions,
     s.minAccuracy,
   ].join("-");
-  return `[Review counts in Memora](https://memora.services/report#${fragment}) · Editable counts and thresholds only. The CLI makes no network requests.`;
+  return `[Review counts in Memora](https://memora.services/report#${fragment}) · Editable counts and thresholds only. CLI telemetry is off in 0.1.5.`;
 }
 
 async function appendSummary(summary, inputs) {
@@ -123,6 +125,8 @@ async function main() {
     args = parseArgs({
       allowPositionals: true,
       options: {
+        integrity: { type: "boolean" },
+        "no-telemetry": { type: "boolean" },
         help: { type: "boolean", short: "h" },
         "max-regressions": { type: "string", multiple: true },
         "min-accuracy": { type: "string", multiple: true },
@@ -138,6 +142,37 @@ async function main() {
     console.log(help);
     return 0;
   }
+  if (!values["no-telemetry"] && process.env.MEMORA_TELEMETRY !== "0") console.error("Memora Checks 0.1.5 · CLI telemetry is off. No check data is sent. Opt out: --no-telemetry or MEMORA_TELEMETRY=0. https://memora.services/privacy#check-usage");
+  const metrics = {
+    source: "cli_js",
+    version: "0.1.5",
+    off: values["no-telemetry"],
+  };
+  if (values.integrity) {
+    if (
+      positionals.length !== 1 ||
+      values["max-regressions"] ||
+      values["min-accuracy"] ||
+      values["github-summary"]
+    )
+      throw Error("Use --integrity with one input file.");
+    let input;
+    try {
+      const info = await stat(positionals[0]);
+      if (info.isFile() && info.size <= 64 * 1024 * 1024)
+        input = JSON.parse(await readFile(positionals[0], "utf8"));
+    } catch {}
+    const report = integrity(input);
+    const code = { PASS: 0, BLOCK: 1, HOLD: 2 }[report.decision];
+    console.log(JSON.stringify(report));
+    await measure({
+      ...metrics,
+      code,
+      total: report.rows.length,
+      inputs: [input, input?.cases],
+    });
+    return code;
+  }
   if (positionals.length !== 2)
     throw Error("Specify BASELINE and CANDIDATE. See --help.");
   const options = {
@@ -150,19 +185,18 @@ async function main() {
   if (values["github-summary"])
     await appendSummary(summary, [baseline, candidate]);
   console.log(values.json ? JSON.stringify(summary) : display(summary));
-  return summary.passed ? 0 : 1;
+  const code = summary.passed ? 0 : 1;
+  await measure({
+    ...metrics,
+    code,
+    total: summary.total,
+    inputs: [baseline.rows, candidate.rows],
+  });
+  return code;
 }
 
 try {
-  if(process.argv[2]==="--integrity"){
-    let input;
-    try{
-      if(process.argv.length===4)input=JSON.parse(await readFile(process.argv[3],"utf8"));
-    }catch{}
-    const report=integrity(input);
-    console.log(JSON.stringify(report));
-    process.exitCode={PASS:0,BLOCK:1,HOLD:2}[report.decision];
-  }else process.exitCode = await main();
+  process.exitCode = await main();
 } catch (err) {
   console.error("Memora Checks · " + err.message);
   process.exitCode = 2;

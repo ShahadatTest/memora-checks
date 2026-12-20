@@ -15,7 +15,7 @@ The current policy ranks first, but an obsolete revision reaches the model at ra
 ## Install from npm
 
 ```sh
-npm install --save-dev --ignore-scripts memora-checks@0.1.4
+npm install --save-dev --ignore-scripts memora-checks@0.1.5
 ```
 
 See [the npm package](https://www.npmjs.com/package/memora-checks). For source review, this repository remains available.
@@ -134,3 +134,9 @@ Run the synthetic example in the [root quickstart](https://github.com/danielfull
 ## License
 
 This standalone distribution is licensed under Apache-2.0; see LICENSE and NOTICE. Hosted Memora services and proprietary modules are not included.
+
+## CLI privacy / Privacidad del CLI
+
+Checks 0.1.5 does not transmit usage data or create an installation ID, even with MEMORA_TELEMETRY_URL set. Use `--no-telemetry` or `MEMORA_TELEMETRY=0` to opt out. The notice goes to stderr. SDK calls remain local.
+
+Checks 0.1.5 no transmite datos de uso ni crea un identificador incluso con MEMORA_TELEMETRY_URL configurada. Usa `--no-telemetry` o `MEMORA_TELEMETRY=0` para desactivar la medición. El aviso aparece en stderr. El SDK sigue siendo local.

@@ -7,9 +7,11 @@ import argparse
 import json
 import os
 import stat
+import sys
 from pathlib import Path
 
-from . import Report, __version__, check
+from . import Report, __version__, check, integrity
+from .measurement import measure
 
 _MAX_BYTES = 64 * 1024 * 1024
 
@@ -71,7 +73,7 @@ def _review_link(r: Report) -> str:
     )
     return (
         f"[Review counts in Memora](https://memora.services/report#{fragment})"
-        " · Editable counts and thresholds only. The CLI makes no network requests.\n\n"
+        " · Editable counts and thresholds only. CLI telemetry is off in 0.1.5.\n\n"
     )
 
 
@@ -97,8 +99,10 @@ def main(argv: list[str] | None = None) -> int:
         description="Compare memory retrieval runs in the same case order.",
         allow_abbrev=False,
     )
+    parser.add_argument("--no-telemetry", action="store_true", help="disable CLI metrics (off in 0.1.5). MEMORA_TELEMETRY=0 also works.")
+    parser.add_argument("--integrity", action="store_true", help="check one Integrity v1 file")
     parser.add_argument("baseline", type=Path, help="baseline JSON")
-    parser.add_argument("candidate", type=Path, help="candidate JSON")
+    parser.add_argument("candidate", nargs="?", type=Path, help="candidate JSON")
     parser.add_argument(
         "--max-regressions",
         type=_integer,
@@ -119,10 +123,29 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("--version", action="version", version=__version__)
     args = parser.parse_args(argv)
+    if not args.no_telemetry and os.environ.get("MEMORA_TELEMETRY") != "0":
+        print("Memora Checks 0.1.5 · CLI telemetry is off. No check data is sent. Opt out: --no-telemetry or MEMORA_TELEMETRY=0. https://memora.services/privacy#check-usage", file=sys.stderr)
+    if args.integrity:
+        if args.candidate or args.github_summary or args.min_accuracy is not None or args.max_regressions is not None:
+            parser.error("Use --integrity with one input file.")
+        try:
+            data = _read(args.baseline, "integrity")
+        except ValueError:
+            data = None
+        result = integrity(data)
+        code = {"PASS":0, "BLOCK":1, "HOLD":2}[result["decision"]]
+        print(json.dumps(result))
+        if result["rows"]:
+            measure(__version__, code, len(result["rows"]), [data, data["cases"]], args.no_telemetry)
+        return code
+    if args.candidate is None:
+        parser.error("Specify a baseline and candidate.")
     try:
+        baseline = _read(args.baseline, "baseline")
+        candidate = _read(args.candidate, "candidate")
         report = check(
-            _read(args.baseline, "baseline"),
-            _read(args.candidate, "candidate"),
+            baseline,
+            candidate,
             max_regressions=args.max_regressions or 0,
             min_accuracy=args.min_accuracy or 0,
         )
@@ -131,7 +154,9 @@ def main(argv: list[str] | None = None) -> int:
     except ValueError as exc:
         parser.error(str(exc))
     print(json.dumps(report.to_dict()) if args.json else _summary(report).rstrip())
-    return 0 if report.passed else 1
+    code = 0 if report.passed else 1
+    measure(__version__, code, report.total, [baseline, candidate], args.no_telemetry)
+    return code
 
 
 if __name__ == "__main__":
