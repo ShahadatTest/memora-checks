@@ -3,11 +3,12 @@
 import { appendFile, readFile, stat } from "node:fs/promises";
 import { parseArgs } from "node:util";
 import { parseCases } from "../src/evaluate.js";
-import { check, summarize } from "../src/checks.js";
+import { check, summarize, integrity } from "../src/checks.js";
 
 const help = `Memora Checks · compare paired retrieval results
 
 Usage: memora-check BASELINE CANDIDATE [options]
+       memora-check --integrity file.json
 
   BASELINE CANDIDATE    Ordered UTF-8 CSV or JSON files with question, expected and actual
   --max-regressions N   Maximum newly incorrect cases (integer 0–100000, default 0)
@@ -153,7 +154,15 @@ async function main() {
 }
 
 try {
-  process.exitCode = await main();
+  if(process.argv[2]==="--integrity"){
+    let input;
+    try{
+      if(process.argv.length===4)input=JSON.parse(await readFile(process.argv[3],"utf8"));
+    }catch{}
+    const report=integrity(input);
+    console.log(JSON.stringify(report));
+    process.exitCode={PASS:0,BLOCK:1,HOLD:2}[report.decision];
+  }else process.exitCode = await main();
 } catch (err) {
   console.error("Memora Checks · " + err.message);
   process.exitCode = 2;

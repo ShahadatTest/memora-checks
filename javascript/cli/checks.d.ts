@@ -94,3 +94,6 @@ export function collect<T extends Label>(
   retrieve: Retrieve,
   options?: Pick<Options, "lang">,
 ): Promise<Prediction[]>;
+
+export type IntegrityDecision = "PASS"|"HOLD"|"BLOCK";
+export declare function integrity(input:unknown): {version:1, decision:IntegrityDecision, reasons:string[], rows:Array<{number:number,decision:IntegrityDecision,reasons:string[],oldRank:number|null,newRank:number|null}>};

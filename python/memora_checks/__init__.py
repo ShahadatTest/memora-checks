@@ -7,7 +7,9 @@ from collections.abc import Callable, Mapping
 from dataclasses import asdict, dataclass
 
 __version__ = "0.1.4"
-__all__ = ["Report", "check", "collect"]
+from .integrity import integrity
+
+__all__ = ["integrity", "Report", "check", "collect"]
 
 _MAX_CASES = 100_000
 _MAX_ID = 2**53 - 1

@@ -41,6 +41,7 @@
     "cli/check.js",
     "cli/checks.d.ts",
     "src/checks.js",
+    "src/integrityV1.js",
     "src/evaluate.js",
     "src/paired.js",
     "LICENSE",
