@@ -1,16 +1,27 @@
-# Memora Checks — retrieval regression testing for AI applications
+# Memora Checks: find the questions your last RAG change broke
 
-**Catch retrieval regressions that averages hide.**
-**Testing your own index?** [Save one real retrieval and check it after reindexing](examples/reindex/). Local Python, no dependencies. [Get help or report a result](https://github.com/danielfullsite/memora-checks/issues/4).
+You changed the embedding model, the chunking or a document. The average score looks the same, but some questions that worked yesterday now miss their source. Memora Checks compares both runs question by question.
 
-**First check in about five minutes:** [see a public ranking loss, save your own baseline, and return after reindexing](examples/reindex/first-check.md).
+```text
+recall@2: 0.5 before, 0.5 after (2 questions)
+1 worse, 1 better, 0 mixed, 0 lower
+  WORSE refund window?: lost returns-v2 (rank 1 -> rank 3)
+```
 
+Local, open source (Apache-2.0), no account and no model key.
 
-Test your AI agent's memory and retrieval behavior before you ship changes.
+## Start here
 
-Memora Checks is a standalone, local evaluation SDK and CLI for developers building RAG systems, AI assistants, support agents and knowledge-base search. It compares retrieval behavior on the same labeled questions across releases.
+| You want to | Go to |
+| --- | --- |
+| See which of your questions broke, with one Python file | [Compare two runs of your own retriever](examples/ranked/) |
+| Fail a build when the first result gets worse | [Python and Node.js CLI](#reproduce-a-regression-in-minutes-free-local) |
+| Catch an old document that comes back after reindexing | [LangChain and LlamaIndex notebooks](#test-stale-retrieval-after-reindexing-in-langchain-or-llamaindex) |
+| Check one query in the browser | [RAG Regression Checker](https://memora.services/rag-regression-checker#first-run) |
 
-Why compare pairs? An aggregate accuracy score can stay unchanged even while a previously correct result becomes wrong.
+Stuck, or it worked? [Tell us your framework and the step you reached](https://github.com/danielfullsite/memora-checks/issues/4). Please leave out private questions and documents.
+
+It checks which sources were retrieved, not the wording of the generated answer.
 
 ## Explore retrieval changes on public benchmarks
 
