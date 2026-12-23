@@ -66,7 +66,7 @@ Any language works. Write one JSON object per line:
 
 `expected` or `evidence` is accepted in place of `relevant`, `ranked` in place of `retrieved`, and `kind` in place of `group`. If a line has an `event` field, only `"event": "question"` lines are read. Lines with an empty list of expected sources are counted as skipped. Lines that leave the field out show what changed, without a verdict.
 
-Two fields are optional. `"group": "policies"` adds a count per group, so you can see whether one part of your documents was hit. `"abstain": true` marks a question that should return nothing, and it gets worse if a source comes back.
+Two fields are optional. `"group": "policies"` adds a count per group, so you can see whether one part of your documents was hit. `"abstain": true` marks a question that should return nothing, and it gets worse if a source comes back. A JSON `null` in `retrieved` (or `ranked`) represents a known empty rank slot, not a source; it retains its rank position. A missing or incomplete capture is not evidence of abstention.
 
 ## Limits
 
