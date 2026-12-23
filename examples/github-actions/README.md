@@ -22,7 +22,7 @@ recall@5: 1.0 before, 0.5 after (2 questions)
   WORSE What is the refund window?: lost refunds.md (rank 1 -> not returned)
 ```
 
-The check fails when a question loses its source. Both runs and the report stay attached to the workflow run for 30 days, so you can see later what you knew when you merged. To block the merge, make the check required in your branch rules.
+The check fails when a question loses its source. Both runs and the report stay attached to the workflow run for 30 days, so you can see later what you knew when you merged. To block the merge, make the check required in your branch rules. If you do, leave `paths` off: GitHub keeps a required check pending when `paths` skips the workflow.
 
 ## Before you rely on it
 

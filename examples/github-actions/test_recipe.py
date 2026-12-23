@@ -32,7 +32,7 @@ def steps():
 
 
 class Recipe(unittest.TestCase):
-    def run_change(self, docs):
+    def run_change(self, docs, installed=False):
         root = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, root)
         repo, temp = root / "repo", root / "temp"
@@ -41,10 +41,14 @@ class Recipe(unittest.TestCase):
             ["git", "-c", "user.name=t", "-c", "user.email=t@example.com", *a], cwd=repo, check=True, capture_output=True
         )
         git("init", "-b", "main")
-        (repo / "my_app.py").write_text(APP.format(docs=GOOD))
-        (repo / "requirements.txt").write_text("")
+        app = repo / ("src/my_app.py" if installed else "my_app.py")
+        app.parent.mkdir(exist_ok=True)
+        app.write_text(APP.format(docs=GOOD))
+        (repo / "requirements.txt").write_text("-e .\n" if installed else "")
+        if installed:
+            (repo / "pyproject.toml").write_text('[project]\nname = "my-app"\nversion = "1"\n')
         git("add", "."), git("commit", "-m", "base"), git("switch", "-c", "change")
-        (repo / "my_app.py").write_text(APP.format(docs=docs))
+        app.write_text(APP.format(docs=docs))
         for name in ("retrieval_check.py", "retrieval_questions.json"):
             shutil.copy(HERE / name, repo)
         git("add", "."), git("commit", "-m", "change"), git("switch", "main")
@@ -64,6 +68,11 @@ class Recipe(unittest.TestCase):
         self.assertEqual(result.returncode, 1, result.stderr)
         self.assertIn("WORSE What is the refund window?: lost refunds.md", result.stdout)
         self.assertIn("WORSE", summary)
+
+    def test_each_side_installs_its_own_copy_of_the_app(self):
+        result, _ = self.run_change({**GOOD, "refunds.md": "returns policy"}, installed=True)
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn("lost refunds.md", result.stdout)
 
     def test_a_harmless_change_passes(self):
         result, _ = self.run_change({**GOOD, "new.md": "shipping"})

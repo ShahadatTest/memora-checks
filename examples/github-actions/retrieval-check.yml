@@ -30,8 +30,10 @@ jobs:
           cp retrieval_check.py retrieval_questions.json "$RUNNER_TEMP/before/"
           run() {
             python -m venv "$RUNNER_TEMP/venv-$1"
-            "$RUNNER_TEMP/venv-$1/bin/pip" install --quiet memora-checks==0.1.6 -r "$2/requirements.txt"
-            (cd "$2" && "$RUNNER_TEMP/venv-$1/bin/python" retrieval_check.py "$RUNNER_TEMP/$1.jsonl")
+            # Install from inside each copy, so that "-e ." means that copy.
+            (cd "$2" &&
+              "$RUNNER_TEMP/venv-$1/bin/pip" install --quiet memora-checks==0.1.6 -r requirements.txt &&
+              "$RUNNER_TEMP/venv-$1/bin/python" retrieval_check.py "$RUNNER_TEMP/$1.jsonl")
           }
           run before "$RUNNER_TEMP/before"
           run after "$PWD"
@@ -46,7 +48,7 @@ jobs:
           exit "$status"
 
       # Keeps both runs next to the pull request, so the decision can be reviewed later.
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: retrieval-check
