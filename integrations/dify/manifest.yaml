@@ -29,3 +29,5 @@ repo: https://github.com/danielfullsite/memora-checks
 contact: daniel@fullsite.mx
 privacy: PRIVACY.md
 verified: false
+tags:
+  - rag
