@@ -100,7 +100,7 @@ def compare(before: dict, after: dict, k: int) -> dict:
             continue
         case = {"id": key, "group": group, "lost": [], "found": [], "lower": []}
         if abstain:
-            quiet = [not run[:k] for run in (old, new)]
+            quiet = [not any(source is not None for source in run[:k]) for run in (old, new)]
             kind = None if quiet[0] == quiet[1] else "worse" if quiet[0] else "better"
             case["abstain"] = True
         elif expected:
