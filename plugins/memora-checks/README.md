@@ -1,6 +1,6 @@
 # Memora Checks
 
-You change the chunking, the embedding model, the reranker or a document. The average score looks the same, but some questions that worked yesterday now miss their source. This plugin helps you add a check to your own RAG application that names those questions.
+You change the chunking, the embedding model, the reranker or a document. The average score looks the same, but some questions that worked yesterday now miss their source. This plugin has Claude write a check for your own RAG application that names those questions.
 
 ## What you can ask
 
@@ -10,16 +10,16 @@ You change the chunking, the embedding model, the reranker or a document. The av
 
 ## What you need
 
-Your application's project, open in Claude, and the open source Python package memora-checks 0.1.6 in that project. The plugin does not contain the package or add it for you. Its page has the instructions: [memora-checks on PyPI](https://pypi.org/project/memora-checks/).
+Your application's project, open in Claude, and the open source Python package memora-checks 0.1.6, also from Memora, in that project. The plugin does not contain the package or add it for you. Its page has the instructions: [memora-checks on PyPI](https://pypi.org/project/memora-checks/).
 
 ## What it does
 
 | Skill | Result |
 | --- | --- |
-| `add-retrieval-check` | Finds your search function, agrees on five to ten questions with you, runs them, proves that the check can fail, and writes a GitHub Actions workflow |
-| `compare-retrieval-runs` | Compares two files you already have and names each question that lost its source |
+| `add-retrieval-check` | Finds your search function, agrees on five to ten questions with you, and writes the script and a GitHub Actions workflow for you to run |
+| `compare-retrieval-runs` | Prepares two files you already have for the comparison and explains the report |
 
-It ends with something like this:
+The report from memora-checks looks like this:
 
 ```text
 1 worse, 0 better, 0 mixed, 0 lower
@@ -30,11 +30,13 @@ It checks which sources were found, not the wording of the answer. If your sourc
 
 ## What it runs and where data goes
 
-- The plugin holds written instructions only. It has no program of its own.
+- The plugin holds written instructions only. It has no program of its own, and it asks Claude not to run anything: Claude reads your project and writes files, and you run them.
 - `add-retrieval-check` has Claude write three files in your project: a short script that records what your search returns, the list of questions, and the workflow. The script calls your own search function, which may call the services you already use.
-- Both skills have Claude run memora-checks on two files on your machine. It makes no network calls.
-- Nothing is sent to Memora. There is no account, key or telemetry.
-- The workflow runs in your GitHub Actions and sets up your project's dependencies there, memora-checks included. Its log and the files it keeps hold your questions and source names, so anyone can read them in a public repository.
+- memora-checks compares two files on your machine or in your workflow. It makes no network calls.
+- Nothing from your project is sent to Memora, and there is no account or key.
+- The workflow runs in your GitHub Actions after you commit it, and sets up your project's dependencies there, memora-checks included. Its log and the files it keeps hold your questions and source names, so anyone can read them in a public repository.
+
+The [privacy policy](https://github.com/danielfullsite/memora-checks/blob/main/plugins/memora-checks/PRIVACY.md) has the details.
 
 ## If something fails
 
