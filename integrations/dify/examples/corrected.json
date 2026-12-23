@@ -1,0 +1,39 @@
+[
+  {
+    "id": "shipping",
+    "relevant": [
+      "policy@2"
+    ],
+    "retrieved": [
+      "policy@2",
+      "faq@1"
+    ],
+    "forbidden": [
+      "policy@1"
+    ],
+    "abstain": false
+  },
+  {
+    "id": "invoice",
+    "relevant": [
+      "billing@1"
+    ],
+    "retrieved": [
+      "billing@1",
+      "faq@1"
+    ],
+    "forbidden": [],
+    "abstain": false
+  },
+  {
+    "id": "hours",
+    "relevant": [
+      "hours@1"
+    ],
+    "retrieved": [
+      "hours@1"
+    ],
+    "forbidden": [],
+    "abstain": false
+  }
+]

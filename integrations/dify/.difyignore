@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.pyc
+tests/
+examples/
+*.log
+*.zip
+.env
+.env.*
+tests-results.txt
+SHA256SUMS
+.git/

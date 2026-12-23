@@ -1,0 +1,1 @@
+Local Dify adapter prototype. The ranked comparator in memora_dify/ranked.py is vendored from Memora Checks public Apache-2.0 pull request #13, commit cd20b8bc99784eca3bdfc8e301d11ac4b7ba5723, Git blob 52fd7c338dacf1dea06a6c152b4af7df9ed9259f. The fix was merged at fc627c55; the vendored blob is identical. The public 0.1.6 tag predates the fix. All other code is local scaffold.
