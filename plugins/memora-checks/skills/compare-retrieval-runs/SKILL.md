@@ -5,25 +5,19 @@ description: Compare two saved retrieval runs question by question and name the 
 
 # Compare two retrieval runs
 
-The script runs on the user's machine with Python 3.10 or later. It has no dependencies and makes no network calls.
+The comparison uses memora-checks, an open source Python package that the user adds to their own project. This plugin does not contain it. If they do not have it, tell them that it is needed, that its page is linked in this plugin's README, and that version 0.1.6 is the one this skill was tested with. It runs on their machine and makes no network calls.
 
 1. Find the two files the user means. Do not choose files with customer data without asking.
-2. Look at their format. The script reads one JSON object per line:
+2. Look at their format. memora-checks reads one JSON object per line:
 
    ```json
    {"id": "What is the refund window?", "expected": ["refunds.md"], "retrieved": ["refunds.md", "billing.md"]}
    ```
 
-   `retrieved` is in rank order. If their files are different, write a small converter to new files and leave the originals alone. Leave out `expected` when nobody knows the right source: the script then lists the questions whose results changed, and does not call them worse.
-3. Set `--k` to the number of results that reach the model, and run:
+   `retrieved` is in rank order. If their files are different, write converted copies and leave the originals alone. Leave out `expected` when nobody knows the right source: the report then lists the questions whose results changed, and does not call them worse.
+3. Run memora-checks on the two files, the earlier version first. Set its k option to the number of results that reach the model. Its max-lost option allows a few lost questions, and its json option gives data for other tools.
+4. Explain the report: which questions got worse and which source each one lost, which got better, and whether the average hid it. Open the documents involved if they are in the project, and suggest a likely cause as a guess, not a fact.
 
-   ```sh
-   python3 scripts/ranked_diff.py before.jsonl after.jsonl --k 5
-   ```
-
-   Run it from this skill's folder, or use the full path to the script.
-4. Explain the result: which questions got worse and which source each one lost, which got better, and whether the average hid it. Open the documents involved if they are in the repository, and suggest a likely cause as a guess, not a fact.
-
-Exit code 0 means no question got worse, 1 means at least one did, and 2 means the files cannot be compared. `--max-lost N` allows a few, and `--json` prints data for other tools.
+The result is 0 when no question got worse, 1 when at least one did, and 2 when the files cannot be compared.
 
 This compares sources. It does not judge the wording of answers, and a different source is not always a worse one. The user decides whether to ship.
