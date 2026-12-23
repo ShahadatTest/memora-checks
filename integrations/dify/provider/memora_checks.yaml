@@ -1,0 +1,13 @@
+identity:
+  author: danielfullsite
+  name: memora_checks
+  label:
+    en_US: Memora Checks
+  description:
+    en_US: A local deterministic retrieval-revision check.
+  icon: icon.svg
+tools:
+  - tools/compare_retrieval.yaml
+extra:
+  python:
+    source: provider/memora_checks.py

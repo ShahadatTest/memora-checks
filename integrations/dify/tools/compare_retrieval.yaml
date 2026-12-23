@@ -1,0 +1,49 @@
+identity:
+  name: compare_retrieval
+  author: danielfullsite
+  label:
+    en_US: Compare Retrieval Revisions
+description:
+  human:
+    en_US: Compare fixed labeled retrieval captures and report PASS, BLOCK or INVALID without calling an external service.
+  llm: Compare versioned source IDs in two labeled retrieval snapshots. PASS is an evidence check only, not authorization to publish.
+parameters:
+  - name: before_json
+    type: string
+    required: true
+    label:
+      en_US: Baseline JSON
+    human_description:
+      en_US: JSON array of labeled baseline retrieval rows.
+    llm_description: Baseline retrieval snapshot JSON.
+    form: form
+  - name: after_json
+    type: string
+    required: true
+    label:
+      en_US: Candidate JSON
+    human_description:
+      en_US: JSON array of candidate retrieval rows using identical labels.
+    llm_description: Candidate retrieval snapshot JSON.
+    form: form
+  - name: k
+    type: number
+    required: true
+    default: 2
+    label:
+      en_US: Top K
+    human_description:
+      en_US: Number of retrieved positions visible to the agent.
+    llm_description: Integer top-k from 1 to 100.
+    form: form
+extra:
+  python:
+    source: tools/compare_retrieval.py
+output_schema:
+  type: object
+  properties:
+    verdict:
+      type: string
+      enum: [PASS, BLOCK, INVALID]
+    allow_release:
+      type: boolean
