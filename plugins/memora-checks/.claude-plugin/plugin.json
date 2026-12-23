@@ -1,0 +1,11 @@
+{
+  "name": "memora-checks",
+  "displayName": "Memora Checks",
+  "version": "0.1.0",
+  "description": "Find which questions lost their source when you change the chunking, embeddings, reranker or documents of a RAG app, and check it on every pull request.",
+  "author": { "name": "Memora", "url": "https://github.com/danielfullsite/memora-checks" },
+  "homepage": "https://github.com/danielfullsite/memora-checks",
+  "repository": "https://github.com/danielfullsite/memora-checks",
+  "license": "Apache-2.0",
+  "keywords": ["rag", "retrieval", "regression-testing", "evaluation", "github-actions"]
+}

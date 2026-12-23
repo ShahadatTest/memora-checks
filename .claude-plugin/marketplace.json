@@ -1,0 +1,12 @@
+{
+  "name": "memora-checks",
+  "owner": { "name": "Memora", "url": "https://github.com/danielfullsite/memora-checks" },
+  "description": "Retrieval regression checks for RAG applications",
+  "plugins": [
+    {
+      "name": "memora-checks",
+      "source": "./plugins/memora-checks",
+      "description": "Add a retrieval check to your RAG app and see which questions a change breaks"
+    }
+  ]
+}
