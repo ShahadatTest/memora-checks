@@ -48,6 +48,7 @@ Exit code 0 means no question got worse, 1 means at least one did, 2 means the f
 ## Keep it for your next change
 
 - **Stop a bad change before it ships:** save `before.jsonl` once, create `after.jsonl` in each build, and run the same command there. The build fails when a question loses its source.
+- **Check every pull request:** copy the [GitHub Actions example](../github-actions/). It runs both sides for you, so there is no baseline to save.
 - **See both runs side by side:** paste the two files into the [RAG Regression Checker](https://memora.services/rag-regression-checker#first-run) and set the same top k.
 - **Prefer a ready-made GitHub step?** The [Memora release gate](https://github.com/danielfullsite/memora-action#rag-regression-checker--ranked-retrieval) reads the same two files.
 

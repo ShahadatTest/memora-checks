@@ -15,6 +15,7 @@ Local, open source (Apache-2.0), no account and no model key.
 | You want to | Go to |
 | --- | --- |
 | See which of your questions broke, with one Python file | [Compare two runs of your own retriever](examples/ranked/) |
+| Check every pull request in your own GitHub Actions, with no saved baseline | [GitHub Actions example](examples/github-actions/) |
 | Record what a LangChain chain retrieves, without changing it | [LangChain recorder](python/README.md#langchain) |
 | Fail a build when the first result gets worse | [Python and Node.js CLI](#reproduce-a-regression-in-minutes-free-local) |
 | Catch an old document that comes back after reindexing | [LangChain and LlamaIndex notebooks](#test-stale-retrieval-after-reindexing-in-langchain-or-llamaindex) |
