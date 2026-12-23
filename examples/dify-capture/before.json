@@ -1,0 +1,53 @@
+[
+  {
+    "id": "shipping",
+    "result": [
+      {
+        "metadata": {
+          "memora_revision_id": "policy@2"
+        },
+        "content": "Synthetic text discarded by mapper"
+      },
+      {
+        "metadata": {
+          "memora_revision_id": "faq@1"
+        },
+        "content": "Synthetic text discarded by mapper"
+      }
+    ]
+  },
+  {
+    "id": "invoice",
+    "result": [
+      {
+        "metadata": {
+          "memora_revision_id": "faq@1"
+        },
+        "content": "Synthetic text discarded by mapper"
+      },
+      {
+        "metadata": {
+          "memora_revision_id": "terms@1"
+        },
+        "content": "Synthetic text discarded by mapper"
+      },
+      {
+        "metadata": {
+          "memora_revision_id": "billing@1"
+        },
+        "content": "Synthetic text discarded by mapper"
+      }
+    ]
+  },
+  {
+    "id": "hours",
+    "result": [
+      {
+        "metadata": {
+          "memora_revision_id": "hours@1"
+        },
+        "content": "Synthetic text discarded by mapper"
+      }
+    ]
+  }
+]
