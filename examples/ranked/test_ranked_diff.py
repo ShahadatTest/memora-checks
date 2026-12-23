@@ -37,6 +37,18 @@ class RankedDiff(unittest.TestCase):
         self.assertIn("recall@2: 0.5 before, 0.5 after", out)
         self.assertIn("WORSE refund window?: lost returns-v2 (rank 1 -> rank 3)", out)
 
+    def test_demo_and_the_two_field_names(self):
+        code, out, _ = self.run_cli("--demo")
+        self.assertEqual(code, 0)
+        self.assertIn("WORSE refund window?: lost returns-v2 (rank 1 -> rank 3)", out)
+        old = self.write("old", {"id": "q", "expected": ["a"], "ranked": ["a"]})
+        path = self.dir / "new.jsonl"
+        d.record(path, {"q": ["a"]}, {"q": ["b"]}.get)
+        self.assertEqual(json.loads(path.read_text()), {"id": "q", "relevant": ["a"], "retrieved": ["b"]})
+        self.assertEqual(self.run_cli(old, str(path), "--k", "1")[0], 1)
+        with self.assertRaises(SystemExit), contextlib.redirect_stderr(io.StringIO()):
+            d.main([old])
+
     def test_run_log_with_other_events_gaps_and_unscored(self):
         q = {"event": "question", "at": "t", "kind": "single_fact"}
         a = self.write("a", {"event": "start"}, {**q, "id": "c/q1", "evidence": ["D1:3", "D2:1"], "ranked": ["D1:3", None]},

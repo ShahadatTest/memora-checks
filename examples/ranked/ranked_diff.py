@@ -12,7 +12,7 @@ from pathlib import Path
 def record(path: str | Path, cases: Mapping[str, Iterable[str]], retrieve: Callable[[str], Iterable[str]]) -> None:
     """Ask your retriever every question and save the ranked source IDs, one JSON line each."""
     rows = [
-        {"id": question, "expected": list(expected), "ranked": list(retrieve(question))}
+        {"id": question, "relevant": list(expected), "retrieved": list(retrieve(question))}
         for question, expected in cases.items()
     ]
     Path(path).write_text("".join(json.dumps(row, ensure_ascii=False) + "\n" for row in rows), encoding="utf8")
@@ -27,6 +27,10 @@ def _ids(value: object, where: str, *, gaps: bool = False) -> list:
     return [None if item is None else str(item) for item in value]
 
 
+def _first(row: dict, *names: str) -> object:
+    return next((row[name] for name in names if name in row), None)
+
+
 def load(path: str | Path) -> dict[str, tuple[list, list, bool, str | None]]:
     """Read JSON Lines. A line with an "event" other than "question" is skipped (run logs)."""
     rows = {}
@@ -38,7 +42,7 @@ def load(path: str | Path) -> dict[str, tuple[list, list, bool, str | None]]:
             raise ValueError(f"line {number} is not a JSON object")
         if row.get("event", "question") != "question":
             continue
-        key, expected = row.get("id"), row.get("expected", row.get("evidence"))
+        key, expected = row.get("id"), _first(row, "relevant", "expected", "evidence")
         if not isinstance(key, str) or not key:
             raise ValueError(f"line {number} needs a text id")
         if key in rows:
@@ -46,10 +50,11 @@ def load(path: str | Path) -> dict[str, tuple[list, list, bool, str | None]]:
         abstain, group = row.get("abstain", False), row.get("group", row.get("kind"))
         if type(abstain) is not bool or not (group is None or isinstance(group, str)):
             raise ValueError(f"line {number}: abstain is true or false, group is text")
-        wanted = sorted(set(_ids([] if abstain and expected is None else expected, f"line {number}: expected")))
+        wanted = sorted(set(_ids([] if abstain and expected is None else expected, f"line {number}: relevant")))
         if abstain and wanted:
             raise ValueError(f"line {number}: a question to abstain on has no expected source")
-        rows[key] = (wanted, _ids(row.get("ranked"), f"line {number}: ranked", gaps=True), abstain, group)
+        ranked = _ids(_first(row, "retrieved", "ranked"), f"line {number}: retrieved", gaps=True)
+        rows[key] = (wanted, ranked, abstain, group)
     if not rows:
         raise ValueError("no questions found")
     return rows
@@ -106,6 +111,15 @@ def compare(before: dict, after: dict, k: int) -> dict:
     }
 
 
+# Two made-up questions: one source falls out of the first two results, another one comes in.
+DEMO = (
+    {"refund window?": (["returns-v2"], ["returns-v2", "faq"], False, None),
+     "download an invoice?": (["billing"], ["faq", "terms", "billing"], False, None)},
+    {"refund window?": (["returns-v2"], ["returns-v1", "faq", "returns-v2"], False, None),
+     "download an invoice?": (["billing"], ["billing", "faq"], False, None)},
+)
+
+
 def _where(rank: int | None) -> str:
     return f"rank {rank}" if rank else "not returned"
 
@@ -135,12 +149,18 @@ def text(result: dict) -> str:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("before")
-    parser.add_argument("after")
-    parser.add_argument("--k", type=int, required=True, help="how many results reach your model")
+    parser.add_argument("before", nargs="?")
+    parser.add_argument("after", nargs="?")
+    parser.add_argument("--k", type=int, help="how many results reach your model")
+    parser.add_argument("--demo", action="store_true", help="show the output on two made-up questions")
     parser.add_argument("--max-lost", type=int, default=0, help="questions allowed to get worse (default 0)")
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args(argv)
+    if args.demo:
+        print(text(compare(*DEMO, 2)))
+        return 0
+    if args.after is None or args.k is None:
+        parser.error("name the two files and --k, or use --demo")
     try:
         if args.k < 1 or args.max_lost < 0:
             raise ValueError("--k must be at least 1 and --max-lost at least 0")

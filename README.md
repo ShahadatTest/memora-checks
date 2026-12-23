@@ -17,9 +17,11 @@ Local, open source (Apache-2.0), no account and no model key.
 | See which of your questions broke, with one Python file | [Compare two runs of your own retriever](examples/ranked/) |
 | Fail a build when the first result gets worse | [Python and Node.js CLI](#reproduce-a-regression-in-minutes-free-local) |
 | Catch an old document that comes back after reindexing | [LangChain and LlamaIndex notebooks](#test-stale-retrieval-after-reindexing-in-langchain-or-llamaindex) |
-| Check one query in the browser | [RAG Regression Checker](https://memora.services/rag-regression-checker#first-run) |
+| See the same two runs side by side, or check one query, in the browser | [RAG Regression Checker](https://memora.services/rag-regression-checker#first-run) |
 
-Stuck, or it worked? [Tell us your framework and the step you reached](https://github.com/danielfullsite/memora-checks/issues/4). Please leave out private questions and documents.
+Want to see it before you connect anything? [Run the demo](examples/ranked/#see-it-work-first), two commands and no install.
+
+Stuck, or it worked? [Tell us in four lines](https://github.com/danielfullsite/memora-checks/issues/new?title=I%20tried%20ranked_diff.py&body=Framework%20or%20vector%20store%3A%0ANumber%20of%20questions%3A%0ADid%20it%20name%20a%20question%20that%20broke%3F%20%28yes%20/%20no%20/%20could%20not%20run%20it%29%3A%0AWhat%20got%20in%20the%20way%2C%20or%20what%20was%20missing%3A%0A%0APlease%20leave%20out%20private%20questions%2C%20documents%20and%20source%20IDs.). Please leave out private questions and documents.
 
 It checks which sources were retrieved, not the wording of the generated answer.
 
