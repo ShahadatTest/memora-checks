@@ -15,6 +15,7 @@ Local, open source (Apache-2.0), no account and no model key.
 | You want to | Go to |
 | --- | --- |
 | See which of your questions broke, with one Python file | [Compare two runs of your own retriever](examples/ranked/) |
+| Record what a LangChain chain retrieves, without changing it | [LangChain recorder](python/README.md#langchain) |
 | Fail a build when the first result gets worse | [Python and Node.js CLI](#reproduce-a-regression-in-minutes-free-local) |
 | Catch an old document that comes back after reindexing | [LangChain and LlamaIndex notebooks](#test-stale-retrieval-after-reindexing-in-langchain-or-llamaindex) |
 | See the same two runs side by side, or check one query, in the browser | [RAG Regression Checker](https://memora.services/rag-regression-checker#first-run) |
@@ -180,6 +181,6 @@ If you try this on your own application, [open an issue](https://github.com/dani
 
 ## CLI privacy / Privacidad del CLI
 
-Checks 0.1.5 does not transmit usage data or create an installation ID, even with MEMORA_TELEMETRY_URL set. Use `--no-telemetry` or `MEMORA_TELEMETRY=0` to opt out. The notice goes to stderr. SDK calls remain local.
+Checks 0.1.6 does not transmit usage data or create an installation ID, even with MEMORA_TELEMETRY_URL set. Use `--no-telemetry` or `MEMORA_TELEMETRY=0` to opt out. The notice goes to stderr. SDK calls remain local.
 
-Checks 0.1.5 no transmite datos de uso ni crea un identificador incluso con MEMORA_TELEMETRY_URL configurada. Usa `--no-telemetry` o `MEMORA_TELEMETRY=0` para desactivar la medición. El aviso aparece en stderr. El SDK sigue siendo local.
+Checks 0.1.6 no transmite datos de uso ni crea un identificador incluso con MEMORA_TELEMETRY_URL configurada. Usa `--no-telemetry` o `MEMORA_TELEMETRY=0` para desactivar la medición. El aviso aparece en stderr. El SDK sigue siendo local.

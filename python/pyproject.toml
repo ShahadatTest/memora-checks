@@ -4,26 +4,32 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "memora-checks"
-version = "0.1.5"
+version = "0.1.6"
 license = "Apache-2.0"
 license-files = ["LICENSE", "NOTICE"]
-description = "Paired regression checks for agent memory retrieval"
+description = "RAG regression testing: compare two retrieval runs question by question and see which ones lost their source"
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = []
-keywords = ["ai-agents", "rag", "retrieval", "regression-testing", "evaluation"]
+keywords = ["rag", "rag-evaluation", "regression-testing", "retrieval", "recall", "langchain", "vector-search", "embeddings", "reranking", "ci", "ai-agents", "agent-memory"]
 classifiers = [
     "Development Status :: 4 - Beta",
     "Environment :: Console",
     "Intended Audience :: Developers",
     "Programming Language :: Python :: 3 :: Only",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Topic :: Software Development :: Quality Assurance",
     "Topic :: Software Development :: Testing",
 ]
 
+[project.optional-dependencies]
+langchain = ["langchain-core>=0.3"]
+
 [project.urls]
-Homepage = "https://memora.services"
+Homepage = "https://memora.services/rag-regression-checker"
 Documentation = "https://memora.services/developers"
 Source = "https://github.com/danielfullsite/memora-checks"
+Issues = "https://github.com/danielfullsite/memora-checks/issues"
 "GitHub Actions" = "https://memora.services/github"
 
 [project.scripts]

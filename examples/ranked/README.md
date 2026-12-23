@@ -1,6 +1,6 @@
 # Which questions did my last change break?
 
-You changed the embedding model, the chunking, the reranker or a document. The average looks the same. This script tells you which questions lost their source. One Python 3.10+ file, no install, no account, no network calls.
+You changed the embedding model, the chunking, the reranker or a document. The average looks the same. This script tells you which questions lost their source. One Python 3.10+ file, no install, no account, no network calls. Prefer a package? `python -m pip install memora-checks` has the same comparison and a [LangChain recorder](../../python/README.md#langchain).
 
 ## See it work first
 
@@ -35,6 +35,8 @@ def retrieve(question):
 record("before.jsonl", cases, retrieve)
 ```
 
+No expected sources yet? Pass a list of questions in place of the dictionary. You then see which questions changed their results, without a verdict.
+
 Make your change, save the run again as `after.jsonl`, and compare. Set `--k` to the number of results that reach your model.
 
 ```sh
@@ -61,7 +63,7 @@ Any language works. Write one JSON object per line:
 {"id": "q1", "relevant": ["returns-v2"], "retrieved": ["returns-v2", "faq"]}
 ```
 
-`expected` or `evidence` is accepted in place of `relevant`, `ranked` in place of `retrieved`, and `kind` in place of `group`. If a line has an `event` field, only `"event": "question"` lines are read. Questions without an expected source are counted as skipped.
+`expected` or `evidence` is accepted in place of `relevant`, `ranked` in place of `retrieved`, and `kind` in place of `group`. If a line has an `event` field, only `"event": "question"` lines are read. Lines with an empty list of expected sources are counted as skipped. Lines that leave the field out show what changed, without a verdict.
 
 Two fields are optional. `"group": "policies"` adds a count per group, so you can see whether one part of your documents was hit. `"abstain": true` marks a question that should return nothing, and it gets worse if a source comes back.
 

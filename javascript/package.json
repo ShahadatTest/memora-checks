@@ -1,14 +1,19 @@
 {
   "name": "memora-checks",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "license": "Apache-2.0",
   "homepage": "https://memora.services/developers#node",
   "keywords": [
-    "ai-agents",
     "rag",
-    "retrieval",
+    "rag-evaluation",
     "regression-testing",
-    "evaluation"
+    "retrieval",
+    "evaluation",
+    "vector-search",
+    "embeddings",
+    "ci",
+    "ai-agents",
+    "agent-memory"
   ],
   "repository": {
     "type": "git",
@@ -20,7 +25,7 @@
     "registry": "https://registry.npmjs.org/"
   },
   "type": "module",
-  "description": "Local paired regression checks for agent memory retrieval",
+  "description": "RAG regression testing in CI: compare two retrieval runs question by question and fail when one gets worse",
   "engines": {
     "node": ">=20"
   },

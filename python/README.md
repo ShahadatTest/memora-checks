@@ -1,26 +1,75 @@
-# Memora Checks for Python
+# Memora Checks: RAG regression testing for Python
 
-Catch newly incorrect memory lookups after changing an agent, even when overall accuracy improves. Python 3.10 or newer, no runtime dependencies. The check runs locally and requires no account.
+You changed the embedding model, the chunking, the reranker or a document. The average looks the same, but some questions that worked yesterday now miss their source. Memora Checks compares both runs question by question and names the ones that broke.
 
-[Source quickstart and feedback](https://github.com/danielfullsite/memora-checks#readme) · [Standalone GitHub Action](https://github.com/danielfullsite/memora-action)
+Python 3.10 or newer, no runtime dependencies, no account, no model key. Your data stays on your machine.
 
-## Why does RAG still retrieve outdated documents?
-
-The current policy ranks first, but an obsolete revision reaches the model at rank two. Recall@2 is still 100%. [Compare your own ranked IDs locally](https://memora.services/rag-stale-documents?utm_source=pypi&utm_medium=referral&utm_campaign=stale_rag) · [Detector en español](https://memora.services/es/fuentes-obsoletas-rag?utm_source=pypi&utm_medium=referral&utm_campaign=stale_rag).
-
-[Run the Python or Node.js example](https://github.com/danielfullsite/memora-checks/tree/main/examples/stale-rag) with a failing and a corrected fixture. Repeat after each reindex with LangChain or LlamaIndex. The example checks the top k results separately from the SDK’s first-result comparison.
-
-## Install from PyPI
-
-In an active Python virtual environment:
+## See it work
 
 ```sh
-python -m pip install memora-checks==0.1.5
+python -m pip install memora-checks==0.1.6
+memora-checks --demo
 ```
 
-Check the [PyPI package](https://pypi.org/project/memora-checks/) and use `python -m memora_checks` for the CLI. The public source remains available for review.
+```text
+recall@2: 0.5 before, 0.5 after (2 questions)
+1 worse, 1 better, 0 mixed, 0 lower
+  WORSE refund window?: lost returns-v2 (rank 1 -> rank 3)
+```
 
-## Check your retriever
+## Compare two versions of your retriever
+
+```python
+from memora_checks import record
+
+questions = {
+    "What is the refund window?": ["returns-v2"],
+    "Where do I download an invoice?": ["billing"],
+}
+record("before.jsonl", questions, lambda q: [hit.id for hit in my_index.search(q, limit=10)])
+```
+
+Make your change, save `after.jsonl` the same way, and compare. Set `--k` to the number of results that reach your model.
+
+```sh
+memora-checks before.jsonl after.jsonl --k 5
+```
+
+No expected sources yet? Pass a list of questions in place of the dictionary. You then see which questions changed their results, without a verdict.
+
+## LangChain
+
+Record what your chain retrieves, without changing it:
+
+```sh
+python -m pip install "memora-checks[langchain]"
+```
+
+```python
+from memora_checks.langchain import RetrievalRecorder
+
+recorder = RetrievalRecorder("before.jsonl", relevant=questions)
+for question in questions:
+    chain.invoke(question, config={"callbacks": [recorder]})
+```
+
+- `relevant` is optional, as above.
+- A document is named by `metadata["source"]`, and by its `id` when there is no source. Pass `source_id=lambda doc: ...` to use another field. Pick one that stays the same when you rebuild the index.
+- Does your app rewrite the question first? Add `"metadata": {"question_id": "refund"}` to `config` and use that name in `relevant`.
+- One retrieval per question. An agent that searches several times for one question needs `record` and your own list of IDs.
+- When one retriever calls others, only the final list is saved. Calls that skip the retriever, such as `similarity_search`, are not seen by LangChain callbacks.
+
+## Stop a bad change in CI
+
+Save `before.jsonl` once. In each build, create `after.jsonl` and run the same command. It exits with 1 when a question loses its source, 0 when none does, and 2 when the files cannot be compared. Allow a few with `--max-lost`, or add `--json`. The output prints your questions and source IDs, so keep the log private if they are sensitive.
+
+[Side by side in the browser](https://memora.services/rag-regression-checker?utm_source=pypi&utm_medium=referral) · [Find outdated documents that still rank](https://memora.services/rag-stale-documents?utm_source=pypi&utm_medium=referral&utm_campaign=stale_rag) · [En español](https://memora.services/es/detector-regresiones-rag?utm_source=pypi&utm_medium=referral) · [GitHub Action](https://github.com/danielfullsite/memora-action)
+
+Did it find a broken question, or did you get stuck? [Tell us in four lines](https://github.com/danielfullsite/memora-checks/issues/new?title=I%20tried%20memora-checks&body=Framework%20or%20vector%20store%3A%0ANumber%20of%20questions%3A%0ADid%20it%20name%20a%20question%20that%20broke%3F%20%28yes%20/%20no%20/%20could%20not%20run%20it%29%3A%0AWhat%20got%20in%20the%20way%2C%20or%20what%20was%20missing%3A%0A%0APlease%20leave%20out%20private%20questions%2C%20documents%20and%20source%20IDs.).
+
+The rest of this page covers the first-result check, which also scores questions that should return nothing.
+
+## Check only the first result
 
 ```python
 from memora_checks import check, collect
@@ -89,6 +138,6 @@ This standalone distribution is licensed under Apache-2.0; see LICENSE and NOTIC
 
 ## CLI privacy / Privacidad del CLI
 
-Checks 0.1.5 does not transmit usage data or create an installation ID, even with MEMORA_TELEMETRY_URL set. Use `--no-telemetry` or `MEMORA_TELEMETRY=0` to opt out. The notice goes to stderr. SDK calls remain local.
+Checks 0.1.6 does not transmit usage data or create an installation ID, even with MEMORA_TELEMETRY_URL set. Use `--no-telemetry` or `MEMORA_TELEMETRY=0` to opt out. The notice goes to stderr. SDK calls remain local.
 
-Checks 0.1.5 no transmite datos de uso ni crea un identificador incluso con MEMORA_TELEMETRY_URL configurada. Usa `--no-telemetry` o `MEMORA_TELEMETRY=0` para desactivar la medición. El aviso aparece en stderr. El SDK sigue siendo local.
+Checks 0.1.6 no transmite datos de uso ni crea un identificador incluso con MEMORA_TELEMETRY_URL configurada. Usa `--no-telemetry` o `MEMORA_TELEMETRY=0` para desactivar la medición. El aviso aparece en stderr. El SDK sigue siendo local.

@@ -84,12 +84,28 @@ class RankedDiff(unittest.TestCase):
         only = self.write("only", rows[2])
         self.assertEqual(self.run_cli(only, only, "--k", "1")[0], 0)
 
+    def test_without_expected_sources_it_shows_what_changed(self):
+        a, b = self.dir / "a.jsonl", self.dir / "b.jsonl"
+        d.record(a, ["q1", "q2"], {"q1": ["x", "y", "z"], "q2": ["w"]}.get)
+        d.record(b, ["q1", "q2"], {"q1": ["y", "v", "x"], "q2": ["w"]}.get)
+        self.assertEqual(json.loads(a.read_text().splitlines()[1]), {"id": "q2", "retrieved": ["w"]})
+        code, out, _ = self.run_cli(str(a), str(b), "--k", "2")
+        self.assertEqual(code, 0)
+        self.assertEqual(out, "1 of 2 questions without expected sources changed their first 2 results\n"
+                              "  CHANGED q1: gone x; new v\n")
+        labels = self.write("labels", {"id": "q1", "relevant": ["x"], "retrieved": ["x", "y"]},
+                            {"id": "q2", "retrieved": ["w"]})
+        code, out, _ = self.run_cli(labels, str(b), "--k", "2")
+        self.assertEqual(code, 1)
+        self.assertIn("WORSE q1: lost x (rank 1 -> rank 3)", out)
+        self.assertIn("0 of 1 questions without expected sources", out)
+
     def test_bad_input_is_exit_2(self):
         row = {"id": "q", "expected": ["a"], "ranked": ["a"]}
         good = self.write("good", row)
         for name, rows in {
             "other": [{**row, "id": "z"}], "labels": [{**row, "expected": ["b"]}], "twice": [row, row],
-            "noranked": [{"id": "q", "expected": ["a"]}], "noexpected": [{"id": "q", "ranked": []}],
+            "noranked": [{"id": "q", "expected": ["a"]}],
             "bool": [{**row, "ranked": [True]}],
             "abstain": [{**row, "abstain": True}], "group": [{**row, "group": 3}], "empty": [], "list": [[1]],
         }.items():

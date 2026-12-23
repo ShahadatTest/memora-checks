@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Show which questions got worse between two retrieval runs. Standard library only, no network."""
 
 from __future__ import annotations
@@ -9,12 +10,18 @@ from collections.abc import Callable, Iterable, Mapping
 from pathlib import Path
 
 
-def record(path: str | Path, cases: Mapping[str, Iterable[str]], retrieve: Callable[[str], Iterable[str]]) -> None:
-    """Ask your retriever every question and save the ranked source IDs, one JSON line each."""
-    rows = [
-        {"id": question, "relevant": list(expected), "retrieved": list(retrieve(question))}
-        for question, expected in cases.items()
-    ]
+def record(
+    path: str | Path, cases: Mapping[str, Iterable[str]] | Iterable[str], retrieve: Callable[[str], Iterable[str]]
+) -> None:
+    """Ask your retriever every question and save the ranked source IDs, one JSON line each.
+
+    Pass {question: [expected source, ...]}, or only the questions if you have no expected sources yet.
+    """
+    labels = cases if isinstance(cases, Mapping) else {question: None for question in cases}
+    rows = []
+    for question, expected in labels.items():
+        row = {"id": question} if expected is None else {"id": question, "relevant": list(expected)}
+        rows.append({**row, "retrieved": list(retrieve(question))})
     Path(path).write_text("".join(json.dumps(row, ensure_ascii=False) + "\n" for row in rows), encoding="utf8")
 
 
@@ -31,8 +38,11 @@ def _first(row: dict, *names: str) -> object:
     return next((row[name] for name in names if name in row), None)
 
 
-def load(path: str | Path) -> dict[str, tuple[list, list, bool, str | None]]:
-    """Read JSON Lines. A line with an "event" other than "question" is skipped (run logs)."""
+def load(path: str | Path) -> dict[str, tuple[list | None, list, bool, str | None]]:
+    """Read JSON Lines. A line with an "event" other than "question" is skipped (run logs).
+
+    The first item of each row is None when the line names no expected sources at all.
+    """
     rows = {}
     for number, line in enumerate(Path(path).read_text(encoding="utf8").splitlines(), 1):
         if not line.strip():
@@ -50,7 +60,9 @@ def load(path: str | Path) -> dict[str, tuple[list, list, bool, str | None]]:
         abstain, group = row.get("abstain", False), row.get("group", row.get("kind"))
         if type(abstain) is not bool or not (group is None or isinstance(group, str)):
             raise ValueError(f"line {number}: abstain is true or false, group is text")
-        wanted = sorted(set(_ids([] if abstain and expected is None else expected, f"line {number}: relevant")))
+        if abstain and expected is None:
+            expected = []
+        wanted = None if expected is None else sorted(set(_ids(expected, f"line {number}: relevant")))
         if abstain and wanted:
             raise ValueError(f"line {number}: a question to abstain on has no expected source")
         ranked = _ids(_first(row, "retrieved", "ranked"), f"line {number}: retrieved", gaps=True)
@@ -70,11 +82,22 @@ def compare(before: dict, after: dict, k: int) -> dict:
         raise ValueError("the two runs do not hold the same questions")
     scored, totals = 0, [0.0, 0.0]
     changed = {"worse": [], "better": [], "mixed": [], "lower": []}
+    unlabeled, moves = 0, []
     groups: dict[str, dict[str, int]] = {}
     for key, (expected, old, abstain, group) in before.items():
         new = after[key][1]
-        if (after[key][0], *after[key][2:]) != (expected, abstain, group):
+        labels = after[key][0]
+        # Expected sources may be written in one run only.
+        if None not in (expected, labels) and expected != labels or after[key][2:] != (abstain, group):
             raise ValueError("the expected sources or labels changed between the two runs")
+        expected = labels if expected is None else expected
+        if expected is None:
+            unlabeled += 1
+            top = [[s for s in dict.fromkeys(run[:k]) if s is not None] for run in (old, new)]
+            gone, came = ([s for s in top[i] if s not in top[1 - i]] for i in (0, 1))
+            if gone or came:
+                moves.append({"id": key, "group": group, "gone": gone, "new": came})
+            continue
         case = {"id": key, "group": group, "lost": [], "found": [], "lower": []}
         if abstain:
             quiet = [not run[:k] for run in (old, new)]
@@ -101,13 +124,14 @@ def compare(before: dict, after: dict, k: int) -> dict:
         if kind:
             changed[kind].append(case)
     abstentions = sum(row[2] for row in before.values())
-    if not scored and not abstentions:
+    if not scored and not abstentions and not unlabeled:
         raise ValueError("no question names an expected source")
     return {
-        "k": k, "scored": scored, "abstentions": abstentions, "skipped": len(before) - scored - abstentions,
+        "k": k, "scored": scored, "abstentions": abstentions, "unlabeled": unlabeled,
+        "skipped": len(before) - scored - abstentions - unlabeled,
         "recall_before": round(totals[0] / scored, 4) if scored else None,
         "recall_after": round(totals[1] / scored, 4) if scored else None,
-        **changed, "groups": groups,
+        **changed, "changed": moves, "groups": groups,
     }
 
 
@@ -131,7 +155,8 @@ def text(result: dict) -> str:
             f"recall@{result['k']}: {result['recall_before']} before, {result['recall_after']} after"
             f" ({result['scored']} questions)"
         )
-    lines.append(", ".join(f"{len(result[kind])} {kind}" for kind in ("worse", "better", "mixed", "lower")))
+    if result["scored"] or result["abstentions"]:
+        lines.append(", ".join(f"{len(result[kind])} {kind}" for kind in ("worse", "better", "mixed", "lower")))
     for kind in ("worse", "mixed", "lower"):
         for case in result[kind]:
             if case.get("abstain"):
@@ -142,13 +167,21 @@ def text(result: dict) -> str:
                     f"  {kind.upper()} {case['id']}: {verb} {item['source']}"
                     f" ({_where(item['before'])} -> {_where(item['after'])})"
                 )
+    if result["unlabeled"]:
+        lines.append(
+            f"{len(result['changed'])} of {result['unlabeled']} questions without expected sources"
+            f" changed their first {result['k']} results"
+        )
+        for case in result["changed"]:
+            gone, new = (", ".join(case[side]) or "nothing" for side in ("gone", "new"))
+            lines.append(f"  CHANGED {case['id']}: gone {gone}; new {new}")
     for name, counts in sorted(result["groups"].items()):
         lines.append(f"  group {name}: {counts['worse'] + counts['mixed']} of {counts['questions']} got worse")
     return "\n".join(lines)
 
 
-def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
+def main(argv: list[str] | None = None, prog: str | None = None) -> int:
+    parser = argparse.ArgumentParser(prog=prog, description=__doc__)
     parser.add_argument("before", nargs="?")
     parser.add_argument("after", nargs="?")
     parser.add_argument("--k", type=int, help="how many results reach your model")

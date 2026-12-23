@@ -1,15 +1,16 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Local, paired regression checks for top-1 memory retrieval."""
+"""Local, paired regression checks for retrieval. Nothing is sent."""
 
 from __future__ import annotations
 
 from collections.abc import Callable, Mapping
 from dataclasses import asdict, dataclass
 
-__version__ = "0.1.5"
+__version__ = "0.1.6"
 from .integrity import integrity
+from .ranked import record
 
-__all__ = ["integrity", "Report", "check", "collect"]
+__all__ = ["integrity", "Report", "check", "collect", "record"]
 
 _MAX_CASES = 100_000
 _MAX_ID = 2**53 - 1
