@@ -2,6 +2,14 @@
 
 You change the chunking, the embedding model, the reranker or a document. The average score looks the same, but some questions that worked yesterday now miss their source. This plugin has Claude write a check for your own RAG application that names those questions.
 
+## Network and installs, in one place
+
+- The plugin is written instructions only: no program, hook, command or MCP server. Claude is told not to run anything, not to install anything and not to commit or push.
+- It does not install software. It names memora-checks 0.1.8, an open source Apache-2.0 Python package from the same publisher on PyPI, asks whether you want to use it, and stops if you say no. You add it to your own dependencies.
+- It sends nothing to Memora and fetches no instructions from any server. memora-checks compares two local files and makes no network call; its optional metrics module is locked at release (`RELEASE_ENABLED = False`) and no setting can enable it.
+- The only files it writes are in your project folder, for you to review: a script, a list of questions and a GitHub Actions workflow that runs only after you commit it, with `contents: read` and nothing more.
+- It uses no credential from your machine and changes nothing outside your project.
+
 ## What you can ask
 
 - "Add a retrieval check to this app."
@@ -10,7 +18,7 @@ You change the chunking, the embedding model, the reranker or a document. The av
 
 ## What you need
 
-Your application's project, open in Claude, and the open source Python package memora-checks 0.1.6, also from Memora, in that project. The plugin does not contain the package or add it for you. Its page has the instructions: [memora-checks on PyPI](https://pypi.org/project/memora-checks/).
+Your application's project, open in Claude, and the open source Python package memora-checks 0.1.8, also from Memora, in that project. The plugin does not contain the package or add it for you. Its page has the instructions: [memora-checks on PyPI](https://pypi.org/project/memora-checks/).
 
 ## What it does
 
