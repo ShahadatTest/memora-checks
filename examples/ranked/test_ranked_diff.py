@@ -3,6 +3,7 @@ import io
 import json
 import tempfile
 import unittest
+import unittest.mock
 from pathlib import Path
 
 import ranked_diff as d
@@ -113,6 +114,75 @@ class RankedDiff(unittest.TestCase):
                 self.assertEqual(self.run_cli(good, self.write(name, *rows), "--k", "1")[0], 2)
         self.assertEqual(self.run_cli(good, good, "--k", "0")[0], 2)
         self.assertEqual(self.run_cli(good, str(self.dir / "missing"), "--k", "1")[0], 2)
+
+    def test_a_json_report_with_its_own_names(self):
+        def report(name, index, *rows):
+            path = self.dir / name
+            path.write_text(json.dumps({"index": index, "out": {"rows": list(rows)}}, indent=2), encoding="utf8")
+            return str(path)
+
+        a = report("a.json", "v1", {"query_id": 7, "gold": ["x"], "got": {"ids": ["x", "y"]}, "ok": True})
+        b = report("b.json", "v1", {"query_id": 7, "gold": ["x"], "got": {"ids": ["y", "z"]}, "ok": False})
+        c = report("c.json", "v2", {"query_id": 7, "gold": ["x"], "got": {"ids": ["y", "z"]}, "ok": False})
+        names = "rows=out.rows,id=query_id,relevant=gold,retrieved=got.ids"
+        code, out, _ = self.run_cli(a, b, "--k", "2", "--fields", names, "--same", "index")
+        self.assertEqual(code, 1)
+        self.assertIn("WORSE 7: lost x (rank 1 -> not returned)", out)
+        code, _, err = self.run_cli(a, c, "--k", "2", "--fields", names, "--same", "index")
+        self.assertEqual(code, 2)
+        self.assertIn('index is not the same in every run: "v1", "v2"', err)
+        code, out, _ = self.run_cli(a, b, "--fields", "rows=out.rows,id=query_id,hit=ok")
+        self.assertEqual(code, 1)
+        self.assertIn("hit rate: 1.0 before, 0.0 after (1 questions)", out)
+        self.assertIn("WORSE 7: a hit before, a miss now", out)
+        for wrong, reason in (
+            ("rows=out", "no list of questions"), ("rows=out.rows,id=nope,hit=ok", "has no nope"),
+            ("rows=out.rows,id=query_id,hit=gold", "must be true or false"), ("id", "write --fields as"),
+            ("rows=out.rows,id=query_id,relevant=gold,hit=ok", "not both"), ("names=x", "fields are rows"),
+        ):
+            code, _, err = self.run_cli(a, b, "--k", "2", "--fields", wrong)
+            self.assertEqual(code, 2, wrong)
+            self.assertIn(reason, err)
+
+    def test_same_reads_the_run_line_of_json_lines(self):
+        row = {"id": "q", "relevant": ["x"], "retrieved": ["x"]}
+        a = self.write("a", {"event": "run", "model": "m1"}, row)
+        b = self.write("b", {"event": "run", "model": "m2"}, row)
+        self.assertEqual(self.run_cli(a, b, "--k", "1")[0], 0)
+        self.assertEqual(self.run_cli(a, b, "--k", "1", "--same", "model")[0], 2)
+        self.assertIn("does not say its model", self.run_cli(self.write("c", row), b, "--k", "1", "--same", "model")[2])
+
+    def test_a_folder_holds_several_runs_of_one_version(self):
+        def folder(name, *runs):
+            (self.dir / name).mkdir()
+            for i, run in enumerate(runs):
+                self.write(f"{name}/{i}.jsonl", *({"id": q, "relevant": ["x"], "retrieved": got} for q, got in run.items()))
+            return str(self.dir / name)
+
+        yes, no = ["x", "y"], ["y", "z"]
+        a = folder("a", {"steady": yes, "noisy": yes, "gained": no}, {"steady": yes, "noisy": no, "gained": no})
+        b = folder("b", {"steady": no, "noisy": no, "gained": yes}, {"steady": no, "noisy": no, "gained": yes})
+        code, out, _ = self.run_cli(a, b, "--k", "2")
+        self.assertEqual(code, 1)
+        self.assertIn("2 runs before, 2 after", out)
+        self.assertIn("recall@2: 0.5 before, 0.3333 after (3 questions)\n1 worse, 1 better, 0 mixed, 0 lower", out)
+        self.assertIn("WORSE steady: lost x (rank 1 -> not returned)", out)
+        self.assertIn("1 differ between runs of the same version, not counted as worse: noisy", out)
+        one = str(self.dir / "a" / "0.jsonl")
+        self.assertEqual(self.run_cli(one, str(self.dir / "b" / "0.jsonl"), "--k", "2", "--json")[1].count('"id"'), 3)
+        self.assertEqual(self.run_cli(folder("empty"), one, "--k", "2")[0], 2)
+        self.assertEqual(self.run_cli(a, self.write("other", {"id": "z", "retrieved": []}), "--k", "2")[0], 2)
+
+    def test_report_only_and_the_job_summary(self):
+        a = self.write("a", {"id": "q", "relevant": ["x"], "retrieved": ["x"]})
+        b = self.write("b", {"id": "q", "relevant": ["x"], "retrieved": ["y"]})
+        summary = self.dir / "summary.md"
+        with unittest.mock.patch.dict("os.environ", {"GITHUB_STEP_SUMMARY": str(summary)}):
+            self.assertEqual(self.run_cli(a, b, "--k", "1", "--report-only", "--github-summary")[0], 0)
+        self.assertIn("WORSE q: lost x", summary.read_text(encoding="utf8"))
+        self.assertEqual(self.run_cli(a, str(self.dir / "missing"), "--k", "1", "--report-only")[0], 2)
+        with unittest.mock.patch.dict("os.environ", clear=True):
+            self.assertEqual(self.run_cli(a, b, "--k", "1", "--github-summary")[0], 2)
 
 
 if __name__ == "__main__":

@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Show which questions got worse between two retrieval runs. Same rules and output as python/memora_checks/ranked.py.
 // No dependencies, no network.
-import { readFile, writeFile } from "node:fs/promises";
+import { appendFile, readdir, readFile, stat, writeFile } from "node:fs/promises";
+import { extname, join } from "node:path";
 import { parseArgs } from "node:util";
 
 const KINDS = ["worse", "better", "mixed", "lower"];
@@ -47,23 +48,71 @@ function byCodePoint(a, b) {
   return x.length - y.length;
 }
 
-/**
- * Read JSON Lines text. A line with an "event" other than "question" is skipped (run logs).
- * `expected` is null when the line names no expected sources at all.
- */
-export function parse(content) {
-  const rows = new Map();
+// A file that says only whether each question was answered well, true or false, gets this one source.
+const HIT = "(hit)";
+const FIELDS = ["rows", "id", "relevant", "retrieved", "hit", "group", "abstain"];
+const isObject = (value) => value !== null && typeof value === "object" && !Array.isArray(value);
+const at = (value, path) =>
+  path.split(".").reduce((inner, name) => (isObject(inner) && Object.hasOwn(inner, name) ? inner[name] : null), value);
+
+/** The questions of a file, numbered, and what the file says about the run itself. */
+function document(content, fields) {
+  let whole = null;
+  try {
+    whole = JSON.parse(content);
+  } catch {
+    // JSON Lines.
+  }
+  if (Array.isArray(whole) || fields.rows) {
+    const rows = fields.rows ? at(whole, fields.rows) : whole;
+    if (!Array.isArray(rows)) throw new Error(`no list of questions in ${fields.rows}`);
+    return [rows.map((row, index) => [index + 1, row]), isObject(whole) ? whole : {}];
+  }
+  const rows = [];
   for (const [index, line] of content.split(/\r\n|\n|\r/).entries()) {
     if (!line.trim()) continue;
-    const at = `line ${index + 1}`;
-    let row;
     try {
-      row = JSON.parse(line);
+      rows.push([index + 1, JSON.parse(line)]);
     } catch {
-      throw new Error(`${at} is not valid JSON`);
+      throw new Error(`line ${index + 1} is not valid JSON`);
     }
-    if (!row || typeof row !== "object" || Array.isArray(row)) throw new Error(`${at} is not a JSON object`);
-    if (Object.hasOwn(row, "event") && row.event !== "question") continue;
+  }
+  return [rows, rows.map(([, row]) => row).find((row) => isObject(row) && row.event === "run") ?? {}];
+}
+
+function renamed(original, number, fields) {
+  const row = { ...original };
+  for (const [ours, theirs] of Object.entries(fields)) {
+    const value = ours === "rows" || ours === "hit" ? null : at(original, theirs);
+    if (value !== null) row[ours] = value;
+    else if (["id", "relevant", "retrieved"].includes(ours)) throw new Error(`line ${number} has no ${theirs}`);
+  }
+  if (fields.id && Number.isSafeInteger(row.id)) row.id = String(row.id);
+  if (fields.hit) {
+    const hit = at(original, fields.hit);
+    if (typeof hit !== "boolean") throw new Error(`line ${number}: ${fields.hit} must be true or false`);
+    Object.assign(row, { relevant: [HIT], retrieved: hit ? [HIT] : [] });
+  }
+  return row;
+}
+
+/**
+ * Read JSON Lines text, or a JSON list. A line with an "event" other than "question" is skipped (run logs).
+ * `expected` is null when the line names no expected sources at all.
+ * Pass fields if your file uses other names: { id: "query_id", relevant: "gold", retrieved: "ids" }. Dots reach
+ * inside. `rows` is where the list sits in a JSON file, `hit` a true or false per question instead of sources.
+ */
+export function parse(content, fields = {}) {
+  if (Object.keys(fields).some((name) => !FIELDS.includes(name)))
+    throw new Error("fields are rows, id, relevant, retrieved, hit, group and abstain");
+  if (fields.hit && (fields.relevant || fields.retrieved))
+    throw new Error("name hit, or relevant and retrieved, not both");
+  const rows = new Map();
+  for (const [number, original] of document(content, fields)[0]) {
+    const at = `line ${number}`;
+    if (!isObject(original)) throw new Error(`${at} is not a JSON object`);
+    if (Object.hasOwn(original, "event") && original.event !== "question") continue;
+    const row = Object.keys(fields).length ? renamed(original, number, fields) : original;
     const id = first(row, "id");
     if (typeof id !== "string" || !id) throw new Error(`${at} needs a text id`);
     if (rows.has(id)) throw new Error(`${at} repeats an id`);
@@ -82,9 +131,11 @@ export function parse(content) {
   return rows;
 }
 
-/** Read a JSON Lines file. */
-export async function load(path) {
-  return parse(new TextDecoder("utf-8", { fatal: true }).decode(await readFile(path)));
+const read = async (path) => new TextDecoder("utf-8", { fatal: true }).decode(await readFile(path));
+
+/** Read a file of either kind. */
+export async function load(path, fields) {
+  return parse(await read(path), fields);
 }
 
 // Four decimals, as Python's round(): an exact tie goes to the even digit. Only odd multiples of 1/32 can tie.
@@ -167,6 +218,76 @@ export function compare(before, after, k) {
   };
 }
 
+const intersection = (sets) => new Set([...sets[0]].filter((item) => sets.every((set) => set.has(item))));
+const minus = (set, others) => [...set].filter((item) => !others.some((other) => other.has(item))).sort(byCodePoint);
+
+/**
+ * Compare several runs of each version, for a search that does not always return the same.
+ *
+ * A source is lost when every run before had it in the first k and no run after does, and found the other way round.
+ * Questions that differ only between runs of the same version go in `unstable` and are not counted as worse.
+ */
+export function compareRuns(before, after, k) {
+  const runs = [...before, ...after];
+  if (before.length === 1 && after.length === 1) return compare(...runs, k);
+  if (!before.length || !after.length) throw new Error("name at least one run of each version");
+  const pairs = runs.map((run) => compare(before[0], run, k)); // Also checks that every run holds the same questions.
+  const changed = Object.fromEntries(KINDS.map((kind) => [kind, []]));
+  const [moves, unstable, groups] = [[], [], new Map()];
+  for (const [id, { abstain, group }] of before[0]) {
+    const labels = runs.map((run) => run.get(id).expected).filter((named) => named !== null);
+    const expected = labels[0] ?? null;
+    if (labels.some((named) => !same(named, expected)))
+      throw new Error("the expected sources or labels changed between the runs");
+    const tops = runs.map((run) => {
+      const top = run.get(id).retrieved.slice(0, k).filter((source) => source !== null);
+      if (abstain) return new Set(top.length ? [] : ["quiet"]);
+      return new Set(expected ? expected.filter((source) => top.includes(source)) : top);
+    });
+    const [old, next] = [tops.slice(0, before.length), tops.slice(before.length)];
+    const [gone, came] = [minus(intersection(old), next), minus(intersection(next), old)];
+    const differ = tops.some((top) => top.size !== tops[0].size || [...top].some((source) => !tops[0].has(source)));
+    if (!gone.length && !came.length && differ) unstable.push(id);
+    if (expected === null) {
+      if (gone.length || came.length) moves.push({ id, group, gone, new: came });
+      continue;
+    }
+    if (!abstain && !expected.length) continue;
+    const kind = gone.length ? (came.length ? "mixed" : "worse") : came.length ? "better" : null;
+    if (group !== null) {
+      if (!groups.has(group)) groups.set(group, { questions: 0, worse: 0, better: 0, mixed: 0, lower: 0 });
+      const counts = groups.get(group);
+      counts.questions++;
+      if (kind) counts[kind]++;
+    }
+    if (!kind) continue;
+    const move = (source) => {
+      const [was, is] = [before[0], after[0]].map((run) => run.get(id).retrieved.indexOf(source) + 1 || null);
+      return { source, before: was, after: is };
+    };
+    changed[kind].push({
+      id,
+      group,
+      lost: abstain ? [] : gone.map(move),
+      found: abstain ? [] : came.map(move),
+      lower: [],
+      ...(abstain && { abstain: true }),
+    });
+  }
+  const mean = (part) =>
+    part[0].recall_after === null ? null : round(part.reduce((sum, pair) => sum + pair.recall_after, 0) / part.length);
+  return {
+    ...pairs[0],
+    recall_before: mean(pairs.slice(0, before.length)),
+    recall_after: mean(pairs.slice(before.length)),
+    ...changed,
+    changed: moves,
+    groups: Object.fromEntries(groups),
+    runs: [before.length, after.length],
+    unstable,
+  };
+}
+
 // Two made-up questions: one source falls out of the first two results, another one comes in.
 const demo = (refund, invoice) =>
   new Map([
@@ -183,6 +304,8 @@ export function text(result) {
   const lines = [];
   const recall = (value) => (Number.isInteger(value) ? value.toFixed(1) : String(value));
   const where = (rank) => (rank ? `rank ${rank}` : "not returned");
+  if (result.runs)
+    lines.push(`${result.runs[0]} runs before, ${result.runs[1]} after: lost means in every run before and none after`);
   if (result.scored)
     lines.push(
       `recall@${result.k}: ${recall(result.recall_before)} before, ${recall(result.recall_after)} after (${result.scored} questions)`,
@@ -194,7 +317,7 @@ export function text(result) {
       if (item.abstain) lines.push(`${label} should abstain, now returns a source`);
       for (const move of item[kind === "lower" ? "lower" : "lost"])
         lines.push(
-          `${label} ${kind === "lower" ? "still found" : "lost"} ${move.source} (${where(move.before)} -> ${where(move.after)})`,
+          move.source === HIT ? `${label} a hit before, a miss now` : `${label} ${kind === "lower" ? "still found" : "lost"} ${move.source} (${where(move.before)} -> ${where(move.after)})`,
         );
     }
   if (result.unlabeled) {
@@ -204,6 +327,10 @@ export function text(result) {
     for (const { id, gone, new: came } of result.changed)
       lines.push(`  CHANGED ${id}: gone ${gone.join(", ") || "nothing"}; new ${came.join(", ") || "nothing"}`);
   }
+  if (result.unstable?.length) {
+    const names = result.unstable.slice(0, 10).join(", ") + (result.unstable.length > 10 ? ", ..." : "");
+    lines.push(`${result.unstable.length} differ between runs of the same version, not counted as worse: ${names}`);
+  }
   for (const name of Object.keys(result.groups).sort(byCodePoint)) {
     const counts = result.groups[name];
     lines.push(`  group ${name}: ${counts.worse + counts.mixed} of ${counts.questions} got worse`);
@@ -211,15 +338,52 @@ export function text(result) {
   return lines.join("\n");
 }
 
-export const usage = `Usage: memora-checks BEFORE.jsonl AFTER.jsonl --k N [--max-lost N] [--json]
+export const usage = `Usage: memora-checks BEFORE AFTER --k N [options]
        memora-checks --demo
 
-  --k N         How many results reach your model
-  --max-lost N  Questions allowed to get worse (default 0)
-  --json        Print the full comparison as JSON
-  --demo        Show the output on two made-up questions
+BEFORE and AFTER are files, or folders with several runs of the same version.
+
+  --k N             How many results reach your model
+  --fields NAMES    Names in your own file: rows=results,id=query_id,relevant=gold,retrieved=ids
+  --same NAMES      Refuse to compare if these differ between runs: index,model
+  --max-lost N      Questions allowed to get worse (default 0)
+  --report-only     Exit 0 whatever got worse
+  --github-summary  Also write the report to the job summary
+  --json            Print the full comparison as JSON
+  --demo            Show the output on two made-up questions
 
 Exit codes: 0 passed, 1 too many questions got worse, 2 cannot compare.`;
+
+/** One file, or every run in a folder. */
+async function files(name) {
+  if (!(await stat(name)).isDirectory()) return [name];
+  const inside = (await readdir(name)).filter((file) => [".jsonl", ".json"].includes(extname(file))).sort(byCodePoint);
+  if (!inside.length) throw new Error(`${name} holds no .jsonl or .json files`);
+  return inside.map((file) => join(name, file));
+}
+
+function pairs(value) {
+  return Object.fromEntries(
+    value.split(",").map((pair) => {
+      const cut = pair.indexOf("=");
+      if (cut < 1 || cut === pair.length - 1)
+        throw new Error("write --fields as id=query_id,relevant=gold,retrieved=ids");
+      return [pair.slice(0, cut), pair.slice(cut + 1)];
+    }),
+  );
+}
+
+/** Refuse to compare runs that say they used different data, index or settings. */
+function checkSame(paths, contents, fields, names) {
+  const about = contents.map((content) => document(content, fields)[1]);
+  for (const name of names) {
+    const values = about.map((run) => at(run, name));
+    const missing = values.indexOf(null);
+    if (missing >= 0) throw new Error(`${paths[missing]} does not say its ${name}`);
+    const written = [...new Set(values.map((value) => JSON.stringify(value)))];
+    if (written.length > 1) throw new Error(`${name} is not the same in every run: ${written.join(", ")}`);
+  }
+}
 
 /** Run the command. Returns the exit code. */
 export async function main(argv) {
@@ -229,7 +393,11 @@ export async function main(argv) {
       allowPositionals: true,
       options: {
         k: { type: "string" },
+        fields: { type: "string" },
+        same: { type: "string" },
         "max-lost": { type: "string", default: "0" },
+        "report-only": { type: "boolean" },
+        "github-summary": { type: "boolean" },
         demo: { type: "boolean" },
         json: { type: "boolean" },
         help: { type: "boolean", short: "h" },
@@ -243,12 +411,25 @@ export async function main(argv) {
       console.log(text(compare(...DEMO, 2)));
       return 0;
     }
-    if (positionals.length !== 2 || values.k === undefined) throw new Error("name the two files and --k, or use --demo");
-    if (!/^\d+$/.test(values.k) || !Number(values.k) || !/^\d+$/.test(values["max-lost"]))
+    const fields = values.fields ? pairs(values.fields) : {};
+    const k = values.k ?? (fields.hit ? "1" : undefined);
+    if (positionals.length !== 2 || k === undefined) throw new Error("name the two files and --k, or use --demo");
+    if (!/^\d+$/.test(k) || !Number(k) || !/^\d+$/.test(values["max-lost"]))
       throw new Error("--k must be at least 1 and --max-lost at least 0");
-    const [before, after] = [await load(positionals[0]), await load(positionals[1])];
-    const result = compare(before, after, Number(values.k));
-    console.log(values.json ? JSON.stringify(result) : text(result));
+    const sides = [await files(positionals[0]), await files(positionals[1])];
+    const paths = sides.flat();
+    const contents = await Promise.all(paths.map(read));
+    if (values.same) checkSame(paths, contents, fields, values.same.split(","));
+    const runs = contents.map((content) => parse(content, fields));
+    const result = compareRuns(runs.slice(0, sides[0].length), runs.slice(sides[0].length), Number(k));
+    const report = fields.hit ? text(result).replace(`recall@${k}:`, "hit rate:") : text(result);
+    if (values["github-summary"]) {
+      if (!process.env.GITHUB_STEP_SUMMARY) throw new Error("--github-summary needs GITHUB_STEP_SUMMARY");
+      const markdown = `## Questions that got worse\n\n\`\`\`\`text\n${report}\n\`\`\`\`\n`;
+      await appendFile(process.env.GITHUB_STEP_SUMMARY, markdown);
+    }
+    console.log(values.json ? JSON.stringify(result) : report);
+    if (values["report-only"]) return 0;
     return result.worse.length + result.mixed.length > Number(values["max-lost"]) ? 1 : 0;
   } catch (error) {
     console.error(`Cannot compare: ${error.message}`);

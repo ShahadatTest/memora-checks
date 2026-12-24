@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 from collections.abc import Callable, Iterable, Mapping
 from pathlib import Path
@@ -38,20 +39,72 @@ def _first(row: dict, *names: str) -> object:
     return next((row[name] for name in names if name in row), None)
 
 
-def load(path: str | Path) -> dict[str, tuple[list | None, list, bool, str | None]]:
-    """Read JSON Lines. A line with an "event" other than "question" is skipped (run logs).
+# A file that says only whether each question was answered well, true or false, gets this one source.
+HIT = "(hit)"
+
+
+def _at(value: object, path: str) -> object:
+    for name in path.split("."):
+        value = value.get(name) if isinstance(value, dict) else None
+    return value
+
+
+def _document(path: str | Path, fields: Mapping[str, str]) -> tuple[list[tuple[int, object]], object]:
+    """The questions of a file, numbered, and what the file says about the run itself."""
+    content = Path(path).read_text(encoding="utf8")
+    try:
+        whole = json.loads(content)
+    except ValueError:
+        whole = None
+    if isinstance(whole, list) or "rows" in fields:
+        rows = _at(whole, fields["rows"]) if "rows" in fields else whole
+        if not isinstance(rows, list):
+            raise ValueError(f"no list of questions in {fields['rows']}")
+        return list(enumerate(rows, 1)), whole if isinstance(whole, dict) else {}
+    rows = [(number, json.loads(line)) for number, line in enumerate(content.splitlines(), 1) if line.strip()]
+    about = next((row for _, row in rows if isinstance(row, dict) and row.get("event") == "run"), {})
+    return rows, about
+
+
+def _renamed(row: dict, number: int, fields: Mapping[str, str]) -> dict:
+    row = dict(row)
+    for ours, theirs in fields.items():
+        value = None if ours in ("rows", "hit") else _at(row, theirs)
+        if value is not None:
+            row[ours] = value
+        elif ours in ("id", "relevant", "retrieved"):
+            raise ValueError(f"line {number} has no {theirs}")
+    if "id" in fields and type(row["id"]) is int:
+        row["id"] = str(row["id"])
+    if "hit" in fields:
+        hit = _at(row, fields["hit"])
+        if type(hit) is not bool:
+            raise ValueError(f"line {number}: {fields['hit']} must be true or false")
+        row.update(relevant=[HIT], retrieved=[HIT] if hit else [])
+    return row
+
+
+def load(
+    path: str | Path, fields: Mapping[str, str] | None = None
+) -> dict[str, tuple[list | None, list, bool, str | None]]:
+    """Read JSON Lines, or a JSON list. A line with an "event" other than "question" is skipped (run logs).
 
     The first item of each row is None when the line names no expected sources at all.
+    Pass fields if your file uses other names: {"id": "query_id", "relevant": "gold", "retrieved": "ids"}. Dots reach
+    inside. "rows" is where the list sits in a JSON file, "hit" a true or false per question instead of sources.
     """
+    fields = fields or {}
+    if set(fields) - {"rows", "id", "relevant", "retrieved", "hit", "group", "abstain"}:
+        raise ValueError("fields are rows, id, relevant, retrieved, hit, group and abstain")
+    if "hit" in fields and fields.keys() & {"relevant", "retrieved"}:
+        raise ValueError("name hit, or relevant and retrieved, not both")
     rows = {}
-    for number, line in enumerate(Path(path).read_text(encoding="utf8").splitlines(), 1):
-        if not line.strip():
-            continue
-        row = json.loads(line)
+    for number, row in _document(path, fields)[0]:
         if not isinstance(row, dict):
             raise ValueError(f"line {number} is not a JSON object")
         if row.get("event", "question") != "question":
             continue
+        row = _renamed(row, number, fields) if fields else row
         key, expected = row.get("id"), _first(row, "relevant", "expected", "evidence")
         if not isinstance(key, str) or not key:
             raise ValueError(f"line {number} needs a text id")
@@ -135,6 +188,62 @@ def compare(before: dict, after: dict, k: int) -> dict:
     }
 
 
+def compare_runs(before: list[dict], after: list[dict], k: int) -> dict:
+    """Compare several runs of each version, for a search that does not always return the same.
+
+    A source is lost when every run before had it in the first k and no run after does, and found the other way round.
+    Questions that differ only between runs of the same version go in "unstable" and are not counted as worse.
+    """
+    runs = [*before, *after]
+    if not before or not after or len(runs) == 2:
+        return compare(*before, *after, k)
+    pairs = [compare(before[0], run, k) for run in runs]  # Also checks that every run holds the same questions.
+    size, unstable = len(before), []
+    changed = {"worse": [], "better": [], "mixed": [], "lower": []}
+    moves, groups = [], {}
+    for key, (_, _, abstain, group) in before[0].items():
+        expected = next((run[key][0] for run in runs if run[key][0] is not None), None)
+        if any(run[key][0] not in (None, expected) for run in runs):
+            raise ValueError("the expected sources or labels changed between the runs")
+        tops = [set(run[key][1][:k]) - {None} for run in runs]
+        if abstain:
+            tops = [{"quiet"} - ({"quiet"} if top else set()) for top in tops]
+        elif expected is not None:
+            tops = [top & set(expected) for top in tops]
+        old, new = tops[:size], tops[size:]
+        gone = set.intersection(*old) - set.union(*new)
+        came = set.intersection(*new) - set.union(*old)
+        if not gone and not came and any(top != tops[0] for top in tops):
+            unstable.append(key)
+        if expected is None:
+            if gone or came:
+                moves.append({"id": key, "group": group, "gone": sorted(gone), "new": sorted(came)})
+            continue
+        if not abstain and not expected:
+            continue
+        kind = "mixed" if gone and came else "worse" if gone else "better" if came else None
+        if group is not None:
+            counts = groups.setdefault(group, {"questions": 0, "worse": 0, "better": 0, "mixed": 0, "lower": 0})
+            counts["questions"] += 1
+            if kind:
+                counts[kind] += 1
+        if kind:
+            ranks = {s: [_rank(run[key][1], s) for run in (before[0], after[0])] for s in gone | came}
+            moved = {s: {"source": s, "before": old, "after": new} for s, (old, new) in ranks.items()}
+            case = {"id": key, "group": group, "lost": [], "found": [], "lower": []}
+            if abstain:
+                case["abstain"] = True
+            else:
+                case.update(lost=[moved[s] for s in sorted(gone)], found=[moved[s] for s in sorted(came)])
+            changed[kind].append(case)
+    recalls = [pair["recall_after"] for pair in pairs]
+    mean = [None if part[0] is None else round(sum(part) / len(part), 4) for part in (recalls[:size], recalls[size:])]
+    return {
+        **pairs[0], "recall_before": mean[0], "recall_after": mean[1], **changed, "changed": moves, "groups": groups,
+        "runs": [size, len(after)], "unstable": unstable,
+    }
+
+
 # Two made-up questions: one source falls out of the first two results, another one comes in.
 DEMO = (
     {"refund window?": (["returns-v2"], ["returns-v2", "faq"], False, None),
@@ -150,6 +259,8 @@ def _where(rank: int | None) -> str:
 
 def text(result: dict) -> str:
     lines = []
+    if "runs" in result:
+        lines.append(f"{result['runs'][0]} runs before, {result['runs'][1]} after: lost means in every run before and none after")
     if result["scored"]:
         lines.append(
             f"recall@{result['k']}: {result['recall_before']} before, {result['recall_after']} after"
@@ -162,6 +273,9 @@ def text(result: dict) -> str:
             if case.get("abstain"):
                 lines.append(f"  WORSE {case['id']}: should abstain, now returns a source")
             for item in case["lower" if kind == "lower" else "lost"]:
+                if item["source"] == HIT:
+                    lines.append(f"  WORSE {case['id']}: a hit before, a miss now")
+                    continue
                 verb = "still found" if kind == "lower" else "lost"
                 lines.append(
                     f"  {kind.upper()} {case['id']}: {verb} {item['source']}"
@@ -175,34 +289,83 @@ def text(result: dict) -> str:
         for case in result["changed"]:
             gone, new = (", ".join(case[side]) or "nothing" for side in ("gone", "new"))
             lines.append(f"  CHANGED {case['id']}: gone {gone}; new {new}")
+    if result.get("unstable"):
+        names = ", ".join(result["unstable"][:10]) + (", ..." if len(result["unstable"]) > 10 else "")
+        lines.append(f"{len(result['unstable'])} differ between runs of the same version, not counted as worse: {names}")
     for name, counts in sorted(result["groups"].items()):
         lines.append(f"  group {name}: {counts['worse'] + counts['mixed']} of {counts['questions']} got worse")
     return "\n".join(lines)
 
 
+def _files(name: str) -> list[Path]:
+    """One file, or every run in a folder."""
+    path = Path(name)
+    if not path.is_dir():
+        return [path]
+    files = sorted(file for file in path.iterdir() if file.suffix in (".jsonl", ".json"))
+    if not files:
+        raise ValueError(f"{name} holds no .jsonl or .json files")
+    return files
+
+
+def _pairs(value: str) -> dict[str, str]:
+    pairs = [pair.partition("=") for pair in value.split(",")]
+    if any(not (ours and theirs) for ours, _, theirs in pairs):
+        raise ValueError("write --fields as id=query_id,relevant=gold,retrieved=ids")
+    return {ours: theirs for ours, _, theirs in pairs}
+
+
+def _same(files: list[Path], fields: dict[str, str], names: list[str]) -> None:
+    """Refuse to compare runs that say they used different data, index or settings."""
+    about = [_document(file, fields)[1] for file in files]
+    for name in names:
+        values = [_at(run, name) for run in about]
+        if None in values:
+            raise ValueError(f"{files[values.index(None)]} does not say its {name}")
+        if any(value != values[0] for value in values):
+            raise ValueError(f"{name} is not the same in every run: {', '.join(dict.fromkeys(map(json.dumps, values)))}")
+
+
 def main(argv: list[str] | None = None, prog: str | None = None) -> int:
     parser = argparse.ArgumentParser(prog=prog, description=__doc__)
-    parser.add_argument("before", nargs="?")
+    parser.add_argument("before", nargs="?", help="a file, or a folder with several runs of the same version")
     parser.add_argument("after", nargs="?")
     parser.add_argument("--k", type=int, help="how many results reach your model")
+    parser.add_argument("--fields", help="names in your own file: rows=results,id=query_id,relevant=gold,retrieved=ids")
+    parser.add_argument("--same", help="refuse to compare if these differ between runs: index,model")
     parser.add_argument("--demo", action="store_true", help="show the output on two made-up questions")
     parser.add_argument("--max-lost", type=int, default=0, help="questions allowed to get worse (default 0)")
+    parser.add_argument("--report-only", action="store_true", help="exit 0 whatever got worse")
+    parser.add_argument("--github-summary", action="store_true", help="also write the report to the job summary")
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args(argv)
     if args.demo:
         print(text(compare(*DEMO, 2)))
         return 0
-    if args.after is None or args.k is None:
-        parser.error("name the two files and --k, or use --demo")
     try:
-        if args.k < 1 or args.max_lost < 0:
+        fields = _pairs(args.fields) if args.fields else {}
+        k = 1 if args.k is None and "hit" in fields else args.k
+        if args.after is None or k is None:
+            parser.error("name the two files and --k, or use --demo")
+        if k < 1 or args.max_lost < 0:
             raise ValueError("--k must be at least 1 and --max-lost at least 0")
-        result = compare(load(args.before), load(args.after), args.k)
+        before, after = _files(args.before), _files(args.after)
+        if args.same:
+            _same([*before, *after], fields, args.same.split(","))
+        result = compare_runs([load(file, fields) for file in before], [load(file, fields) for file in after], k)
+        report = text(result)
+        if "hit" in fields:
+            report = report.replace(f"recall@{k}:", "hit rate:", 1)
+        if args.github_summary:
+            if not os.environ.get("GITHUB_STEP_SUMMARY"):
+                raise ValueError("--github-summary needs GITHUB_STEP_SUMMARY")
+            with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf8") as summary:
+                summary.write(f"## Questions that got worse\n\n````text\n{report}\n````\n")
     except (ValueError, OSError) as error:
         print(f"Cannot compare: {error}", file=sys.stderr)
         return 2
-    print(json.dumps(result, ensure_ascii=False) if args.json else text(result))
-    return int(len(result["worse"]) + len(result["mixed"]) > args.max_lost)
+    print(json.dumps(result, ensure_ascii=False) if args.json else report)
+    return int(not args.report_only and len(result["worse"]) + len(result["mixed"]) > args.max_lost)
 
 
 if __name__ == "__main__":

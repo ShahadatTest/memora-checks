@@ -7,7 +7,7 @@ Python 3.10 or newer, no runtime dependencies, no account, no model key. Your da
 ## See it work
 
 ```sh
-python -m pip install memora-checks==0.1.8
+python -m pip install memora-checks==0.1.9
 memora-checks --demo
 ```
 
@@ -36,6 +36,34 @@ memora-checks before.jsonl after.jsonl --k 5
 ```
 
 No expected sources yet? Pass a list of questions in place of the dictionary. You then see which questions changed their results, without a verdict.
+
+### Your own result file
+
+Already saving results per question? Name your fields and skip the conversion. JSON Lines and JSON files both work, and dots reach inside.
+
+```sh
+memora-checks before.json after.json --k 5 \
+  --fields rows=results,id=query_id,relevant=gold,retrieved=hits.ids \
+  --same dataset,index
+```
+
+`--same` stops with exit 2 when the two files say they used different data, index or settings. In JSON Lines, write them once in a line such as `{"event": "run", "index": "2026-12"}`.
+
+If you only save whether each question was a hit, use `hit` and leave out `--k`: `--fields rows=per_query,id=query_id,hit=hit_at_5`.
+
+### A search that does not always return the same
+
+Put several runs of each version in two folders:
+
+```sh
+memora-checks runs/before runs/after --k 5
+```
+
+A question counts as worse only when every run before had its source and no run after does. What moves between runs of the same version is listed apart.
+
+### Report without blocking
+
+`--report-only` always exits 0 unless the files cannot be compared. `--github-summary` also writes the list to the summary page of a GitHub Actions job.
 
 ## LangChain
 
@@ -138,6 +166,6 @@ This standalone distribution is licensed under Apache-2.0; see LICENSE and NOTIC
 
 ## CLI privacy / Privacidad del CLI
 
-Checks 0.1.8 does not transmit usage data or create an installation ID, even with MEMORA_TELEMETRY_URL set. Use `--no-telemetry` or `MEMORA_TELEMETRY=0` to opt out. The notice goes to stderr. SDK calls remain local.
+Checks 0.1.9 does not transmit usage data or create an installation ID, even with MEMORA_TELEMETRY_URL set. Use `--no-telemetry` or `MEMORA_TELEMETRY=0` to opt out. The notice goes to stderr. SDK calls remain local.
 
-Checks 0.1.8 no transmite datos de uso ni crea un identificador incluso con MEMORA_TELEMETRY_URL configurada. Usa `--no-telemetry` o `MEMORA_TELEMETRY=0` para desactivar la medición. El aviso aparece en stderr. El SDK sigue siendo local.
+Checks 0.1.9 no transmite datos de uso ni crea un identificador incluso con MEMORA_TELEMETRY_URL configurada. Usa `--no-telemetry` o `MEMORA_TELEMETRY=0` para desactivar la medición. El aviso aparece en stderr. El SDK sigue siendo local.

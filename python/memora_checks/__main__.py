@@ -73,7 +73,7 @@ def _review_link(r: Report) -> str:
     )
     return (
         f"[Review counts in Memora](https://memora.services/report#{fragment})"
-        " · Editable counts and thresholds only. CLI telemetry is off in 0.1.8.\n\n"
+        " · Editable counts and thresholds only. CLI telemetry is off in 0.1.9.\n\n"
     )
 
 
@@ -96,8 +96,8 @@ def _append_summary(report: Report, baseline: Path, candidate: Path) -> None:
 
 def main(argv: list[str] | None = None) -> int:
     argv = sys.argv[1:] if argv is None else argv
-    # --k and --demo belong to the comparison of ranked results, which names each question that broke.
-    if any(arg in ("--k", "--demo") or arg.startswith("--k=") for arg in argv):
+    # --k, --demo and --fields belong to the comparison of ranked results, which names each question that broke.
+    if any(arg.partition("=")[0] in ("--k", "--demo", "--fields") for arg in argv):
         return ranked.main([arg for arg in argv if arg != "--no-telemetry"], "memora-checks")
     parser = argparse.ArgumentParser(
         description="Compare the first result of two retrieval runs in the same case order.",
@@ -105,7 +105,7 @@ def main(argv: list[str] | None = None) -> int:
         "its source. Try it with: memora-checks --demo",
         allow_abbrev=False,
     )
-    parser.add_argument("--no-telemetry", action="store_true", help="disable CLI metrics (off in 0.1.8). MEMORA_TELEMETRY=0 also works.")
+    parser.add_argument("--no-telemetry", action="store_true", help="disable CLI metrics (off in 0.1.9). MEMORA_TELEMETRY=0 also works.")
     parser.add_argument("--integrity", action="store_true", help="check one Integrity v1 file")
     parser.add_argument("baseline", type=Path, help="baseline JSON")
     parser.add_argument("candidate", nargs="?", type=Path, help="candidate JSON")
@@ -130,7 +130,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--version", action="version", version=__version__)
     args = parser.parse_args(argv)
     if not args.no_telemetry and os.environ.get("MEMORA_TELEMETRY") != "0":
-        print("Memora Checks 0.1.8 · CLI telemetry is off. No check data is sent. Opt out: --no-telemetry or MEMORA_TELEMETRY=0. https://memora.services/privacy#check-usage", file=sys.stderr)
+        print("Memora Checks 0.1.9 · CLI telemetry is off. No check data is sent. Opt out: --no-telemetry or MEMORA_TELEMETRY=0. https://memora.services/privacy#check-usage", file=sys.stderr)
     if args.integrity:
         if args.candidate or args.github_summary or args.min_accuracy is not None or args.max_regressions is not None:
             parser.error("Use --integrity with one input file.")

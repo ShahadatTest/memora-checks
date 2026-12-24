@@ -17,7 +17,7 @@ Usage: memora-check BASELINE CANDIDATE [options]
   BASELINE CANDIDATE    Ordered UTF-8 CSV or JSON files with question, expected and actual
   --max-regressions N   Maximum newly incorrect cases (integer 0–100000, default 0)
   --min-accuracy PCT    Minimum candidate accuracy (integer 0–100, default 0)
-  --no-telemetry        Disable CLI metrics (off in 0.1.8). MEMORA_TELEMETRY=0 also works.
+  --no-telemetry        Disable CLI metrics (off in 0.1.9). MEMORA_TELEMETRY=0 also works.
   --json                Print only an aggregate JSON summary
   --github-summary      Append aggregate Markdown to GITHUB_STEP_SUMMARY
   -h, --help            Show this help
@@ -93,7 +93,7 @@ function reportLink(s) {
     s.maxRegressions,
     s.minAccuracy,
   ].join("-");
-  return `[Review counts in Memora](https://memora.services/report#${fragment}) · Editable counts and thresholds only. CLI telemetry is off in 0.1.8.`;
+  return `[Review counts in Memora](https://memora.services/report#${fragment}) · Editable counts and thresholds only. CLI telemetry is off in 0.1.9.`;
 }
 
 async function appendSummary(summary, inputs) {
@@ -123,9 +123,9 @@ async function appendSummary(summary, inputs) {
 }
 
 async function main() {
-  // --k and --demo belong to the comparison of ranked results, which names each question that broke.
+  // --k, --demo and --fields belong to the comparison of ranked results, which names each question that broke.
   const argv = process.argv.slice(2);
-  if (argv.some((arg) => arg === "--k" || arg === "--demo" || arg.startsWith("--k=")))
+  if (argv.some((arg) => ["--k", "--demo", "--fields"].includes(arg.split("=")[0])))
     return ranked.main(argv.filter((arg) => arg !== "--no-telemetry"));
   let args;
   try {
@@ -149,10 +149,10 @@ async function main() {
     console.log(help);
     return 0;
   }
-  if (!values["no-telemetry"] && process.env.MEMORA_TELEMETRY !== "0") console.error("Memora Checks 0.1.8 · CLI telemetry is off. No check data is sent. Opt out: --no-telemetry or MEMORA_TELEMETRY=0. https://memora.services/privacy#check-usage");
+  if (!values["no-telemetry"] && process.env.MEMORA_TELEMETRY !== "0") console.error("Memora Checks 0.1.9 · CLI telemetry is off. No check data is sent. Opt out: --no-telemetry or MEMORA_TELEMETRY=0. https://memora.services/privacy#check-usage");
   const metrics = {
     source: "cli_js",
-    version: "0.1.8",
+    version: "0.1.9",
     off: values["no-telemetry"],
   };
   if (values.integrity) {

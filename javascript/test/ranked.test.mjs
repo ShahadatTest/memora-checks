@@ -1,7 +1,7 @@
 // node --test javascript/test/ranked.test.mjs
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
@@ -67,6 +67,56 @@ test("prints and exits like the Python command", { skip: run("python3", ["--vers
     const json = [run(process.execPath, [cli, ...args, "--json"]), run("python3", [python, ...args, "--json"])];
     assert.deepEqual(JSON.parse(json[0].stdout), JSON.parse(json[1].stdout));
   }
+});
+
+test("own files, several runs and the job summary match Python", { skip: run("python3", ["--version"]).error && "needs python3" }, () => {
+  const report = (name, index, ids, ok) => {
+    const row = { query_id: 7, gold: ["x"], got: { ids }, ok, topic: "law" };
+    writeFileSync(join(dir, name), JSON.stringify({ index, rows: [row] }, null, 2));
+    return join(dir, name);
+  };
+  const folder = (name, seed) => {
+    mkdirSync(join(dir, name));
+    let state = seed;
+    const random = (limit) => (state = (state * 48271) % 2147483647) % limit;
+    const ids = () => "abcde".split("").filter(() => random(2)).sort(() => random(3) - 1);
+    for (let i = 0; i < 3; i++)
+      file(`${name}/${i}.jsonl`, [
+        ...Array.from({ length: 40 }, (_, n) => ({ id: `q${n}`, relevant: ["a", "b"].slice(n % 2), retrieved: n % 3 ? ids() : ["b"], group: `g${n % 4}` })),
+        { id: "quiet", abstain: true, retrieved: random(2) ? ["a"] : [] },
+        { id: "no labels", retrieved: ids() },
+      ]);
+    return join(dir, name);
+  };
+  const [a, b, c] = [report("x.json", "v1", ["x"], true), report("y.json", "v1", ["y"], false), report("z.json", "v2", ["y"], false)];
+  const names = "rows=rows,id=query_id,relevant=gold,retrieved=got.ids,group=topic";
+  const calls = [
+    [a, b, "--k", "1", "--fields", names, "--same", "index"],
+    [a, c, "--k", "1", "--fields", names, "--same", "index"],
+    [a, c, "--k", "1", "--fields", names, "--same", "model"],
+    [a, b, "--fields", "rows=rows,id=query_id,hit=ok"],
+    [a, b, "--fields", "rows=rows,id=query_id,hit=gold"],
+    [a, b, "--fields", "rows=index,id=query_id,hit=ok"],
+    [a, b, "--fields", "rows=rows,id=nope,hit=ok"],
+    [a, b, "--fields", "id"],
+    [a, b, "--fields", "names=x", "--k", "1"],
+    [a, b, "--fields=rows=rows,id=query_id,hit=ok", "--report-only", "--github-summary"],
+  ];
+  for (let seed = 1; seed < 25; seed++) calls.push([folder(`before${seed}`, seed), folder(`after${seed}`, seed + 99), "--k", String((seed % 3) + 1)]);
+  const statuses = new Set();
+  for (const args of calls)
+    for (const extra of [[], ["--json"]]) {
+      const both = [[process.execPath, cli], ["python3", python]].map(([command, script], i) => {
+        const summary = join(dir, `summary${i}.md`);
+        writeFileSync(summary, "");
+        const out = spawnSync(command, [script, ...args, ...extra], { encoding: "utf8", env: { ...process.env, GITHUB_STEP_SUMMARY: summary } });
+        const printed = extra.length && out.status !== 2 ? JSON.parse(out.stdout) : out.stdout;
+        return [out.status, printed, out.stderr, readFileSync(summary, "utf8")];
+      });
+      assert.deepEqual(both[0], both[1], args.join(" "));
+      statuses.add(both[0][0]);
+    }
+  assert.deepEqual([...statuses].sort(), [0, 1, 2]);
 });
 
 test("record saves what a retriever returns, in order", async () => {
