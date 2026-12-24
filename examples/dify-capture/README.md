@@ -1,6 +1,6 @@
 # Compare two Dify retrieval captures locally
 
-The free [Dify adapter source](../../integrations/dify/) is public; its [Marketplace submission](https://github.com/langgenius/dify-plugins/pull/4458) is under review, not an available Marketplace listing. No account, API key, model or Dify installation is required to run these synthetic **file comparisons** from this checkout. This is not a live UI capture or an automatic deployment gate.
+The free [Memora Checks tool](https://marketplace.dify.ai/plugin/danielfullsite/memora_checks) v0.0.1 is now listed on Dify Marketplace; the [adapter source](../../integrations/dify/) remains public. Its upstream [submission](https://github.com/langgenius/dify-plugins/pull/4458) was merged. No account, API key, model or Dify installation is required to run these synthetic **file comparisons** from this checkout. This is not a live UI capture or an automatic deployment gate.
 
 ## See the hidden stale source
 
