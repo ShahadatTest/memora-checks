@@ -11,7 +11,7 @@ You read the project and write files. The user runs everything: do not run the s
 
 ## 1. Tell the user what the check uses
 
-The comparison is done by memora-checks, an open source Python package from the maker of this plugin. The plugin does not contain it. Ask if the user wants to use it, and stop here if they do not. If they do, they add version 0.1.6 to the project's development dependencies themselves. Its page is linked in this plugin's README.
+The comparison is done by memora-checks, an open source Python package from the maker of this plugin. The plugin does not contain it. Ask if the user wants to use it, and stop here if they do not. If they do, they add version 0.1.8 to the project's development dependencies themselves. Its page is linked in this plugin's README.
 
 ## 2. Find the search function
 

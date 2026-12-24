@@ -7,7 +7,7 @@ description: Prepare two saved retrieval runs for a comparison and explain which
 
 You read files, write converted copies and explain the report. The user runs the comparison: do not run memora-checks yourself.
 
-The comparison is done by memora-checks, an open source Python package from the maker of this plugin. The plugin does not contain it. Ask if the user wants to use it, and stop here if they do not. If they do, they add version 0.1.6 to the project themselves. Its page is linked in this plugin's README. It runs on their machine and makes no network calls.
+The comparison is done by memora-checks, an open source Python package from the maker of this plugin. The plugin does not contain it. Ask if the user wants to use it, and stop here if they do not. If they do, they add version 0.1.8 to the project themselves. Its page is linked in this plugin's README. It runs on their machine and makes no network calls.
 
 1. Ask which two files to compare, if the user has not said. If they may hold customer data, say so before you open them.
 2. Look at the first lines of each file. memora-checks reads one JSON object per line:

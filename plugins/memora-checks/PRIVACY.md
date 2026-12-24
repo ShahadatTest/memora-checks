@@ -1,8 +1,8 @@
 # Privacy policy of the Memora Checks plugin for Claude
 
-Effective December 23, 2026.
+Effective December 24, 2026.
 
-This policy covers the Memora Checks plugin for Claude and version 0.1.6 of the memora-checks Python package that it refers to. The website memora.services and its online tools have [their own privacy page](https://memora.services/privacy).
+This policy covers the Memora Checks plugin for Claude and version 0.1.8 of the memora-checks Python package that it refers to. The website memora.services and its online tools have [their own privacy page](https://memora.services/privacy).
 
 ## What the plugin is
 
@@ -21,7 +21,7 @@ Anthropic shows publishers in its directory usage figures for their plugins, suc
 You run the script and memora-checks yourself, or GitHub runs them in your repository after you commit the workflow.
 
 - The script calls your own search function. That function may send your questions to services that you already use, such as an embedding provider or a hosted index.
-- memora-checks 0.1.6 compares two files where it runs and makes no network calls. Its code includes an optional usage metric that is switched off in this version and that no setting can switch on.
+- memora-checks 0.1.8 compares two files where it runs and makes no network calls. Its code includes an optional usage metric that is switched off in this version and that no setting can switch on.
 - The workflow's log, its summary and the files it keeps contain your questions and source names. They stay in your GitHub account for as long as your settings keep them. In a public repository, anyone can read them.
 
 ## Children
