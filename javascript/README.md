@@ -15,10 +15,41 @@ The current policy ranks first, but an obsolete revision reaches the model at ra
 ## Install from npm
 
 ```sh
-npm install --save-dev --ignore-scripts memora-checks@0.1.7
+npm install --save-dev --ignore-scripts memora-checks@0.1.8
 ```
 
 See [the npm package](https://www.npmjs.com/package/memora-checks). For source review, this repository remains available.
+
+## See which questions lost their source
+
+`memora-checks` compares ranked results, question by question. It works like the [Python command](https://github.com/danielfullsite/memora-checks/tree/main/python) and prints the same report.
+
+```sh
+npx memora-checks --demo
+```
+
+```
+recall@2: 0.5 before, 0.5 after (2 questions)
+1 worse, 1 better, 0 mixed, 0 lower
+  WORSE refund window?: lost returns-v2 (rank 1 -> rank 3)
+```
+
+Record each version with your own retriever, then compare the two files:
+
+```js
+import { record } from "memora-checks/ranked";
+
+const questions = { "How long do refunds take?": ["returns-v2"] }; // question: expected source IDs
+await record("after.jsonl", questions, async (question) => (await search(question)).map((hit) => hit.id));
+```
+
+```sh
+npx memora-checks before.jsonl after.jsonl --k 5
+```
+
+`--k` is how many results reach your model. The command exits 0 when no question got worse, 1 when more than `--max-lost` did (default 0), and 2 when it cannot compare. `--json` prints the full comparison. Each line of a file is `{"id", "relevant", "retrieved"}`, with an optional `group`, or `abstain: true` for a question that should return nothing. Write IDs larger than 2^53 as text.
+
+`load`, `compare` and `text` from `memora-checks/ranked` do the same inside a test.
 
 ## Try a known regression
 
@@ -137,6 +168,6 @@ This standalone distribution is licensed under Apache-2.0; see LICENSE and NOTIC
 
 ## CLI privacy / Privacidad del CLI
 
-Checks 0.1.7 does not transmit usage data or create an installation ID, even with MEMORA_TELEMETRY_URL set. Use `--no-telemetry` or `MEMORA_TELEMETRY=0` to opt out. The notice goes to stderr. SDK calls remain local.
+Checks 0.1.8 does not transmit usage data or create an installation ID, even with MEMORA_TELEMETRY_URL set. Use `--no-telemetry` or `MEMORA_TELEMETRY=0` to opt out. The notice goes to stderr. SDK calls remain local.
 
-Checks 0.1.7 no transmite datos de uso ni crea un identificador incluso con MEMORA_TELEMETRY_URL configurada. Usa `--no-telemetry` o `MEMORA_TELEMETRY=0` para desactivar la medición. El aviso aparece en stderr. El SDK sigue siendo local.
+Checks 0.1.8 no transmite datos de uso ni crea un identificador incluso con MEMORA_TELEMETRY_URL configurada. Usa `--no-telemetry` o `MEMORA_TELEMETRY=0` para desactivar la medición. El aviso aparece en stderr. El SDK sigue siendo local.
