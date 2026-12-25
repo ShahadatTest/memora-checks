@@ -52,7 +52,7 @@ jobs:
           node-version: ${{ matrix.node }}
           package-manager-cache: false
       - name: Unit tests
-        run: node --test 'javascript/test/**/*.test.mjs'
+        run: node --test javascript/test/*.test.mjs
       - name: CLI smoke
         working-directory: javascript
         run: |

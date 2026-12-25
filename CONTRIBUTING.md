@@ -22,7 +22,7 @@ node --version                            # Node.js 20+; no install step, no dep
 ```sh
 (cd python && python -m unittest discover -s . -p 'test_*.py')
 python test_integrity.py
-node --test 'javascript/test/**/*.test.mjs'
+node --test javascript/test/*.test.mjs
 cmp examples/ranked/ranked_diff.py python/memora_checks/ranked.py
 ```
 
