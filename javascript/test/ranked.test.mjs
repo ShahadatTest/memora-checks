@@ -70,6 +70,18 @@ test("prints and exits like the Python command", { skip: run("python3", ["--vers
   }
 });
 
+test("CSV matches Python for the demo and real files without changing exit codes", () => {
+  const a = file("csv-before.jsonl", before), b = file("csv-after.jsonl", after);
+  for (const [args, status] of [[["--demo"], 0], [[a, b, "--k=2"], 1]]) {
+    const flags = [...args, "--format", "csv"];
+    const js = run(process.execPath, [cli, ...flags]), py = run("python3", [python, ...flags]);
+    assert.equal(js.status, status);
+    assert.deepEqual([js.status, js.stdout], [py.status, py.stdout]);
+    assert.match(js.stdout, /question.*status.*lost_ids.*gained_ids.*rank_before.*rank_after/);
+    assert.match(js.stdout, /"worse"/);
+  }
+});
+
 test("own files, several runs and the job summary match Python", { skip: run("python3", ["--version"]).error && "needs python3" }, () => {
   const report = (name, index, ids, ok) => {
     const row = { query_id: 7, gold: ["x"], got: { ids }, ok, topic: "law" };
