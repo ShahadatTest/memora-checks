@@ -33,9 +33,6 @@ jobs:
           python -m pip wheel --no-deps --no-build-isolation --wheel-dir dist/pypi-langchain ./integrations/langchain
           python scripts/verify-release-artifacts.py dist/npm dist/pypi dist/pypi-langchain
           python -m pip install --no-index --no-deps dist/pypi/*.whl
-          python -m pip install "langchain-core>=0.3" numpy
-          python -m pip install --no-index --no-deps dist/pypi-langchain/*.whl
-          python -m unittest discover -s integrations/langchain/tests
           memora-checks --version
           memora-checks --demo
           cmp examples/ranked/ranked_diff.py python/memora_checks/ranked.py
@@ -50,6 +47,12 @@ jobs:
           name: memora-distributions
           path: dist/
           if-no-files-found: error
+      # After the upload, so nothing installed here can touch what gets published. Pinned; wheels only.
+      - name: LangChain package tests against the built wheel
+        run: |
+          python -m pip install --only-binary=:all: "langchain-core==1.9.6" "numpy==2.5.5"
+          python -m pip install --no-index --no-deps dist/pypi-langchain/*.whl
+          python -m unittest discover -s integrations/langchain/tests
   npm:
     if: inputs.target == 'npm' && github.repository == 'danielfullsite/memora-checks' && github.ref == 'refs/tags/v0.1.9'
     needs: verify
