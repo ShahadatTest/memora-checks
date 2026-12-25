@@ -18,6 +18,10 @@ The current policy ranks first, but an obsolete revision reaches the model at ra
 
 [Run the Python or Node.js example](stale-rag/) with a failing and a corrected fixture. Repeat after each reindex with LangChain or LlamaIndex. The example checks the top k results separately from the SDK’s first-result comparison.
 
+## Vector store adapters
+
+[Qdrant and Chroma adapters](adapters/): one function each, offline demos that name the question that broke.
+
 ## Haystack 2
 
 [Offline Haystack pipeline example](haystack/): BM25 over an in-memory store, three reviewed questions, one rewritten article, and the question that lost its source named in the output.

@@ -1,6 +1,6 @@
 # Memora Checks：找出上一次 RAG 改动弄坏了哪些问题
 
-[English](README.md) · [Español (skills)](skills/README.es.md)
+[English](README.md) · [Português](README.pt-BR.md) · [日本語](README.ja.md) · [Español (skills)](skills/README.es.md)
 
 你换了 embedding 模型、改了切块方式，或者更新了一篇文档。平均分看起来没变，但有些昨天还能答对的问题，现在检索不到它该引用的来源了。Memora Checks 逐个问题对比两次运行，直接点名哪些问题变差了。
 
