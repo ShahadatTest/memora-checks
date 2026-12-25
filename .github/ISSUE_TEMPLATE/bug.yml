@@ -1,0 +1,40 @@
+name: Bug
+description: Something gave the wrong result, crashed or exited with an unexpected code
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Please use synthetic data only. Never paste customer questions, documents, source IDs or credentials.
+  - type: input
+    id: version
+    attributes:
+      label: Version and runtime
+      placeholder: "memora-checks 0.1.10, Python 3.12 / Node 22, macOS 15"
+    validations:
+      required: true
+  - type: textarea
+    id: command
+    attributes:
+      label: Command you ran
+      render: sh
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Output and exit code
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected instead
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Minimal synthetic input that reproduces it
+      description: Two or three cases are usually enough.
+      render: json

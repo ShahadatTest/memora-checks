@@ -1,0 +1,25 @@
+name: I tried it
+description: Tell us what happened when you ran a check on your own retriever (four lines are enough)
+labels: [question]
+body:
+  - type: input
+    id: stack
+    attributes:
+      label: Framework or vector store
+      placeholder: "LangChain + Chroma, LlamaIndex + Qdrant, raw JSON..."
+  - type: input
+    id: count
+    attributes:
+      label: Number of questions
+  - type: dropdown
+    id: result
+    attributes:
+      label: Did it name a question that broke?
+      options: ["Yes", "No, zero regressions", "Could not run it"]
+    validations:
+      required: true
+  - type: textarea
+    id: friction
+    attributes:
+      label: What got in the way, or what was missing
+      description: Aggregate counts only; please leave out private questions, documents and source IDs.

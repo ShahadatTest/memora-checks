@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "If you use Memora Checks in research, please cite it as below."
+title: "Memora Checks: paired retrieval regression checks for RAG systems"
+type: software
+authors:
+  - family-names: Ramonfaur
+    given-names: Daniel
+    affiliation: "Fullsite Technologies SAS"
+repository-code: "https://github.com/danielfullsite/memora-checks"
+url: "https://memora.services"
+license: Apache-2.0
+version: 0.1.10
+date-released: 2026-12-25
+keywords:
+  - retrieval-augmented generation
+  - regression testing
+  - information retrieval
+  - evaluation
+abstract: >-
+  Memora Checks compares two runs of the same retrieval questions, before and after a
+  change to the index, embedding model, chunking or documents, and reports which
+  questions lost their expected source. It runs locally with no model key and no
+  account, in Python and Node.js, and includes an offline replay of a SciFact and
+  NFCorpus reranking experiment.

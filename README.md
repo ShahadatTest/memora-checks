@@ -1,5 +1,12 @@
 # Memora Checks: find the questions your last RAG change broke
 
+[![CI](https://github.com/danielfullsite/memora-checks/actions/workflows/ci.yml/badge.svg)](https://github.com/danielfullsite/memora-checks/actions/workflows/ci.yml)
+[![PyPI](https://img.shields.io/pypi/v/memora-checks?label=PyPI)](https://pypi.org/project/memora-checks/)
+[![npm](https://img.shields.io/npm/v/memora-checks?label=npm)](https://www.npmjs.com/package/memora-checks)
+[![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue)](python/README.md)
+[![Node 20+](https://img.shields.io/badge/node-20%2B-brightgreen)](javascript/README.md)
+[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-lightgrey)](LICENSE)
+
 You changed the embedding model, the chunking or a document. The average score looks the same, but some questions that worked yesterday now miss their source. Memora Checks compares both runs question by question.
 
 ```text
