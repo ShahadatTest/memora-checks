@@ -9,3 +9,4 @@ node_modules/
 *.whl
 .env
 .env.*
+research/rank-v4/models/

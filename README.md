@@ -32,21 +32,21 @@ Both print the three lines above from two made-up questions. Then point it at yo
 
 If it names a question you would have shipped broken, a star on this repository is how the next person finds it.
 
-## The number: a reranker kept Recall@10 identical and still moved 191 first hits
+## The number: a cross-encoder kept Recall@10 identical and still moved 1,313 first hits
 
-![Same 623 BEIR queries, three retrieval changes: how many first hits moved down, how many left the top 3](research/rank-v3/chart.svg)
+![Same 3,672 BEIR queries, four retrieval changes: how many first hits moved down, how many left the top 3](research/rank-v4/chart.svg)
 
-On 623 SciFact and NFCorpus queries, reranking the same BM25 top ten with a MiniLM bi-encoder preserves Recall@10 by construction. Per question it is a different story: the first judged hit moved **down in 86** queries and up in 105, and **24 lost their last judged hit in the top three** (44 gained one). A pipeline that passes three documents to the model would have lost its evidence on those 24 while every average said nothing changed. The dense and hybrid arms, which do change recall, are in the chart for comparison.
+On 3,672 queries from five BEIR corpora (SciFact, NFCorpus, ArguAna, SCIDOCS, FiQA), reranking the same BM25 top ten with a cross-encoder (ms-marco-MiniLM-L6-v2) preserves Recall@10 by construction. Per question it is a different story: the first judged hit moved **down in 495** queries and up in 818, and **214 lost their last judged hit in the top three** (405 gained one). A pipeline that passes three documents to the model would have lost its evidence on those 214 while every average said nothing changed. A bi-encoder reranker does the same (485 down, 220 out of the top three); dense and hybrid arms, which do change recall, are in the chart for comparison.
 
 Replay it offline from the frozen rankings, standard library only:
 
 ```sh
-cd research/rank-v3 && python score.py        # prints the 9 result lines; diff against results.txt
+cd research/rank-v4 && python score.py        # prints the 24 result lines; diff against results.txt
 ```
 
-[Method, protocol and full re-run from the BEIR archives](research/rank-v3/README.md) · [Explore the rankings in the browser](https://memora.services/benchmarks/recall-at-k.html?method=rerank&corpus=scifact&k=3&q=scifact-1363#explore)
+[Method, protocol and full re-run from the BEIR archives](research/rank-v4/README.md) · [the earlier 623-query run](research/rank-v3/README.md) · [Explore the rankings in the browser](https://memora.services/benchmarks/recall-at-k.html?method=rerank&corpus=scifact&k=3&q=scifact-1363#explore)
 
-Caveats, so nobody over-reads it: bi-encoder rescoring, not a cross-encoder or LLM; BEIR judgments are incomplete; the top-3 cutoff is illustrative; generated-answer quality was not measured. The point is not that reranking is bad. The point is that an average cannot tell you which questions it broke, and a paired check can.
+Caveats, so nobody over-reads it: one MiniLM cross-encoder and one bi-encoder, not an LLM reranker; one arm64 machine, so near ties can differ elsewhere while the frozen rankings replay exactly; BEIR judgments are incomplete; the top-3 cutoff is illustrative; generated-answer quality was not measured. The point is not that reranking is bad. The point is that an average cannot tell you which questions it broke, and a paired check can.
 
 ## Start here
 
