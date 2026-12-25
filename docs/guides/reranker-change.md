@@ -9,7 +9,7 @@
 **Procedure.**
 
 1. Label your questions with the stable ID of the document that should come first.
-2. Record the ranked top k per question without the reranker, in the [ranked format](../../examples/ranked/) (`query_id`, `gold`, `got.ids`). Save as `before.jsonl`.
+2. Record the ranked top k per question without the reranker, in the [ranked format](../../examples/ranked/): one JSON line per question with `id`, `relevant` (the list of expected source IDs) and `retrieved` (the ranked list). Your own field names work with `--fields id=query_id,relevant=gold,retrieved=ids`. Save as `before.jsonl`.
 3. Enable the reranker.
 4. Record the same questions as `after.jsonl`.
 5. Compare at the depth your prompt actually uses:
