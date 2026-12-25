@@ -23,19 +23,19 @@ npx memora-checks --demo                                # 或 Node.js 20+
 
 如果它点名了一个你本来会带着 bug 上线的问题，给这个仓库一颗星，就是下一个人找到它的方式。
 
-## 那个数字：重排序让 Recall@10 一模一样，却移动了 191 个首命中
+## 那个数字：一个交叉编码器让 Recall@10 一模一样，却移动了 1,313 个首命中
 
-![同样的 623 条 BEIR 查询，三种检索改动：有多少首命中下移、有多少掉出前三](research/rank-v3/chart.svg)
+![同样的 3,672 条 BEIR 查询，四种检索改动：有多少首命中下移、有多少掉出前三](research/rank-v4/chart.svg)
 
-在 623 条 SciFact 和 NFCorpus 查询上，用 MiniLM 双编码器对同一份 BM25 前十结果重排序，Recall@10 按构造必然不变。但逐个问题看完全是另一回事：第一个被判相关的命中在 **86** 条查询里下移（105 条上移），**24 条查询在前三名里失去了最后一个相关命中**（44 条获得一个）。一个只把前三篇文档交给模型的流水线，会在这 24 条上丢掉证据，而所有平均指标都说「没变化」。图中的 dense 和 hybrid 两组会改变 recall，放在一起作对比。
+在来自五个 BEIR 语料（SciFact、NFCorpus、ArguAna、SCIDOCS、FiQA）的 3,672 条查询上，用交叉编码器（ms-marco-MiniLM-L6-v2）对同一份 BM25 前十结果重排序，Recall@10 按构造必然不变。但逐个问题看完全是另一回事：第一个被判相关的命中在 **495** 条查询里下移（818 条上移），**214 条查询在前三名里失去了最后一个相关命中**（405 条获得一个）。一个只把前三篇文档交给模型的流水线，会在这 214 条上丢掉证据，而所有平均指标都说「没变化」。双编码器重排序的结果相同（485 条下移，220 条掉出前三）；图中的 dense 和 hybrid 两组会改变 recall，放在一起作对比。
 
 用冻结的排序结果离线复现，只需标准库：
 
 ```sh
-cd research/rank-v3 && python score.py        # 打印 9 行结果；与 results.txt 对比
+cd research/rank-v4 && python score.py        # 打印 24 行结果；与 results.txt 对比
 ```
 
-[方法、协议与从 BEIR 原始数据完整重跑](research/rank-v3/README.md) · [在浏览器里查看排序](https://memora.services/benchmarks/recall-at-k.html?method=rerank&corpus=scifact&k=3&q=scifact-1363#explore)
+[方法、协议与从 BEIR 原始数据完整重跑](research/rank-v4/README.md) · [此前 623 条查询的运行](research/rank-v3/README.md) · [在浏览器里查看排序](https://memora.services/benchmarks/recall-at-k.html?method=rerank&corpus=scifact&k=3&q=scifact-1363#explore)
 
 需要说清楚的限制：这是双编码器重打分，不是 cross-encoder 或 LLM；BEIR 的相关性标注不完整；「前三」这个截断只是示意；没有评测生成答案的质量。结论很窄：平均值无法告诉你弄坏了哪些问题，而配对检查可以。
 

@@ -23,21 +23,21 @@ Os dois comandos imprimem as três linhas acima a partir de duas perguntas inven
 
 Se ela nomear uma pergunta que você teria colocado em produção quebrada, uma estrela neste repositório é como a próxima pessoa vai encontrá-la.
 
-## O número: um reranker manteve o Recall@10 idêntico e ainda assim moveu 191 primeiros acertos
+## O número: um cross-encoder manteve o Recall@10 idêntico e ainda assim moveu 1.313 primeiros acertos
 
-![As mesmas 623 consultas do BEIR, três mudanças de recuperação: quantos primeiros acertos desceram e quantos saíram do top 3](research/rank-v3/chart.svg)
+![As mesmas 3.672 consultas do BEIR, quatro mudanças de recuperação: quantos primeiros acertos desceram e quantos saíram do top 3](research/rank-v4/chart.svg)
 
-Em 623 consultas do SciFact e do NFCorpus, reordenar o mesmo top 10 do BM25 com um bi-encoder MiniLM mantém o Recall@10 inalterado por construção. Pergunta por pergunta, a história é outra: o primeiro acerto julgado relevante desceu em **86** consultas (subiu em 105), e **24 consultas perderam o último acerto relevante do top 3** (44 ganharam um). Um pipeline que passa só três documentos ao modelo perde a evidência nessas 24 enquanto toda média diz «sem mudança».
+Em 3.672 consultas de cinco corpora do BEIR (SciFact, NFCorpus, ArguAna, SCIDOCS, FiQA), reordenar o mesmo top 10 do BM25 com um cross-encoder (ms-marco-MiniLM-L6-v2) mantém o Recall@10 inalterado por construção. Pergunta por pergunta, a história é outra: o primeiro acerto julgado relevante desceu em **495** consultas (subiu em 818), e **214 consultas perderam o último acerto relevante do top 3** (405 ganharam um). Um pipeline que passa só três documentos ao modelo perde a evidência nessas 214 enquanto toda média diz «sem mudança». Um reranker bi-encoder faz o mesmo (485 abaixo, 220 fora do top 3).
 
 Reproduza offline com as classificações congeladas, só biblioteca padrão:
 
 ```sh
-cd research/rank-v3 && python score.py        # imprime 9 linhas; compare com results.txt
+cd research/rank-v4 && python score.py        # imprime 24 linhas; compare com results.txt
 ```
 
-[Método, protocolo e reexecução completa a partir do BEIR](research/rank-v3/README.md)
+[Método, protocolo e reexecução completa a partir do BEIR](research/rank-v4/README.md) · [a execução anterior com 623 consultas](research/rank-v3/README.md)
 
-Limites que importam: é um bi-encoder, não um cross-encoder nem um LLM; os rótulos do BEIR são incompletos; o corte em três é ilustrativo; nada aqui avalia a qualidade da resposta gerada. A afirmação é estreita: uma média não diz quais perguntas quebraram, e uma comparação pareada diz.
+Limites que importam: um cross-encoder e um bi-encoder MiniLM, não um reranker LLM; uma única máquina arm64, então empates próximos podem diferir em outra enquanto os rankings congelados reproduzem exatamente; os rótulos do BEIR são incompletos; o corte em três é ilustrativo; nada aqui avalia a qualidade da resposta gerada. A afirmação é estreita: uma média não diz quais perguntas quebraram, e uma comparação pareada diz.
 
 ## Reproduza uma regressão em minutos (grátis, local)
 
