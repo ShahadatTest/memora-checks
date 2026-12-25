@@ -180,9 +180,32 @@ cases = to_cases(result, expected, questions=questions)
 Path("baseline.json").write_text(json.dumps(cases), encoding="utf-8")
 ```
 
+### Export first results from Weaviate
+
+For each `collection.query.near_text(...)` call, turn its `response.objects` into a list of
+plain dictionaries with `uuid` and `properties`. Pass one list, one expected ID and one
+original question or stable label per query. The adapter takes the first UUID from each list
+and records an empty list as `None`. It accepts UUID objects and strings. To use a property
+as the ID, pass its name as `id_key`, for example `id_key="source_id"`.
+
+```python
+import json
+from pathlib import Path
+from memora_checks.adapters.weaviate import to_cases
+
+questions = ["How do I return it?", "Is it free?"]
+expected = ["returns", None]
+results = [
+    [{"uuid": "00000000-0000-0000-0000-000000000001", "properties": {"source_id": "returns"}}],
+    [],
+]  # Synthetic Weaviate hit lists, one per query
+cases = to_cases(results, expected, questions=questions, id_key="source_id")
+Path("baseline.json").write_text(json.dumps(cases), encoding="utf-8")
+```
+
 Repeat with the new results and save as `candidate.json`, then run
 `memora-checks baseline.json candidate.json`. Keep the questions and expected IDs in the
-same order. Both adapters require `questions` as a keyword argument so a query
+same order. Each adapter requires `questions` as a keyword argument so a query
 order mismatch can be detected rather than silently comparing the wrong rows.
 
 ## Input format
