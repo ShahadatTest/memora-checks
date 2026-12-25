@@ -71,6 +71,6 @@ By `metadata["source"]`, then by its `id`. Pick one that survives a rebuild of t
 ## Run the tests
 
 ```sh
-pip install ./python ./integrations/langchain
+pip install ./python ./integrations/langchain numpy   # numpy only for the in-memory vector store in the tests
 python -m unittest discover -s integrations/langchain/tests -v
 ```
