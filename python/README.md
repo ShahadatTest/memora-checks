@@ -37,7 +37,7 @@ It reads your code without running it, lists the functions that look like your s
 
 From then on every pull request names the questions that lost their source. A draft is named and does not fail the check. A question you checked does. When the change is meant, save the new results with `memora-checks run --accept`.
 
-- **Python only for now.** It does not set up TypeScript or JavaScript projects.
+- **TypeScript or JavaScript:** use the [npm package](../javascript/README.md#set-it-up-in-your-own-project).
 - **It picked the wrong function, or none:** choose another from the list, or name yours with `memora-checks init --search my_app.rag:search`
 - **Your index is not in git:** `memora-checks init --build "python ingest.py"`
 - **Your search needs a key:** the workflow lists the names to add as repository secrets. It never writes the values. Each run asks every question once, so a paid model is billed for that many calls. Keys are hidden from the messages it prints, as far as it can recognise them.

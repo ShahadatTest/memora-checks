@@ -29,17 +29,17 @@ def verify(npm_dir, pypi_dir):
     pyproject = tomllib.loads((ROOT / 'python/pyproject.toml').read_text(encoding='utf-8'))
     version = pyproject['project']['version']
     package = json.loads((ROOT / 'javascript/package.json').read_text(encoding='utf-8'))
-    # A release can be Python only. npm then keeps the version that is already on its registry.
+    # A release can be for one registry only. The other keeps the version that is already published there.
     npm_version = package['version']
     order = lambda value: tuple(map(int, value.split('.')))
-    require(order(npm_version) <= order(version), 'npm is ahead of the Python version that names the tag')
+    newest = max(version, npm_version, key=order)
     py_ast = ast.parse((ROOT / 'python/memora_checks/__init__.py').read_text(encoding='utf-8'))
     versions = [ast.literal_eval(node.value) for node in py_ast.body
                 if isinstance(node, ast.Assign) and any(isinstance(target, ast.Name) and target.id == '__version__' for target in node.targets)]
     require(versions == [version], 'Python runtime version differs from project version')
     ref = os.environ.get('GITHUB_REF', '')
     if ref.startswith('refs/tags/'):
-        require(ref == f'refs/tags/v{version}', f'Tag {ref} does not match v{version}')
+        require(ref == f'refs/tags/v{newest}', f'Tag {ref} does not match v{newest}')
 
     py_readme = (ROOT / 'python/README.md').read_text(encoding='utf-8')
     js_readme = (ROOT / 'javascript/README.md').read_text(encoding='utf-8')

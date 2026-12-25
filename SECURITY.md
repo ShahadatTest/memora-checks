@@ -23,3 +23,5 @@ The hosted services at memora.services are out of scope here; report those to th
 ## What the CLI does and does not do
 
 The local file comparison reads the JSON files you pass it and writes to stdout and stderr. It makes no network requests. Releases 0.1.9 and later do not transmit usage data even when `MEMORA_TELEMETRY_URL` is set; see the "CLI privacy" section of the README.
+
+`memora-checks init` and `memora-checks run` are different: they run your own code. They load the search function you chose, with your project's settings, and ask it your questions, so that code can use the network and paid models as it does in your app. For TypeScript without tsx, npm downloads it. Nothing is sent to Memora.

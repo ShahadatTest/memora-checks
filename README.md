@@ -52,7 +52,7 @@ Caveats, so nobody over-reads it: one MiniLM cross-encoder and one bi-encoder, n
 
 | You want to | Go to |
 | --- | --- |
-| Set up the check in your own Python project with one command, and review the draft questions it writes | [memora-checks init](python/README.md#set-it-up-in-your-own-repository) |
+| Set up the check in your own project with one command, and review the draft questions it writes | memora-checks init, for [Python](python/README.md#set-it-up-in-your-own-repository) or [TypeScript and JavaScript](javascript/README.md#set-it-up-in-your-own-project) |
 | See which of your questions broke, with one Python file | [Compare two runs of your own retriever](examples/ranked/) |
 | Check every pull request in your own GitHub Actions, with no saved baseline | [GitHub Actions example](examples/github-actions/) |
 | Show a `retrieval regressions` badge in your README | [Badge snippet](examples/github-actions/README.md#put-the-result-in-your-readme) |

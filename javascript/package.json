@@ -1,6 +1,6 @@
 {
   "name": "memora-checks",
-  "version": "0.1.9",
+  "version": "0.1.11",
   "license": "Apache-2.0",
   "homepage": "https://memora.services/developers#node",
   "keywords": [
@@ -50,6 +50,11 @@
   },
   "files": [
     "cli/check.js",
+    "cli/start.js",
+    "cli/find.js",
+    "cli/read.js",
+    "cli/ask.js",
+    "cli/esm.js",
     "cli/measurement.js",
     "cli/memora-examples.json",
     "cli/checks.d.ts",
