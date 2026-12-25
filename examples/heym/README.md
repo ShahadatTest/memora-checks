@@ -7,7 +7,7 @@ The [community template](https://heym.run/templates/community/memora-rag-regress
 3. Each document needs an ID in its metadata. The script reads `doc_id`, the field that Heym's upsert uses by default. Set `DOC_ID_FIELD` for another one.
 4. Write `baseline.json`, a list of `{"question": "...", "expected": "returns-v2"}`. Leave out questions that no document answers, because the RAG node returns its nearest documents even when none fits.
 5. Set `HEYM_URL`, `SEARCH_WORKFLOW`, `SEARCH_TOKEN`, `GATE_WORKFLOW` and `GATE_TOKEN`. Run `python heym_check.py baseline.json --save` once and commit the file.
-6. Copy `heym-check.yml` to `.github/workflows/`. It runs on pull requests, every night and when Heym starts it. For the last one, use a **Heym Trigger** on `workflow.updated` followed by a **GitHub** node with **Dispatch Workflow**. That event covers every workflow saved in your Heym. Changes to the documents don't raise it, so the nightly run catches those.
+6. Copy `heym_check.py` to the root of your project and `heym-check.yml` to `.github/workflows/`. It runs on pull requests, every night and when Heym starts it. For the last one, use a **Heym Trigger** on `workflow.updated` followed by a **GitHub** node with **Dispatch Workflow**. That event covers every workflow saved in your Heym. Changes to the documents don't raise it, so the nightly run catches those.
 
 It exits with 0 on PASS, 1 on BLOCK and 2 when it could not compare. Only the first document of each search is compared. Your questions and document IDs go to your Heym, not to Memora.
 
