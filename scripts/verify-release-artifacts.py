@@ -71,10 +71,28 @@ def verify(npm_dir, pypi_dir):
     print(f'Validated README content, PyPI {version} and npm {npm_version}')
 
 
+def verify_langchain(wheel_dir):
+    """The second PyPI project: name, version and README must match integrations/langchain."""
+    folder = ROOT / 'integrations/langchain'
+    pyproject = tomllib.loads((folder / 'pyproject.toml').read_text(encoding='utf-8'))
+    readme = (folder / 'README.md').read_text(encoding='utf-8')
+    require(pyproject['project']['name'] == 'langchain-memora-checks', 'LangChain package renamed')
+    with zipfile.ZipFile(only_file(wheel_dir, '*.whl')) as wheel:
+        names = [name for name in wheel.namelist() if name.endswith('.dist-info/METADATA')]
+        require(len(names) == 1, 'Expected one wheel METADATA file in the LangChain wheel')
+        metadata = Parser().parsestr(wheel.read(names[0]).decode('utf-8'))
+    require(metadata['Name'] == pyproject['project']['name'] and metadata['Version'] == pyproject['project']['version'],
+            'LangChain wheel name or version differs from source')
+    require(metadata.get_payload() == readme, 'LangChain wheel long description does not match its README')
+    print(f"Validated langchain-memora-checks {pyproject['project']['version']}")
+
+
 if __name__ == '__main__':
-    if len(sys.argv) != 3:
-        sys.exit(f'Usage: {sys.argv[0]} NPM_DIST_DIR PYPI_DIST_DIR')
+    if len(sys.argv) not in (3, 4):
+        sys.exit(f'Usage: {sys.argv[0]} NPM_DIST_DIR PYPI_DIST_DIR [LANGCHAIN_DIST_DIR]')
     try:
         verify(sys.argv[1], sys.argv[2])
+        if len(sys.argv) == 4:
+            verify_langchain(sys.argv[3])
     except (ValueError, KeyError, OSError, tarfile.TarError, zipfile.BadZipFile) as exc:
         sys.exit(f'Release validation failed: {exc}')
