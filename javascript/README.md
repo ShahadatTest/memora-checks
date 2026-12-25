@@ -1,3 +1,5 @@
+[En español](README.es.md)
+
 # Memora Checks: RAG regression testing for Node.js
 
 You changed the embedding model, the chunking, the reranker or a document. The average looks the same, but some questions that worked yesterday now miss their source. Memora Checks compares both runs question by question and names the ones that broke.
