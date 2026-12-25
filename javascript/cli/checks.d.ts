@@ -95,5 +95,18 @@ export function collect<T extends Label>(
   options?: Pick<Options, "lang">,
 ): Promise<Prediction[]>;
 
+/** Export the first hit per Qdrant query, using null for empty point lists. */
+export function qdrantToCases<T extends { readonly id: NoteId }>(
+  results: readonly (readonly T[] | { readonly points: readonly T[] })[],
+  expected: readonly NoteId[],
+  options: { questions: readonly string[] },
+): Prediction[];
+/** Export the first hit per Chroma query, using null for empty ID lists. */
+export function chromaToCases<T extends { readonly ids: readonly (readonly NoteId[])[] }>(
+  result: T,
+  expected: readonly NoteId[],
+  options: { questions: readonly string[] },
+): Prediction[];
+
 export type IntegrityDecision = "PASS"|"HOLD"|"BLOCK";
 export declare function integrity(input:unknown): {version:1, decision:IntegrityDecision, reasons:string[], rows:Array<{number:number,decision:IntegrityDecision,reasons:string[],oldRank:number|null,newRank:number|null}>};

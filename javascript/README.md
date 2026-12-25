@@ -208,6 +208,28 @@ The result contains `passed`, `baseline`, `candidate`, `comparison` and both thr
 
 Returns the same aggregate fields as CLI `--json`. The counts include answerable cases, correct first notes (`hits`) and correct abstentions (`rejected`). Accuracy and its signed change (`delta`) are fractions. The two-sided exact McNemar p-value is descriptive and does not affect the gate. Its statistical interpretation assumes independent pairs and may be unreliable when many questions share a profile.
 
+### Export first results from Qdrant or Chroma
+
+For Qdrant, pass one point list or response with a `points` list per query. Each point needs
+an `id`. For Chroma, pass the query result with its `ids` lists in query order. Both adapters
+use the first ID in each list and return `null` for an empty list. Supply one expected ID
+and one original question or stable label per query.
+
+```js
+import { chromaToCases, qdrantToCases } from "memora-checks";
+
+const questions = ["How do I return it?", "Is it free?"];
+const expected = ["returns", null];
+const baseline = qdrantToCases(
+  [{ points: [{ id: "returns", score: 0.9 }] }, []],
+  expected,
+  { questions },
+);
+const candidate = chromaToCases({ ids: [["returns"], []] }, expected, { questions });
+```
+
+Use the same question order and stable IDs in both runs before passing these cases to `check`.
+
 ## GitHub Actions
 
 Commit your approved baseline and use your project’s test command to generate the candidate on every pull request. In a job with checkout, the SDK installed from reviewed source, and Node.js 20+ configured, add these steps. Replace `npm run collect` with your own candidate generation command.

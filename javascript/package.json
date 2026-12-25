@@ -60,6 +60,7 @@
     "cli/checks.d.ts",
     "cli/ranked.d.ts",
     "src/checks.js",
+    "src/adapters.js",
     "src/integrityV1.js",
     "src/evaluate.js",
     "src/paired.js",
