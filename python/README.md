@@ -162,6 +162,23 @@ cases = to_cases(results, expected, questions=questions)
 Path("baseline.json").write_text(json.dumps(cases), encoding="utf-8")
 ```
 
+### Export first results from Chroma
+
+Pass the dictionary returned by `collection.query(...)` and one expected ID per query.
+The adapter reads only `ids`. It uses the first hit in each list and records an empty list as `None`.
+
+```python
+import json
+from pathlib import Path
+from memora_checks.adapters.chroma import to_cases
+
+questions = ["How do I return it?", "Is it free?"]
+expected = ["returns", None]
+result = {"ids": [["returns", "shipping"], []]}  # Synthetic collection.query result
+cases = to_cases(result, expected, questions=questions)
+Path("baseline.json").write_text(json.dumps(cases), encoding="utf-8")
+```
+
 Repeat with the new results and save as `candidate.json`, then run
 `memora-checks baseline.json candidate.json`. Keep the questions and expected IDs in the
 same order. If you omit `questions`, the labels are positional (`query-1`, `query-2`, ...),
