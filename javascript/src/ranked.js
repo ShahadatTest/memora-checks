@@ -355,6 +355,26 @@ export function text(result) {
   return lines.join("\n");
 }
 
+function csvReport(result, before, after) {
+  const changed = new Map();
+  for (const kind of KINDS) for (const item of result[kind])
+    changed.set(item.id, [kind, item.lost.map(({ source }) => source), item.found.map(({ source }) => source)]);
+  for (const item of result.changed) changed.set(item.id, ["", item.gone, item.new]);
+  const unstable = new Set(result.unstable);
+  const rows = [["question", "status", "lost_ids", "gained_ids", "rank_before", "rank_after"]];
+  const runs = [...before, ...after];
+  for (const [id, { abstain }] of before[0]) {
+    const targets = new Set(runs.map((run) => run.get(id).expected).find((value) => value != null));
+    const [status, lost, gained] = changed.get(id) ?? [(targets.size || abstain) && !unstable.has(id) ? "same" : "", [], []];
+    const ranks = [before, after].map((side) => {
+      const first = new Set(side.map((run) => run.get(id).retrieved.findIndex((s) => targets.has(s)) + 1));
+      return first.size === 1 ? [...first][0] || "" : "";
+    });
+    rows.push([id, status, JSON.stringify(lost), JSON.stringify(gained), ...ranks]);
+  }
+  return rows.map((row) => row.map((cell) => `"${String(cell).replaceAll('"', '""')}"`).join(",")).join("\n");
+}
+
 export const usage = `Usage: memora-checks BEFORE AFTER --k N [options]
        memora-checks --demo
 
@@ -367,6 +387,7 @@ BEFORE and AFTER are files, or folders with several runs of the same version.
   --max-lost N      Questions allowed to get worse (default 0)
   --report-only     Exit 0 whatever got worse
   --github-summary  Also write the report to the job summary
+  --format csv      Print one CSV row per question
   --json            Print the full comparison as JSON
   --demo            Show the output on two made-up questions
 
@@ -419,6 +440,7 @@ export async function main(argv) {
         "github-summary": { type: "boolean" },
         demo: { type: "boolean" },
         json: { type: "boolean" },
+        format: { type: "string", default: "text" },
         help: { type: "boolean", short: "h" },
       },
     });
@@ -426,8 +448,11 @@ export async function main(argv) {
       console.log(usage);
       return 0;
     }
+    if (!["text", "csv"].includes(values.format)) throw new Error("--format must be text or csv");
+    if (values.json && values.format === "csv") throw new Error("choose --json or --format csv, not both");
     if (values.demo) {
-      console.log(text(compare(...DEMO, 2)));
+      const result = compare(...DEMO, 2);
+      console.log(values.format === "csv" ? csvReport(result, [DEMO[0]], [DEMO[1]]) : text(result));
       return 0;
     }
     const fields = values.fields ? pairs(values.fields) : {};
@@ -449,7 +474,7 @@ export async function main(argv) {
       const markdown = `## Questions that got worse\n\n\`\`\`\`text\n${report}\n\`\`\`\`\n`;
       await appendFile(process.env.GITHUB_STEP_SUMMARY, markdown);
     }
-    console.log(values.json ? JSON.stringify(result) : report);
+    console.log(values.format === "csv" ? csvReport(result, before, after) : values.json ? JSON.stringify(result) : report);
     if (values["report-only"]) return 0;
     return result.worse.length + result.mixed.length > Number(values["max-lost"]) ? 1 : 0;
   } catch (error) {

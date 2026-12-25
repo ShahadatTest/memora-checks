@@ -63,6 +63,8 @@ Caveats, so nobody over-reads it: one MiniLM cross-encoder and one bi-encoder, n
 | Catch an old document that comes back after reindexing | [LangChain and LlamaIndex notebooks](#test-stale-retrieval-after-reindexing-in-langchain-or-llamaindex) |
 | See the same two runs side by side, or check one query, in the browser | [RAG Regression Checker](https://memora.services/rag-regression-checker#first-run) |
 
+Add `--format csv` to a ranked comparison for one row per question: status (blank if unscored or unstable), lost and gained IDs as JSON lists, and the first relevant rank on each side (blank if missing or inconsistent across runs). Import question IDs as text in your spreadsheet.
+
 Want to see it before you connect anything? [Run the demo](examples/ranked/#see-it-work-first), two commands and no install.
 
 Stuck, or it worked? [Tell us in four lines](https://github.com/danielfullsite/memora-checks/issues/new?title=I%20tried%20ranked_diff.py&body=Framework%20or%20vector%20store%3A%0ANumber%20of%20questions%3A%0ADid%20it%20name%20a%20question%20that%20broke%3F%20%28yes%20/%20no%20/%20could%20not%20run%20it%29%3A%0AWhat%20got%20in%20the%20way%2C%20or%20what%20was%20missing%3A%0A%0APlease%20leave%20out%20private%20questions%2C%20documents%20and%20source%20IDs.). Please leave out private questions and documents.

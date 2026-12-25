@@ -1,5 +1,6 @@
 """The installed command on ranked results, next to the first-result check it had before."""
 import contextlib
+import csv
 import io
 import json
 import tempfile
@@ -40,6 +41,37 @@ class RankedCommand(unittest.TestCase):
             record(b, {"q": ["x"], "r": ["x"]}, lambda q: ["x"])
             self.assertIn("add --k", self.run_cli(b, b)[2])
         self.assertIn("1 worse, 1 better", self.run_cli("--demo")[1])
+
+    def test_csv_preserves_question_order_and_exact_ranked_cells(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            a, b = (Path(tmp) / name for name in ("a.jsonl", "b.jsonl"))
+            question, source = 'How, "exactly"?\nNext', 'v,2'
+            cases = {question: [source], "unchanged": ["x"]}
+            record(a, cases, lambda q: [source] if q == question else ["x"])
+            record(b, cases, lambda q: [None, source] if q == question else ["x"])
+            code, out, _ = self.run_cli(a, b, "--k", "1", "--format", "csv")
+            self.assertEqual(code, 1)
+            self.assertEqual(list(csv.reader(io.StringIO(out))), [
+                ["question", "status", "lost_ids", "gained_ids", "rank_before", "rank_after"],
+                [question, "worse", '["v,2"]', '[]', "1", "2"],
+                ["unchanged", "same", '[]', '[]', "1", "1"],
+            ])
+            self.assertEqual(self.run_cli(a, b, "--k=1", "--format=csv", "--report-only")[0], 0)
+            self.assertEqual(self.run_cli(a, b, "--k=1", "--format=csv", "--json")[0], 2)
+
+    def test_csv_does_not_label_variable_or_unscored_questions_as_same(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            a, b = Path(tmp) / "before", Path(tmp) / "after.jsonl"
+            a.mkdir()
+            for path, head in [(a / "1.jsonl", "x"), (a / "2.jsonl", "z"), (b, "x")]:
+                rows = [{"id": "unstable", "relevant": ["x"], "retrieved": [head]},
+                        {"id": "unlabeled", "retrieved": ["x"]}]
+                path.write_text("\n".join(map(json.dumps, rows)))
+            code, out, _ = self.run_cli(a, b, "--k=1", "--format=csv")
+            self.assertEqual(code, 0)
+            self.assertEqual(list(csv.reader(io.StringIO(out)))[1:], [
+                ["unstable", "", "[]", "[]", "", "1"], ["unlabeled", "", "[]", "[]", "", ""],
+            ])
 
     def test_the_one_file_example_is_the_same_code(self):
         example = HERE.parent / "examples" / "ranked" / "ranked_diff.py"

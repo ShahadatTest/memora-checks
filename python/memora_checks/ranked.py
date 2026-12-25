@@ -4,6 +4,8 @@
 from __future__ import annotations
 
 import argparse
+import csv
+import io
 import json
 import os
 import sys
@@ -319,6 +321,28 @@ def text(result: dict) -> str:
     return "\n".join(lines)
 
 
+def _csv_report(result: dict, before: list[dict], after: list[dict]) -> str:
+    changed = {case["id"]: (kind, [x["source"] for x in case["lost"]], [x["source"] for x in case["found"]])
+               for kind in ("worse", "better", "mixed", "lower") for case in result[kind]}
+    changed.update({case["id"]: ("", case["gone"], case["new"]) for case in result["changed"]})
+    unstable = set(result.get("unstable", []))
+    output = io.StringIO(newline="")
+    writer = csv.writer(output, quoting=csv.QUOTE_ALL, lineterminator="\n")
+    writer.writerow(["question", "status", "lost_ids", "gained_ids", "rank_before", "rank_after"])
+    runs = [*before, *after]
+    for key, (_, _, abstain, _) in before[0].items():
+        expected = next((run[key][0] for run in runs if run[key][0] is not None), [])
+        targets = set(expected)
+        status, lost, gained = changed.get(key, ("same" if (targets or abstain) and key not in unstable else "", [], []))
+        ranks = []
+        for side in (before, after):
+            first = {next((i for i, source in enumerate(run[key][1], 1) if source in targets), None) for run in side}
+            ranks.append(first.pop() if len(first) == 1 else None)
+        ids = [json.dumps(value, ensure_ascii=False, separators=(",", ":")) for value in (lost, gained)]
+        writer.writerow([key, status, *ids, *ranks])
+    return output.getvalue().removesuffix("\n")
+
+
 def _files(name: str) -> list[Path]:
     """One file, or every run in a folder."""
     path = Path(name)
@@ -361,9 +385,13 @@ def main(argv: list[str] | None = None, prog: str | None = None) -> int:
     parser.add_argument("--report-only", action="store_true", help="exit 0 whatever got worse")
     parser.add_argument("--github-summary", action="store_true", help="also write the report to the job summary")
     parser.add_argument("--json", action="store_true")
+    parser.add_argument("--format", choices=("text", "csv"), default="text", help="ranked report output format")
     args = parser.parse_args(argv)
+    if args.json and args.format == "csv":
+        parser.error("choose --json or --format csv, not both")
     if args.demo:
-        print(text(compare(*DEMO, 2)))
+        result = compare(*DEMO, 2)
+        print(_csv_report(result, [DEMO[0]], [DEMO[1]]) if args.format == "csv" else text(result))
         return 0
     try:
         fields = _pairs(args.fields) if args.fields else {}
@@ -391,7 +419,11 @@ def main(argv: list[str] | None = None, prog: str | None = None) -> int:
     except (ValueError, OSError) as error:
         print(f"Cannot compare: {error}", file=sys.stderr)
         return 2
-    print(json.dumps(result, ensure_ascii=False) if args.json else report)
+    if args.format == "csv":
+        report = _csv_report(result, *runs)
+    elif args.json:
+        report = json.dumps(result, ensure_ascii=False)
+    print(report)
     return int(not args.report_only and len(result["worse"]) + len(result["mixed"]) > args.max_lost)
 
 
