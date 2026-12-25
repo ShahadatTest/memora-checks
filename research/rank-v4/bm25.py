@@ -8,7 +8,7 @@ import collections, hashlib, json, math, re, sys, zipfile
 from pathlib import Path
 
 DATA = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("data")
-HASH = {}  # filled from SHA256SUMS-data by verify step; empty means record only
+HASH = dict(line.split()[::-1] for line in (Path(__file__).parent / "DATA-SHA256").read_text().split("\n") if line.strip())
 EXPECT = {"arguana": 8674, "scidocs": 25657, "fiqa": 57638, "scifact": 5183, "nfcorpus": 3633}
 
 def tokens(text):
@@ -17,6 +17,8 @@ def tokens(text):
 def run(name):
     path = DATA / (name + ".zip")
     digest = hashlib.sha256(path.read_bytes()).hexdigest()
+    if digest != HASH.get(name + ".zip"):
+        raise SystemExit(f"{path}: sha256 {digest} does not match DATA-SHA256; refusing to read it")
     with zipfile.ZipFile(path) as z:
         def lines(file):
             return z.read(name + "/" + file).decode().splitlines()
