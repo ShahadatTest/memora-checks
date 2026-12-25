@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="306" font-family="Public Sans, Helvetica, Arial, sans-serif" font-size="14">
+<rect width="100%" height="100%" fill="white"/>
+<text x="300" y="28" font-size="18" font-weight="700" fill="#111">Same 3,672 BEIR queries, four embedding-model swaps</text>
+<text x="300" y="50" fill="#555">Queries whose first returned document changed · of which a judged hit left the top three</text>
+<text x="288" y="88" text-anchor="end" fill="#111">Same model, fp32 instead of quint8</text>
+<rect x="300" y="70" width="150.6" height="26" fill="#f0b8b0"/>
+<rect x="300" y="70" width="39.8" height="26" fill="#c0392b"/>
+<text x="458.6" y="88" fill="#333">363 first results changed · 96 left top 3</text>
+<text x="288" y="132" text-anchor="end" fill="#111">MiniLM-L6 → MiniLM-L12</text>
+<rect x="300" y="114" width="465.6" height="26" fill="#f0b8b0"/>
+<rect x="300" y="114" width="96.3" height="26" fill="#c0392b"/>
+<text x="773.6" y="132" fill="#333">1,122 first results changed · 232 left top 3</text>
+<text x="288" y="176" text-anchor="end" fill="#111">MiniLM-L6 → bge-small-en-v1.5</text>
+<rect x="300" y="158" width="620.0" height="26" fill="#f0b8b0"/>
+<rect x="300" y="158" width="76.8" height="26" fill="#c0392b"/>
+<text x="928.0" y="176" fill="#333">1,494 first results changed · 185 left top 3</text>
+<text x="288" y="220" text-anchor="end" fill="#111">MiniLM-L6 → mpnet-base</text>
+<rect x="300" y="202" width="555.7" height="26" fill="#f0b8b0"/>
+<rect x="300" y="202" width="88.0" height="26" fill="#c0392b"/>
+<text x="863.7" y="220" fill="#333">1,339 first results changed · 212 left top 3</text>
+<text x="300" y="270" fill="#777" font-size="12">Baseline: all-MiniLM-L6-v2 quint8 (rank-v4). Left-top-3 counts are over queries whose judged hit set at 10 is unchanged. Source: results.txt</text>
+</svg>

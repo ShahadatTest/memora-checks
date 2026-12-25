@@ -44,7 +44,7 @@ Replay it offline from the frozen rankings, standard library only:
 cd research/rank-v4 && python score.py        # prints the 24 result lines; diff against results.txt
 ```
 
-[Method, protocol and full re-run from the BEIR archives](research/rank-v4/README.md) · [the earlier 623-query run](research/rank-v3/README.md) · [Explore the rankings in the browser](https://memora.services/benchmarks/recall-at-k.html?method=rerank&corpus=scifact&k=3&q=scifact-1363#explore)
+[Method, protocol and full re-run from the BEIR archives](research/rank-v4/README.md) · [Swapping only the embedding model: fp32 vs quint8 of the same model already changes 363 first results](research/rank-v5/README.md) · [the earlier 623-query run](research/rank-v3/README.md) · [Explore the rankings in the browser](https://memora.services/benchmarks/recall-at-k.html?method=rerank&corpus=scifact&k=3&q=scifact-1363#explore)
 
 Caveats, so nobody over-reads it: one MiniLM cross-encoder and one bi-encoder, not an LLM reranker; one arm64 machine, so near ties can differ elsewhere while the frozen rankings replay exactly; BEIR judgments are incomplete; the top-3 cutoff is illustrative; generated-answer quality was not measured. The point is not that reranking is bad. The point is that an average cannot tell you which questions it broke, and a paired check can.
 

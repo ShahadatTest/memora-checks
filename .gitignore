@@ -10,3 +10,4 @@ node_modules/
 .env
 .env.*
 research/rank-v4/models/
+research/rank-v5/models/
