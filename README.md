@@ -17,7 +17,7 @@ recall@2: 0.5 before, 0.5 after (2 questions)
 
 Local, open source (Apache-2.0), no account and no model key.
 
-[简体中文](README.zh-CN.md) · [Guía en español de las skills](skills/README.es.md)
+[简体中文](README.zh-CN.md) · [Português](README.pt-BR.md) · [日本語](README.ja.md) · [Guía en español de las skills](skills/README.es.md)
 
 ## Try it in 30 seconds
 
@@ -222,6 +222,7 @@ Do not commit actual customer data or evaluation records to this public reposito
 - [JavaScript SDK and CLI](javascript/README.md)
 - [Python SDK and CLI](python/README.md)
 - [Framework examples: LangChain, LlamaIndex, Promptfoo, DeepEval](examples/README.md) — Native synthetic examples verified for all four frameworks; see pinned versions and scope in examples.
+- [Vector store adapters: Qdrant, Chroma, Haystack](examples/adapters/) — one function each, offline demos.
 - [Standalone GitHub Action](https://github.com/danielfullsite/memora-action) · [GitHub Marketplace listing](https://github.com/marketplace/actions/memora-release-gate)
 
 **Releases:** The standalone SDKs are available on npm and PyPI. The Action is listed on GitHub Marketplace as a prerelease; the separate [Action v0.2.0 prerelease](https://github.com/danielfullsite/memora-action/releases/tag/v0.2.0) adds ranked baseline/candidate comparison. Check the Action repository for its current instructions and pin a reviewed commit. Local paired retrieval checks do not certify agent performance in production.
