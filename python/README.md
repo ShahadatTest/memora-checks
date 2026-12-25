@@ -145,7 +145,7 @@ print(report.passed, report.wins, report.losses)  # True 1 0
 
 ### Export first results from Qdrant
 
-Pass one list of `ScoredPoint`-like dictionaries per query (for example `response.points` from `query_points`, or the list returned by `search`), plus one expected ID per query. Each point needs an `id`. The adapter reads only that ID from the first point and records an empty list as `None`.
+Pass one list of `ScoredPoint`-like dictionaries per query (for example `response.points` from `query_points`, or the list returned by `search`), plus one expected ID and one original question or stable label per query. Each point needs an `id`. The adapter reads only that ID from the first point and records an empty list as `None`.
 
 ```python
 import json
@@ -164,7 +164,8 @@ Path("baseline.json").write_text(json.dumps(cases), encoding="utf-8")
 
 ### Export first results from Chroma
 
-Pass the dictionary returned by `collection.query(...)` and one expected ID per query.
+Pass the dictionary returned by `collection.query(...)`, one expected ID per query,
+and the original questions or stable labels.
 The adapter reads only `ids`. It uses the first hit in each list and records an empty list as `None`.
 
 ```python
@@ -181,8 +182,8 @@ Path("baseline.json").write_text(json.dumps(cases), encoding="utf-8")
 
 Repeat with the new results and save as `candidate.json`, then run
 `memora-checks baseline.json candidate.json`. Keep the questions and expected IDs in the
-same order. If you omit `questions`, the labels are positional (`query-1`, `query-2`, ...),
-so a change in query order can go undetected.
+same order. Both adapters require `questions` as a keyword argument so a query
+order mismatch can be detected rather than silently comparing the wrong rows.
 
 ## Input format
 

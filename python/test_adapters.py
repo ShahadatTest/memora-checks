@@ -21,18 +21,33 @@ class ChromaAdapterTest(unittest.TestCase):
             ],
         )
 
-    def test_positional_labels_work_with_paired_checks(self):
-        before = to_cases({"ids": [["a"], []]}, ["a", None])
-        after = to_cases({"ids": [["b"], []]}, ["a", None])
+    def test_questions_are_required(self):
+        with self.assertRaises(TypeError):
+            to_cases({"ids": [["a"]]}, ["a"])
+
+    def test_none_questions_are_rejected(self):
+        with self.assertRaises(ValueError):
+            to_cases({"ids": [["a"]]}, ["a"], questions=None)
+
+    def test_stable_labels_work_with_paired_checks(self):
+        questions = ["first", "second"]
+        before = to_cases({"ids": [["a"], []]}, ["a", None], questions=questions)
+        after = to_cases({"ids": [["b"], []]}, ["a", None], questions=questions)
         self.assertEqual(check(before, after).losses, 1)
+
+    def test_reordered_queries_cannot_be_compared(self):
+        before = to_cases({"ids": [["a"], ["b"]]}, ["a", "b"], questions=["A", "B"])
+        after = to_cases({"ids": [["b"], ["a"]]}, ["b", "a"], questions=["B", "A"])
+        with self.assertRaisesRegex(ValueError, "Question order differs"):
+            check(before, after)
 
     def test_rejects_mismatched_lengths(self):
         with self.assertRaises(ValueError):
-            to_cases({"ids": [["a"], []]}, ["a"])
+            to_cases({"ids": [["a"], []]}, ["a"], questions=["A", "B"])
         with self.assertRaises(ValueError):
             to_cases({"ids": [["a"]]}, ["a"], questions=["Q1", "Q2"])
 
     def test_rejects_missing_or_flat_ids(self):
         for result in ({}, {"ids": None}, {"ids": ["abc"]}):
             with self.subTest(result=result), self.assertRaises(ValueError):
-                to_cases(result, ["abc"])
+                to_cases(result, ["abc"], questions=["A"])
