@@ -143,6 +143,24 @@ print(report.passed, report.wins, report.losses)  # True 1 0
 
 `collect(cases, callback)` validates every label before starting. It calls `callback(question)` once per row, in order, passing only the trimmed question. Return the first note ID or `None` for abstention. A callback exception propagates to the caller. The callback may contact your provider if you configure it to do so. Each returned row includes the question, optional category, expected ID and new actual ID. Treat this data as sensitive.
 
+### Export first results from pgvector
+
+Pass one `cursor.fetchall()` list per query, with the rows in similarity order. Select `id`
+as the first column for tuple rows or name the column `id` for dictionary rows. The adapter
+uses the first row's ID and records an empty list as `None`.
+
+```python
+import json
+from pathlib import Path
+from memora_checks.adapters.pgvector import to_cases
+
+questions = ["How do I return it?", "Is it free?"]
+expected = ["returns", None]
+rows = [[("returns", 0.1), ("shipping", 0.2)], []]  # Synthetic pgvector query results
+cases = to_cases(rows, expected, questions=questions)
+Path("baseline.json").write_text(json.dumps(cases), encoding="utf-8")
+```
+
 ### Export first results from Qdrant
 
 Pass one list of `ScoredPoint`-like dictionaries per query (for example `response.points` from `query_points`, or the list returned by `search`), plus one expected ID and one original question or stable label per query. Each point needs an `id`. The adapter reads only that ID from the first point and records an empty list as `None`.
