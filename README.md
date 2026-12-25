@@ -17,6 +17,31 @@ recall@2: 0.5 before, 0.5 after (2 questions)
 
 Local, open source (Apache-2.0), no account and no model key.
 
+## Try it in 30 seconds
+
+```sh
+pip install memora-checks && memora-checks --demo      # Python 3.10+
+npx memora-checks --demo                                # or Node.js 20+
+```
+
+Both print the three lines above from two made-up questions. Then point it at your own export: [first own-project check](#your-first-own-project-check).
+
+## The number: a reranker kept Recall@10 identical and still moved 191 first hits
+
+![Same 623 BEIR queries, three retrieval changes: how many first hits moved down, how many left the top 3](research/rank-v3/chart.svg)
+
+On 623 SciFact and NFCorpus queries, reranking the same BM25 top ten with a MiniLM bi-encoder preserves Recall@10 by construction. Per question it is a different story: the first judged hit moved **down in 86** queries and up in 105, and **24 lost their last judged hit in the top three** (44 gained one). A pipeline that passes three documents to the model would have lost its evidence on those 24 while every average said nothing changed. The dense and hybrid arms, which do change recall, are in the chart for comparison.
+
+Replay it offline from the frozen rankings, standard library only:
+
+```sh
+cd research/rank-v3 && python score.py        # prints the 9 result lines; diff against results.txt
+```
+
+[Method, protocol and full re-run from the BEIR archives](research/rank-v3/README.md) · [Explore the rankings in the browser](https://memora.services/benchmarks/recall-at-k.html?method=rerank&corpus=scifact&k=3&q=scifact-1363#explore)
+
+Caveats, so nobody over-reads it: bi-encoder rescoring, not a cross-encoder or LLM; BEIR judgments are incomplete; the top-3 cutoff is illustrative; generated-answer quality was not measured. The point is not that reranking is bad. The point is that an average cannot tell you which questions it broke, and a paired check can.
+
 ## Start here
 
 | You want to | Go to |
@@ -37,12 +62,6 @@ Want to see it before you connect anything? [Run the demo](examples/ranked/#see-
 Stuck, or it worked? [Tell us in four lines](https://github.com/danielfullsite/memora-checks/issues/new?title=I%20tried%20ranked_diff.py&body=Framework%20or%20vector%20store%3A%0ANumber%20of%20questions%3A%0ADid%20it%20name%20a%20question%20that%20broke%3F%20%28yes%20/%20no%20/%20could%20not%20run%20it%29%3A%0AWhat%20got%20in%20the%20way%2C%20or%20what%20was%20missing%3A%0A%0APlease%20leave%20out%20private%20questions%2C%20documents%20and%20source%20IDs.). Please leave out private questions and documents.
 
 It checks which sources were retrieved, not the wording of the generated answer.
-
-## Explore retrieval changes on public benchmarks
-
-[Reranking can hide regressions at the context cutoff](https://memora.services/benchmarks/recall-at-k.html?method=rerank&corpus=scifact&k=3&q=scifact-1363#explore). In this SciFact example, the first judged hit moves from rank 1 to 4: it stays in the top 10 but misses a three-document context. Change the limit to inspect the saved rankings.
-
-Across 623 SciFact and NFCorpus queries, reranking the same BM25 top ten preserved Recall@10 by design. Among 464 queries with at least one judged hit, the first hit moved down in 86 and up in 105; 24 lost their last judged hit in the top three and 44 gained one. The experiment uses MiniLM bi-encoder rescoring, not a cross-encoder; judgments may be incomplete, the cutoff is illustrative, and generated-answer quality was not measured. [Method and offline replay](https://github.com/danielfullsite/memora-checks/tree/c72bec7824c80ec981a060772556fe2c32eb6417/research/rank-v3).
 
 ## Test stale retrieval after reindexing in LangChain or LlamaIndex
 
