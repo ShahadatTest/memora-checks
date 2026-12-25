@@ -193,6 +193,22 @@ Keep both files local. If a previously correct case fails, investigate the candi
 
 ### Make the check part of your next release
 
+**With pre-commit.** Add this to `.pre-commit-config.yaml` and the comparison runs on every commit; it fails the commit on one regression and passes once the index is fixed (verified with pre-commit 4 and memora-checks 0.1.10):
+
+```yaml
+repos:
+  - repo: local
+    hooks:
+      - id: memora-checks
+        name: memora-checks (paired retrieval regression check)
+        language: python
+        additional_dependencies: ["memora-checks==0.1.10"]
+        entry: memora-checks
+        args: ["baseline.json", "candidate.json", "--max-regressions", "0"]
+        pass_filenames: false
+        always_run: true
+```
+
 On your next distinct knowledge update, repeat the comparison before releasing. Only promote a reviewed candidate to the new baseline after the release decision. Keep the reviewed label set and baseline version associated with that decision. Once the local workflow is reliable, run the same command as part of your CI tests and verify that nonzero exit codes fail the job before depending on it as a release gate. A passing retrieval check is only one condition for release; generated-answer quality and other application tests still matter.
 
 Need help? [Request free, asynchronous integration guidance](https://github.com/danielfullsite/memora-checks/issues/4). Tell us only your framework and where you're blocked (install, export, compare, release, or CI). You can keep your project and evaluation data private. Optionally report which milestone you reached: installation, synthetic example, first own-project comparison, a second distinct knowledge update, or a verified CI check. Share aggregate counts only and omit project-identifying details if you prefer. You do not need to post anything to use the local CLI.
