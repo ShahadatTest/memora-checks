@@ -1,10 +1,22 @@
-# Memora Checks
+# Memora Checks: RAG regression testing for Node.js
 
-Compare a candidate retrieval run to an approved baseline. Fail the build when a previously correct answer breaks, even if the overall score improves.
+You changed the embedding model, the chunking, the reranker or a document. The average looks the same, but some questions that worked yesterday now miss their source. Memora Checks compares both runs question by question and names the ones that broke.
 
-The Node.js 20+ ES module ships with TypeScript declarations and the `memora-check` command. It has no runtime dependencies. Checks on existing files run locally without a server, model or account.
+Node.js 20 or newer, ES module with TypeScript declarations, no runtime dependencies, no account, no model key. Your data stays on your machine.
 
-[Source quickstart and feedback](https://github.com/danielfullsite/memora-checks#readme) · [Standalone GitHub Action](https://github.com/danielfullsite/memora-action)
+## See it work
+
+```sh
+npx memora-checks --demo
+```
+
+```text
+recall@2: 0.5 before, 0.5 after (2 questions)
+1 worse, 1 better, 0 mixed, 0 lower
+  WORSE refund window?: lost returns-v2 (rank 1 -> rank 3)
+```
+
+[Full README, examples and benchmark replay](https://github.com/danielfullsite/memora-checks#readme) · [Standalone GitHub Action](https://github.com/danielfullsite/memora-action)
 
 ## Why does RAG still retrieve outdated documents?
 

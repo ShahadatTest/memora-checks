@@ -17,6 +17,8 @@ recall@2: 0.5 before, 0.5 after (2 questions)
 
 Local, open source (Apache-2.0), no account and no model key.
 
+[简体中文](README.zh-CN.md) · [Guía en español de las skills](skills/README.es.md)
+
 ## Try it in 30 seconds
 
 ```sh
@@ -27,6 +29,8 @@ npx memora-checks --demo                                # or Node.js 20+
 ![memora-checks --demo typing the command and printing: recall@2 unchanged, 1 worse, 1 better, WORSE refund window?: lost returns-v2 (rank 1 -> rank 3)](docs/img/demo.svg)
 
 Both print the three lines above from two made-up questions. Then point it at your own export: [first own-project check](#your-first-own-project-check).
+
+If it names a question you would have shipped broken, a star on this repository is how the next person finds it.
 
 ## The number: a reranker kept Recall@10 identical and still moved 191 first hits
 
