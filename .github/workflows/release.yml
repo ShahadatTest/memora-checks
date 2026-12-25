@@ -27,10 +27,11 @@ jobs:
       - name: Build and validate standalone distributions
         run: |
           python -m pip install setuptools==84.2.1 wheel==0.48.0
-          mkdir -p dist/npm dist/pypi
+          mkdir -p dist/npm dist/pypi dist/pypi-langchain
           (cd javascript && npm pack --ignore-scripts --pack-destination ../dist/npm)
           python -m pip wheel --no-deps --no-build-isolation --wheel-dir dist/pypi ./python
-          python scripts/verify-release-artifacts.py dist/npm dist/pypi
+          python -m pip wheel --no-deps --no-build-isolation --wheel-dir dist/pypi-langchain ./integrations/langchain
+          python scripts/verify-release-artifacts.py dist/npm dist/pypi dist/pypi-langchain
           python -m pip install --no-index --no-deps dist/pypi/*.whl
           memora-checks --version
           memora-checks --demo
@@ -46,6 +47,12 @@ jobs:
           name: memora-distributions
           path: dist/
           if-no-files-found: error
+      # After the upload, so nothing installed here can touch what gets published. Pinned; wheels only.
+      - name: LangChain package tests against the built wheel
+        run: |
+          python -m pip install --only-binary=:all: "langchain-core==1.9.6" "numpy==2.5.5"
+          python -m pip install --no-index --no-deps dist/pypi-langchain/*.whl
+          python -m unittest discover -s integrations/langchain/tests
   npm:
     if: inputs.target == 'npm' && github.repository == 'danielfullsite/memora-checks' && github.ref == 'refs/tags/v0.1.9'
     needs: verify
@@ -80,3 +87,7 @@ jobs:
       - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086
         with:
           packages-dir: dist/pypi/
+      # Second project on PyPI (langchain-memora-checks); needs its own trusted publisher for this workflow and environment.
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086
+        with:
+          packages-dir: dist/pypi-langchain/
