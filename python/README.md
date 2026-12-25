@@ -203,6 +203,27 @@ cases = to_cases(results, expected, questions=questions, id_key="source_id")
 Path("baseline.json").write_text(json.dumps(cases), encoding="utf-8")
 ```
 
+### Export first results from Pinecone
+
+Pass one `index.query(...)` response as a plain dictionary with a `matches` list per query.
+A bare list of matches is also accepted. Each match needs an `id`. The adapter uses the
+first ID from each list and records an empty list as `None`.
+
+```python
+import json
+from pathlib import Path
+from memora_checks.adapters.pinecone import to_cases
+
+questions = ["How do I return it?", "Is it free?"]
+expected = ["returns", None]
+responses = [
+    {"matches": [{"id": "returns", "score": 0.91}, {"id": "shipping", "score": 0.82}]},
+    {"matches": []},
+]  # Synthetic Pinecone query responses, one per query
+cases = to_cases(responses, expected, questions=questions)
+Path("baseline.json").write_text(json.dumps(cases), encoding="utf-8")
+```
+
 Repeat with the new results and save as `candidate.json`, then run
 `memora-checks baseline.json candidate.json`. Keep the questions and expected IDs in the
 same order. Each adapter requires `questions` as a keyword argument so a query
