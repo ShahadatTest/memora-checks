@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import json
 from collections.abc import Callable, Mapping
 from dataclasses import asdict, dataclass
 
@@ -182,7 +183,14 @@ def check(
 
     wins = losses = answerable = hits = rejected = old_hits = old_rejected = 0
     for i, (a, b) in enumerate(zip(left, right, strict=True), 1):
-        if (a.category, a.question) != (b.category, b.question):
+        if a.question != b.question:
+            baseline = json.dumps(a.question, ensure_ascii=False)
+            candidate = json.dumps(b.question, ensure_ascii=False)
+            raise ValueError(
+                f"Question order differs at index {i - 1} (Case {i}): "
+                f"baseline {baseline}; candidate {candidate}."
+            )
+        if a.category != b.category:
             raise ValueError(f"Case {i}: align questions and categories in the same order.")
         if a.expected != b.expected:
             raise ValueError(f"Case {i}: expected note IDs differ.")

@@ -7,6 +7,7 @@ import { join } from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 import { compare, load, parse, record, text } from "../src/ranked.js";
+import { check } from "../src/checks.js";
 
 const cli = fileURLToPath(new URL("../cli/check.js", import.meta.url));
 const python = fileURLToPath(new URL("../../python/memora_checks/ranked.py", import.meta.url));
@@ -147,4 +148,32 @@ test("the older first-result check still works, and a .jsonl file asks for --k",
   const asked = run(process.execPath, [cli, join(dir, "a.jsonl"), join(dir, "b.jsonl")]);
   assert.equal(asked.status, 2);
   assert.match(asked.stderr, /add --k/);
+});
+
+test("first-result check names the differing question index and both questions", () => {
+  const baseline = [
+    { question: "First?", expected: "a", actual: "a" },
+    { question: "Second?", expected: "b", actual: "b" },
+    { question: "Third?", expected: "c", actual: "c" },
+  ];
+  const candidate = [
+    { question: "First?", expected: "a", actual: "a" },
+    { question: "Third?", expected: "c", actual: "c" },
+    { question: "Second?", expected: "b", actual: "b" },
+  ];
+
+  assert.throws(
+    () => check(baseline, candidate),
+    /Question order differs at index 1 \(Case 2\).*"Second\?".*"Third\?"/,
+  );
+
+  const a = join(dir, "question-order-baseline.json");
+  const b = join(dir, "question-order-candidate.json");
+  writeFileSync(a, JSON.stringify(baseline));
+  writeFileSync(b, JSON.stringify(candidate));
+  const cliResult = run(process.execPath, [cli, a, b, "--no-telemetry"]);
+  assert.equal(cliResult.status, 2);
+  assert.match(cliResult.stderr, /index 1/);
+  assert.match(cliResult.stderr, /"Second\?"/);
+  assert.match(cliResult.stderr, /"Third\?"/);
 });
