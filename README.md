@@ -24,6 +24,8 @@ pip install memora-checks && memora-checks --demo      # Python 3.10+
 npx memora-checks --demo                                # or Node.js 20+
 ```
 
+![memora-checks --demo typing the command and printing: recall@2 unchanged, 1 worse, 1 better, WORSE refund window?: lost returns-v2 (rank 1 -> rank 3)](docs/img/demo.svg)
+
 Both print the three lines above from two made-up questions. Then point it at your own export: [first own-project check](#your-first-own-project-check).
 
 ## The number: a reranker kept Recall@10 identical and still moved 191 first hits
