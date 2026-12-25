@@ -1,0 +1,22 @@
+# .github/workflows/heym-check.yml
+name: Heym retrieval check
+on:
+  workflow_dispatch: # Heym can start it: Heym Trigger (workflow.updated) -> GitHub node, "Dispatch Workflow"
+  schedule:
+    - cron: '17 6 * * *' # catches changes to the documents themselves
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - run: python3 heym_check.py baseline.json
+        env:
+          HEYM_URL: ${{ vars.HEYM_URL }}
+          SEARCH_WORKFLOW: ${{ vars.SEARCH_WORKFLOW }}
+          GATE_WORKFLOW: ${{ vars.GATE_WORKFLOW }}
+          SEARCH_TOKEN: ${{ secrets.SEARCH_TOKEN }}
+          GATE_TOKEN: ${{ secrets.GATE_TOKEN }}
