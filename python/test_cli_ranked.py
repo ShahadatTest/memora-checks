@@ -45,6 +45,32 @@ class RankedCommand(unittest.TestCase):
         example = HERE.parent / "examples" / "ranked" / "ranked_diff.py"
         self.assertEqual(example.read_bytes(), (HERE / "memora_checks" / "ranked.py").read_bytes())
 
+    def test_friendlier_error_when_question_order_differs(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            baseline = Path(tmp) / "baseline.json"
+            candidate = Path(tmp) / "candidate.json"
+            baseline.write_text(json.dumps([
+                {"question": "First?", "expected": "a", "actual": "a"},
+                {"question": "Second?", "expected": "b", "actual": "b"},
+                {"question": "Third?", "expected": "c", "actual": "c"},
+            ]))
+            candidate.write_text(json.dumps([
+                {"question": "First?", "expected": "a", "actual": "a"},
+                {"question": "Third?", "expected": "c", "actual": "c"},
+                {"question": "Second?", "expected": "b", "actual": "b"},
+            ]))
+
+            code, _, err = self.run_cli(
+                baseline,
+                candidate,
+                "--no-telemetry",
+            )
+
+            self.assertEqual(code, 2)
+            self.assertIn("index 1", err)
+            self.assertIn('"Second?"', err)
+            self.assertIn('"Third?"', err)
+
 
 if __name__ == "__main__":
     unittest.main()
