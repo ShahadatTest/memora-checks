@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       target:
-        description: Publish only the selected registry after a reviewed v0.1.9 tag
+        description: Publish only the selected registry after a reviewed v0.1.10 tag (npm stays at v0.1.9)
         type: choice
         default: verify
         options: [verify, npm, pypi]
@@ -65,7 +65,7 @@ jobs:
           path: dist
       - run: npm publish --provenance --access public --ignore-scripts dist/npm/*.tgz
   pypi:
-    if: inputs.target == 'pypi' && github.repository == 'danielfullsite/memora-checks' && github.ref == 'refs/tags/v0.1.9'
+    if: inputs.target == 'pypi' && github.repository == 'danielfullsite/memora-checks' && github.ref == 'refs/tags/v0.1.10'
     needs: verify
     environment: pypi
     runs-on: ubuntu-latest

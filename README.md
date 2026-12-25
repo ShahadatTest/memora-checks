@@ -14,6 +14,7 @@ Local, open source (Apache-2.0), no account and no model key.
 
 | You want to | Go to |
 | --- | --- |
+| Set up the check in your own Python project with one command, and review the draft questions it writes | [memora-checks init](python/README.md#set-it-up-in-your-own-repository) |
 | See which of your questions broke, with one Python file | [Compare two runs of your own retriever](examples/ranked/) |
 | Check every pull request in your own GitHub Actions, with no saved baseline | [GitHub Actions example](examples/github-actions/) |
 | Record what a LangChain chain retrieves, without changing it | [LangChain recorder](python/README.md#langchain) |
@@ -185,6 +186,6 @@ If you try this on your own application, [open an issue](https://github.com/dani
 
 ## CLI privacy / Privacidad del CLI
 
-Checks 0.1.9 does not transmit usage data or create an installation ID, even with MEMORA_TELEMETRY_URL set. Use `--no-telemetry` or `MEMORA_TELEMETRY=0` to opt out. The notice goes to stderr. SDK calls remain local.
+Checks 0.1.9 and later do not transmit usage data or create an installation ID, even with MEMORA_TELEMETRY_URL set. Use `--no-telemetry` or `MEMORA_TELEMETRY=0` to opt out. The notice goes to stderr. SDK calls remain local.
 
-Checks 0.1.9 no transmite datos de uso ni crea un identificador incluso con MEMORA_TELEMETRY_URL configurada. Usa `--no-telemetry` o `MEMORA_TELEMETRY=0` para desactivar la medición. El aviso aparece en stderr. El SDK sigue siendo local.
+Checks 0.1.9 y posteriores no transmiten datos de uso ni crean un identificador incluso con MEMORA_TELEMETRY_URL configurada. Usa `--no-telemetry` o `MEMORA_TELEMETRY=0` para desactivar la medición. El aviso aparece en stderr. El SDK sigue siendo local.

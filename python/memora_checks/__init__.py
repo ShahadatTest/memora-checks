@@ -6,7 +6,7 @@ from __future__ import annotations
 from collections.abc import Callable, Mapping
 from dataclasses import asdict, dataclass
 
-__version__ = "0.1.9"
+__version__ = "0.1.10"
 from .integrity import integrity
 from .ranked import record
 

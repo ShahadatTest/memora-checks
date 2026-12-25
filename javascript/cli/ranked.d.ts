@@ -38,6 +38,9 @@ export interface RankedComparison extends Record<Kind, Change[]> {
   /** Only with several runs of a version: how many of each, and the questions that differ without a clear loss. */
   runs?: [number, number];
   unstable?: string[];
+  /** Only with --common or shared(): questions that one side does not hold. */
+  new?: string[];
+  gone?: string[];
 }
 /** Names in your own file. Dots reach inside. */
 export interface Fields {
@@ -59,6 +62,8 @@ export function parse(content: string, fields?: Fields): Run;
 export function load(path: string | URL, fields?: Fields): Promise<Run>;
 /** Compare the first k results of each run, question by question. */
 export function compare(before: Run, after: Run, k: number): RankedComparison;
+/** Keep the questions that every run holds, and say which ones are new or gone. */
+export function shared(before: Run[], after: Run[]): [Run[], Run[], { new: string[]; gone: string[] }];
 /** Compare several runs of each version. Lost means in every run before and in none after. */
 export function compareRuns(before: Run[], after: Run[], k: number): RankedComparison;
 /** The report the command prints. */

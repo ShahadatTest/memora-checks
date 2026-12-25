@@ -144,6 +144,17 @@ class RankedDiff(unittest.TestCase):
             self.assertEqual(code, 2, wrong)
             self.assertIn(reason, err)
 
+    def test_hit_can_be_one_or_zero(self):
+        a = self.write("a", {"id": "q1", "hit5": 1}, {"id": "q2", "hit5": 0})
+        b = self.write("b", {"id": "q1", "hit5": 0}, {"id": "q2", "hit5": 1})
+        code, out, _ = self.run_cli(a, b, "--fields", "id=id,hit=hit5")
+        self.assertEqual(code, 1)
+        self.assertIn("WORSE q1: a hit before, a miss now", out)
+        c = self.write("c", {"id": "q1", "hit5": 0.5}, {"id": "q2", "hit5": 1})
+        code, _, err = self.run_cli(a, c, "--fields", "id=id,hit=hit5")
+        self.assertEqual(code, 2)
+        self.assertIn("must be true or false, or 1 or 0", err)
+
     def test_same_reads_the_run_line_of_json_lines(self):
         row = {"id": "q", "relevant": ["x"], "retrieved": ["x"]}
         a = self.write("a", {"event": "run", "model": "m1"}, row)
@@ -172,6 +183,17 @@ class RankedDiff(unittest.TestCase):
         self.assertEqual(self.run_cli(one, str(self.dir / "b" / "0.jsonl"), "--k", "2", "--json")[1].count('"id"'), 3)
         self.assertEqual(self.run_cli(folder("empty"), one, "--k", "2")[0], 2)
         self.assertEqual(self.run_cli(a, self.write("other", {"id": "z", "retrieved": []}), "--k", "2")[0], 2)
+
+    def test_common_compares_what_both_hold_and_lists_the_rest(self):
+        a = self.write("a", {"id": "q", "relevant": "x", "retrieved": ["x"]}, {"id": "old", "relevant": ["x"], "retrieved": ["x"]})
+        b = self.write("b", {"id": "q", "relevant": ["x"], "retrieved": ["y"]}, {"id": "added", "relevant": ["x"], "retrieved": ["x"]})
+        self.assertEqual(self.run_cli(a, b, "--k", "1")[0], 2)
+        code, out, _ = self.run_cli(a, b, "--k", "1", "--common")
+        self.assertEqual(code, 1)
+        self.assertIn("(1 questions)", out)
+        self.assertIn("WORSE q: lost x", out)
+        self.assertIn("1 only after, not compared: added\n1 only before, not compared: old", out)
+        self.assertEqual(self.run_cli(a, self.write("c", {"id": "z", "retrieved": []}), "--k", "1", "--common")[0], 2)
 
     def test_report_only_and_the_job_summary(self):
         a = self.write("a", {"id": "q", "relevant": ["x"], "retrieved": ["x"]})

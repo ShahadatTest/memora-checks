@@ -90,7 +90,7 @@ function renamed(original, number, fields) {
   if (fields.id && Number.isSafeInteger(row.id)) row.id = String(row.id);
   if (fields.hit) {
     const hit = at(original, fields.hit);
-    if (typeof hit !== "boolean") throw new Error(`line ${number}: ${fields.hit} must be true or false`);
+    if (![true, false, 1, 0].includes(hit)) throw new Error(`line ${number}: ${fields.hit} must be true or false, or 1 or 0`);
     Object.assign(row, { relevant: [HIT], retrieved: hit ? [HIT] : [] });
   }
   return row;
@@ -122,6 +122,7 @@ export function parse(content, fields = {}) {
       throw new Error(`${at}: abstain is true or false, group is text`);
     let expected = first(row, "relevant", "expected", "evidence");
     if (abstain && expected === null) expected = [];
+    if (typeof expected === "string" || Number.isInteger(expected)) expected = [expected];
     if (expected !== null) expected = [...new Set(ids(expected, `${at}: relevant`))].sort(byCodePoint);
     if (abstain && expected.length) throw new Error(`${at}: a question to abstain on has no expected source`);
     const retrieved = ids(first(row, "retrieved", "ranked"), `${at}: retrieved`, true);
@@ -216,6 +217,17 @@ export function compare(before, after, k) {
     changed: moves,
     groups: Object.fromEntries(groups),
   };
+}
+
+/** Keep the questions that every run holds, and say which ones are new or gone. */
+export function shared(before, after) {
+  const all = [...before, ...after];
+  const both = [...before[0].keys()].filter((id) => all.every((run) => run.has(id)));
+  if (!both.length) throw new Error("the runs share no question");
+  const keep = (runs) => runs.map((run) => new Map(both.map((id) => [id, run.get(id)])));
+  const rest = (runs) =>
+    [...new Set(runs.flatMap((run) => [...run.keys()]))].filter((id) => !both.includes(id)).sort(byCodePoint);
+  return [keep(before), keep(after), { new: rest(after), gone: rest(before) }];
 }
 
 const intersection = (sets) => new Set([...sets[0]].filter((item) => sets.every((set) => set.has(item))));
@@ -327,10 +339,15 @@ export function text(result) {
     for (const { id, gone, new: came } of result.changed)
       lines.push(`  CHANGED ${id}: gone ${gone.join(", ") || "nothing"}; new ${came.join(", ") || "nothing"}`);
   }
-  if (result.unstable?.length) {
-    const names = result.unstable.slice(0, 10).join(", ") + (result.unstable.length > 10 ? ", ..." : "");
-    lines.push(`${result.unstable.length} differ between runs of the same version, not counted as worse: ${names}`);
-  }
+  for (const [key, said] of [
+    ["unstable", "differ between runs of the same version, not counted as worse"],
+    ["new", "only after, not compared"],
+    ["gone", "only before, not compared"],
+  ])
+    if (result[key]?.length) {
+      const names = result[key].slice(0, 10).join(", ") + (result[key].length > 10 ? ", ..." : "");
+      lines.push(`${result[key].length} ${said}: ${names}`);
+    }
   for (const name of Object.keys(result.groups).sort(byCodePoint)) {
     const counts = result.groups[name];
     lines.push(`  group ${name}: ${counts.worse + counts.mixed} of ${counts.questions} got worse`);
@@ -346,6 +363,7 @@ BEFORE and AFTER are files, or folders with several runs of the same version.
   --k N             How many results reach your model
   --fields NAMES    Names in your own file: rows=results,id=query_id,relevant=gold,retrieved=ids
   --same NAMES      Refuse to compare if these differ between runs: index,model
+  --common          Compare the questions both sides hold and list the rest
   --max-lost N      Questions allowed to get worse (default 0)
   --report-only     Exit 0 whatever got worse
   --github-summary  Also write the report to the job summary
@@ -395,6 +413,7 @@ export async function main(argv) {
         k: { type: "string" },
         fields: { type: "string" },
         same: { type: "string" },
+        common: { type: "boolean" },
         "max-lost": { type: "string", default: "0" },
         "report-only": { type: "boolean" },
         "github-summary": { type: "boolean" },
@@ -421,7 +440,9 @@ export async function main(argv) {
     const contents = await Promise.all(paths.map(read));
     if (values.same) checkSame(paths, contents, fields, values.same.split(","));
     const runs = contents.map((content) => parse(content, fields));
-    const result = compareRuns(runs.slice(0, sides[0].length), runs.slice(sides[0].length), Number(k));
+    let [before, after, extra] = [runs.slice(0, sides[0].length), runs.slice(sides[0].length), {}];
+    if (values.common) [before, after, extra] = shared(before, after);
+    const result = { ...compareRuns(before, after, Number(k)), ...extra };
     const report = fields.hit ? text(result).replace(`recall@${k}:`, "hit rate:") : text(result);
     if (values["github-summary"]) {
       if (!process.env.GITHUB_STEP_SUMMARY) throw new Error("--github-summary needs GITHUB_STEP_SUMMARY");

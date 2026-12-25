@@ -102,6 +102,10 @@ test("own files, several runs and the job summary match Python", { skip: run("py
     [a, b, "--fields", "names=x", "--k", "1"],
     [a, b, "--fields=rows=rows,id=query_id,hit=ok", "--report-only", "--github-summary"],
   ];
+  const plus = file("plus.jsonl", [{ id: "q", relevant: "x", retrieved: ["x"] }, { id: "old", relevant: ["x"], retrieved: ["x"] }]);
+  const minus = file("minus.jsonl", [{ id: "q", relevant: ["x"], retrieved: ["y"] }, { id: "b", relevant: 3, retrieved: [3] }, { id: "a", retrieved: [] }]);
+  calls.push([plus, minus, "--k", "1"], [plus, minus, "--k", "1", "--common"], [plus, a, "--k", "1", "--common"]);
+  calls.push([plus, file("other.jsonl", [{ id: "z", retrieved: [] }]), "--k", "1", "--common"]);
   for (let seed = 1; seed < 25; seed++) calls.push([folder(`before${seed}`, seed), folder(`after${seed}`, seed + 99), "--k", String((seed % 3) + 1)]);
   const statuses = new Set();
   for (const args of calls)

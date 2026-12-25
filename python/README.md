@@ -7,7 +7,7 @@ Python 3.10 or newer, no runtime dependencies, no account, no model key. Your da
 ## See it work
 
 ```sh
-python -m pip install memora-checks==0.1.9
+python -m pip install memora-checks==0.1.10
 memora-checks --demo
 ```
 
@@ -16,6 +16,33 @@ recall@2: 0.5 before, 0.5 after (2 questions)
 1 worse, 1 better, 0 mixed, 0 lower
   WORSE refund window?: lost returns-v2 (rank 1 -> rank 3)
 ```
+
+## Set it up in your own repository
+
+Run this once, from the folder where your app runs and in the same environment, so it can import your code:
+
+```sh
+python -m pip install memora-checks==0.1.10
+memora-checks init
+```
+
+With uv: `uv run --with memora-checks==0.1.10 memora-checks init`
+
+It reads your code without running it, lists the functions that look like your search and asks which one answers your users. Without a terminal it stops there: name it with `--search module:function`. Then it calls that function, up to 70 times for the default 12 questions, and writes four files. It never replaces one that exists:
+
+- `retrieval-check/search.py`: how the check calls your search. Yours to edit.
+- `retrieval-check/questions.json`: **draft** questions, from an evaluation file you already have, from the headings of your documents, or the ones you give with `--ask`. Nobody has checked them. Read each one and remove its `"draft"` line when it is right.
+- `retrieval-check/baseline.jsonl`: what your search finds today.
+- `.github/workflows/retrieval-check.yml`: runs `memora-checks run` on every change. It is written only after the check works in a clean copy with nothing but the files that git keeps.
+
+From then on every pull request names the questions that lost their source. A draft is named and does not fail the check. A question you checked does. When the change is meant, save the new results with `memora-checks run --accept`.
+
+- **Python only for now.** It does not set up TypeScript or JavaScript projects.
+- **It picked the wrong function, or none:** choose another from the list, or name yours with `memora-checks init --search my_app.rag:search`
+- **Your index is not in git:** `memora-checks init --build "python ingest.py"`
+- **Your search needs a key:** the workflow lists the names to add as repository secrets. It never writes the values. Each run asks every question once, so a paid model is billed for that many calls. Keys are hidden from the messages it prints, as far as it can recognise them.
+- **What gets committed:** your questions and the names of your sources, which anyone can read in a public repository. If your search returns text without a source, its first words are saved too.
+- **Your index lives in a database on your machine:** `memora-checks run` works there, but GitHub cannot reach it. Point the check at a small hosted copy.
 
 ## Compare two versions of your retriever
 
@@ -166,6 +193,6 @@ This standalone distribution is licensed under Apache-2.0; see LICENSE and NOTIC
 
 ## CLI privacy / Privacidad del CLI
 
-Checks 0.1.9 does not transmit usage data or create an installation ID, even with MEMORA_TELEMETRY_URL set. Use `--no-telemetry` or `MEMORA_TELEMETRY=0` to opt out. The notice goes to stderr. SDK calls remain local.
+Checks 0.1.10 does not transmit usage data or create an installation ID, even with MEMORA_TELEMETRY_URL set. Use `--no-telemetry` or `MEMORA_TELEMETRY=0` to opt out. The notice goes to stderr. SDK calls remain local.
 
-Checks 0.1.9 no transmite datos de uso ni crea un identificador incluso con MEMORA_TELEMETRY_URL configurada. Usa `--no-telemetry` o `MEMORA_TELEMETRY=0` para desactivar la medición. El aviso aparece en stderr. El SDK sigue siendo local.
+Checks 0.1.10 no transmite datos de uso ni crea un identificador incluso con MEMORA_TELEMETRY_URL configurada. Usa `--no-telemetry` o `MEMORA_TELEMETRY=0` para desactivar la medición. El aviso aparece en stderr. El SDK sigue siendo local.

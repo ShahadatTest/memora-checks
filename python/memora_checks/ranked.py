@@ -61,7 +61,13 @@ def _document(path: str | Path, fields: Mapping[str, str]) -> tuple[list[tuple[i
         if not isinstance(rows, list):
             raise ValueError(f"no list of questions in {fields['rows']}")
         return list(enumerate(rows, 1)), whole if isinstance(whole, dict) else {}
-    rows = [(number, json.loads(line)) for number, line in enumerate(content.splitlines(), 1) if line.strip()]
+    rows = []
+    for number, line in enumerate(content.splitlines(), 1):
+        if line.strip():
+            try:
+                rows.append((number, json.loads(line)))
+            except ValueError:
+                raise ValueError(f"line {number} is not valid JSON") from None
     about = next((row for _, row in rows if isinstance(row, dict) and row.get("event") == "run"), {})
     return rows, about
 
@@ -78,8 +84,8 @@ def _renamed(row: dict, number: int, fields: Mapping[str, str]) -> dict:
         row["id"] = str(row["id"])
     if "hit" in fields:
         hit = _at(row, fields["hit"])
-        if type(hit) is not bool:
-            raise ValueError(f"line {number}: {fields['hit']} must be true or false")
+        if type(hit) is not bool and not (type(hit) in (int, float) and hit in (0, 1)):
+            raise ValueError(f"line {number}: {fields['hit']} must be true or false, or 1 or 0")
         row.update(relevant=[HIT], retrieved=[HIT] if hit else [])
     return row
 
@@ -115,6 +121,8 @@ def load(
             raise ValueError(f"line {number}: abstain is true or false, group is text")
         if abstain and expected is None:
             expected = []
+        if isinstance(expected, str) or type(expected) is int:
+            expected = [expected]
         wanted = None if expected is None else sorted(set(_ids(expected, f"line {number}: relevant")))
         if abstain and wanted:
             raise ValueError(f"line {number}: a question to abstain on has no expected source")
@@ -186,6 +194,16 @@ def compare(before: dict, after: dict, k: int) -> dict:
         "recall_after": round(totals[1] / scored, 4) if scored else None,
         **changed, "changed": moves, "groups": groups,
     }
+
+
+def shared(before: list[dict], after: list[dict]) -> tuple[list[dict], list[dict], dict]:
+    """Keep the questions that every run holds, and say which ones are new or gone."""
+    old, new = ({key for run in runs for key in run} for runs in (before, after))
+    both = [key for key in before[0] if all(key in run for run in [*before, *after])]
+    if not both:
+        raise ValueError("the runs share no question")
+    keep = [[{key: run[key] for key in both} for run in runs] for runs in (before, after)]
+    return *keep, {"new": sorted(new - set(both)), "gone": sorted(old - set(both))}
 
 
 def compare_runs(before: list[dict], after: list[dict], k: int) -> dict:
@@ -289,9 +307,13 @@ def text(result: dict) -> str:
         for case in result["changed"]:
             gone, new = (", ".join(case[side]) or "nothing" for side in ("gone", "new"))
             lines.append(f"  CHANGED {case['id']}: gone {gone}; new {new}")
-    if result.get("unstable"):
-        names = ", ".join(result["unstable"][:10]) + (", ..." if len(result["unstable"]) > 10 else "")
-        lines.append(f"{len(result['unstable'])} differ between runs of the same version, not counted as worse: {names}")
+    for key, said in (
+        ("unstable", "differ between runs of the same version, not counted as worse"),
+        ("new", "only after, not compared"), ("gone", "only before, not compared"),
+    ):
+        if result.get(key):
+            names = ", ".join(result[key][:10]) + (", ..." if len(result[key]) > 10 else "")
+            lines.append(f"{len(result[key])} {said}: {names}")
     for name, counts in sorted(result["groups"].items()):
         lines.append(f"  group {name}: {counts['worse'] + counts['mixed']} of {counts['questions']} got worse")
     return "\n".join(lines)
@@ -333,6 +355,7 @@ def main(argv: list[str] | None = None, prog: str | None = None) -> int:
     parser.add_argument("--k", type=int, help="how many results reach your model")
     parser.add_argument("--fields", help="names in your own file: rows=results,id=query_id,relevant=gold,retrieved=ids")
     parser.add_argument("--same", help="refuse to compare if these differ between runs: index,model")
+    parser.add_argument("--common", action="store_true", help="compare the questions both sides hold, list the rest")
     parser.add_argument("--demo", action="store_true", help="show the output on two made-up questions")
     parser.add_argument("--max-lost", type=int, default=0, help="questions allowed to get worse (default 0)")
     parser.add_argument("--report-only", action="store_true", help="exit 0 whatever got worse")
@@ -352,7 +375,11 @@ def main(argv: list[str] | None = None, prog: str | None = None) -> int:
         before, after = _files(args.before), _files(args.after)
         if args.same:
             _same([*before, *after], fields, args.same.split(","))
-        result = compare_runs([load(file, fields) for file in before], [load(file, fields) for file in after], k)
+        runs = [load(file, fields) for file in before], [load(file, fields) for file in after]
+        extra = {}
+        if args.common:
+            *runs, extra = shared(*runs)
+        result = {**compare_runs(*runs, k), **extra}
         report = text(result)
         if "hit" in fields:
             report = report.replace(f"recall@{k}:", "hit rate:", 1)

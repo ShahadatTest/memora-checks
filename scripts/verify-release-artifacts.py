@@ -29,7 +29,10 @@ def verify(npm_dir, pypi_dir):
     pyproject = tomllib.loads((ROOT / 'python/pyproject.toml').read_text(encoding='utf-8'))
     version = pyproject['project']['version']
     package = json.loads((ROOT / 'javascript/package.json').read_text(encoding='utf-8'))
-    require(package['version'] == version, 'Python and npm versions differ')
+    # A release can be Python only. npm then keeps the version that is already on its registry.
+    npm_version = package['version']
+    order = lambda value: tuple(map(int, value.split('.')))
+    require(order(npm_version) <= order(version), 'npm is ahead of the Python version that names the tag')
     py_ast = ast.parse((ROOT / 'python/memora_checks/__init__.py').read_text(encoding='utf-8'))
     versions = [ast.literal_eval(node.value) for node in py_ast.body
                 if isinstance(node, ast.Assign) and any(isinstance(target, ast.Name) and target.id == '__version__' for target in node.targets)]
@@ -43,7 +46,7 @@ def verify(npm_dir, pypi_dir):
     root_readme = (ROOT / 'README.md').read_text(encoding='utf-8')
     for name, text, install in [
         ('Python', py_readme, f'python -m pip install memora-checks=={version}'),
-        ('npm', js_readme, f'npm install --save-dev --ignore-scripts memora-checks@{version}'),
+        ('npm', js_readme, f'npm install --save-dev --ignore-scripts memora-checks@{npm_version}'),
         ('root Python', root_readme, 'python -m pip install memora-checks'),
         ('root npm', root_readme, 'npm install --save-dev --ignore-scripts memora-checks'),
     ]:
@@ -55,7 +58,7 @@ def verify(npm_dir, pypi_dir):
         packaged_readme = tar.extractfile('package/README.md').read().decode('utf-8')
         packed_manifest = json.loads(tar.extractfile('package/package.json').read())
     require(packaged_readme == js_readme, 'npm tarball README does not match source')
-    require(packed_manifest['name'] == package['name'] and packed_manifest['version'] == version,
+    require(packed_manifest['name'] == package['name'] and packed_manifest['version'] == npm_version,
             'npm tarball name or version differs from source')
 
     with zipfile.ZipFile(only_file(pypi_dir, '*.whl')) as wheel:
@@ -65,7 +68,7 @@ def verify(npm_dir, pypi_dir):
     require(metadata['Name'] == pyproject['project']['name'] and metadata['Version'] == version,
             'Wheel name or version differs from source')
     require(metadata.get_payload() == py_readme, 'Wheel long description does not match Python README')
-    print(f'Validated npm and PyPI distributions, README content and version {version}')
+    print(f'Validated README content, PyPI {version} and npm {npm_version}')
 
 
 if __name__ == '__main__':
