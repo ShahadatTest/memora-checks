@@ -74,6 +74,8 @@ recall@2: 0.5 before, 0.5 after (2 questions)
   WORSE refund window?: lost returns-v2 (rank 1 -> rank 3)
 ```
 
+Add `--format html --output report.html` to write a self-contained report with both rankings side by side.
+
 Record each version with your own retriever, then compare the two files:
 
 ```js
