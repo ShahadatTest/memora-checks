@@ -1,14 +1,23 @@
 # Memora Benchmark Lab
 
-**What broke when your AI changed?** We check which sources disappear after a change and what happens when an agent gets the right record but gives the wrong answer. Each study includes the data and code to verify its findings.
+**What broke when your AI changed?** We replay changes to search and AI agents to find the individual tasks that got worse even as the score improved. Each study includes the data and code to verify its findings.
 
 | Release question | Evidence | Try offline |
 | --- | --- | --- |
+| [04 · Would you ship it?](04-would-you-ship/) | 2,624 simulated runs across four agent configurations | [Release challenge](https://github.com/danielfullsite/memora-checks/raw/refs/heads/main/lab/04-would-you-ship/memora-lab-04.zip) |
 | [03 · Same source, wrong answer](03-same-source/) | 24 retail attempts and 26 comparable airline replies | [Cancellation case and checker](https://github.com/danielfullsite/memora-checks/raw/refs/heads/main/lab/03-same-source/memora-lab-03.zip) |
 | [02 · Will 20 questions catch a regression?](02-smoke-tests/) | 300 LanceDB questions and 3,672 BEIR queries | [Sample size calculator](https://github.com/danielfullsite/memora-checks/raw/refs/heads/main/lab/02-smoke-tests/memora-lab-02.zip) |
 | [01 · Will a deeper search recover lost hits?](01-retrieval-depth/) | Four changes across five BEIR datasets | [Retrieval explorer](https://github.com/danielfullsite/memora-checks/raw/refs/heads/main/lab/01-retrieval-depth/memora-lab-01.zip) |
 
-All three interactive demos run offline in English and Spanish. Unzip one and open the HTML file in a browser.
+All four interactive demos run offline in English and Spanish. Unzip one and open the HTML file in a browser.
+
+## 04 · Would you ship it?
+
+One agent outscores another in all four rounds of an airline test. Decide whether to switch before opening the task results.
+
+[![Would you ship it? 50% to 59% on 50 airline tasks.](04-would-you-ship/challenge.svg)](04-would-you-ship/)
+
+[**Reveal the result**](04-would-you-ship/) · [Explore 12 comparisons offline](https://github.com/danielfullsite/memora-checks/raw/refs/heads/main/lab/04-would-you-ship/memora-lab-04.zip) · [Try your own data](04-would-you-ship/CHECK.md)
 
 ## 03 · Same source, wrong answer
 
@@ -44,20 +53,22 @@ cd memora-checks
 python3 lab/01-retrieval-depth/run.py --check
 python3 lab/02-smoke-tests/study.py --check
 python3 lab/03-same-source/study.py --check
+python3 lab/04-would-you-ship/study.py --check
 ```
 
-An [independent implementation in Node.js](01-retrieval-depth/audit.mjs) verifies all 96 rows in Study 01. [Study 02 tests](02-smoke-tests/test_study.py) independently enumerate small samples and check every threshold. [Study 03](03-same-source/#reproduce-the-results) checks the recorded effects of an action against approval and the final answer. No API keys, package install or model downloads required.
+An [independent implementation in Node.js](01-retrieval-depth/audit.mjs) verifies all 96 rows in Study 01. [Study 02 tests](02-smoke-tests/test_study.py) independently enumerate small samples and check every threshold. [Study 03](03-same-source/#reproduce-the-results) checks the recorded effects of an action against approval and the final answer. [Study 04](04-would-you-ship/audit.mjs) includes a second implementation that checks every trial and comparison. No API keys, package install or model downloads required.
 
-## Replicate it on your own search
+## Replicate it with your own results
 
 Use [two saved runs](01-retrieval-depth/#try-your-own-rankings) to see whether your results follow the same pattern. A null result is useful too. The most interesting reports explain whether the comparison changed a release decision.
 
+- **Study 04** — [compare two runs](04-would-you-ship/CHECK.md) against your own task labels. Keep the incident and a control for your next release.
 - **Study 01** — unzip the download, open `explorer.html`, choose a dataset and save a PNG or Markdown summary.
 - **Your data** — review the local aggregate summary and share only approved counts. Even small totals can be sensitive. Keep queries, source IDs, customer names and files private.
 - **Replication or correction** — [share a result in the community thread](https://github.com/danielfullsite/memora-checks/issues/4). Mention the study number, what changed, the cutoff and the outcome.
 
 ## How the Lab works
 
-Each study names the comparison and unit of measurement, freezes its inputs, separates gains from losses, reports limitations and includes an offline verification command. A repeat of an existing analysis is a replication. A new question on old data is a reanalysis. Studies 01 and 02 analyze published rankings. Study 03 replays public simulated conversations.
+Each study names the comparison and unit of measurement, freezes its inputs, separates gains from losses, reports limitations and includes an offline verification command. A repeat of an existing analysis is a replication. A new question on old data is a reanalysis. Studies 01 and 02 analyze published rankings. Studies 03 and 04 replay public simulated conversations. The Lab is a series of reproducible analyses. For the underlying evaluation environments and task definitions, see the upstream sources in each study.
 
 [Memora Checks](../README.md) · [Contributing](../CONTRIBUTING.md) · [Prior experiments](../research/)
