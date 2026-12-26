@@ -6,6 +6,7 @@ build-backend = "setuptools.build_meta"
 name = "langchain-memora-checks"
 version = "0.1.0"
 license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
 description = "Retrieval regression testing for LangChain: record what a retriever or chain returns, then see which questions lost their source after a change"
 readme = "README.md"
 requires-python = ">=3.10"

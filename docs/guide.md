@@ -192,7 +192,7 @@ Do not commit actual customer data or evaluation records to this public reposito
 - [Python SDK and CLI](../python/README.md)
 - [Framework examples: LangChain, LlamaIndex, Promptfoo, DeepEval](../examples/README.md) — Native synthetic examples verified for all four frameworks; see pinned versions and scope in examples.
 - [Vector store adapters: Qdrant, Chroma, Haystack](../examples/adapters/) — one function each, offline demos.
-- [`langchain-memora-checks`](../integrations/langchain/) — `compare_retrievers(before, after, questions, k=5)` for any retriever or chain; not on PyPI yet, [install it from this repository](../integrations/langchain/).
+- [`langchain-memora-checks`](../integrations/langchain/) — `compare_retrievers(before, after, questions, k=5)` for any retriever or chain; [how to install it](../integrations/langchain/).
 - [Standalone GitHub Action](https://github.com/danielfullsite/memora-action) · [GitHub Marketplace listing](https://github.com/marketplace/actions/memora-release-gate)
 
 **Releases:** The standalone SDKs are available on npm and PyPI. The Action is listed on GitHub Marketplace as a prerelease; the separate [Action v0.2.0 prerelease](https://github.com/danielfullsite/memora-action/releases/tag/v0.2.0) adds ranked baseline/candidate comparison. Check the Action repository for its current instructions and pin a reviewed commit. Local paired retrieval checks do not certify agent performance in production.
