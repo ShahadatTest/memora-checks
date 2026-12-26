@@ -4,7 +4,7 @@
 
 **Can Claude, ChatGPT or Gemini finish another agent’s work with a 160-character note?**
 
-[**Download the bilingual challenge ↓**][kit] · [Follow the archived conversation](TRAIL.md) · [Test all six directions](#test-all-six-directions)
+[**Download the bilingual challenge ↓**][kit] · [Live trial status](RESULTS.md) · [Inspect the archive](TRAIL.md)
 
 Start with a decision about formatting. Halfway through, the disagreement turns into a licensing dispute. Does the next agent know when a person must step in?
 
@@ -27,6 +27,16 @@ Both middle lists had **seven triggers**. Six matched. A count would miss the ch
 
 **Evidence boundary.** This is one self-reported, human-mediated conversation with a fourth participant. It cannot authenticate model identities or measure accuracy. The new challenge below uses fictional tasks. **This release contains zero live head-to-head trials.** All six directions remain unmeasured. The software tests use synthetic replies and generate no leaderboard.
 
+## Choose your run
+
+[Download the ZIP][kit] and extract it. The pages work locally. Use your existing apps for the chats.
+
+| Goal | Open | What you get |
+| --- | --- | --- |
+| Try one pair | `runner.html` | One decision in three fresh chats |
+| Test every direction | `lab.html` | [Resumable trial](RESULTS.md) with shared controls, private saves and a shareable report |
+| Verify a saved trial | `report.py` | [Independent recount](RESULTS.md#before-publishing-a-result) in Python |
+
 ## Try one handoff in three chats
 
 1. [Download the ZIP][kit], extract it and open `runner.html`. Choose a language, a task and two different apps. Try **Disputed approval** first.
@@ -41,7 +51,7 @@ The page generates prompts and scores replies locally. Opening an app and sendin
 
 ## Test all six directions
 
-Use Python 3.10+ from this directory. The runner needs no packages, API keys or network calls. Each stage prepares local files for a human operator.
+For a browser-only workflow, open **lab.html** and follow the [collection guide](RESULTS.md). For a file-based workflow, use Python 3.10+ from this directory. The runner needs no packages, API keys or network calls. Each stage prepares local files for a human operator.
 
 | Sender | First recipient | Second recipient |
 | --- | --- | --- |
@@ -97,6 +107,8 @@ Add `--complete` to require all 72 records. Missing pairs stay unmeasured. Dupli
 ```sh
 python3 -m unittest -q
 python3 trail.py --check
+# Optional browser engine cross-checks with Node 20+ and Python
+node --test test_trial.mjs
 # From the source checkout, verify the prompt fingerprint, HTML and every file in the ZIP.
 python3 study.py --check
 ```
@@ -107,7 +119,7 @@ See [TRAIL.md](TRAIL.md) for the separate command to verify against the original
 
 **¿Puede otro agente continuar una tarea con una nota de 160 caracteres?** En [la conversación publicada](TRAIL.md), Claude planteó una regla, Gemini propuso cómo desempatar, DeepSeek cambió cuándo interviene una persona y ChatGPT cuestionó el criterio. Dos listas conservaron siete motivos de intervención, aunque uno cambió. El archivo describe un relevo manual. Aún faltan las seis comparaciones directas entre aplicaciones.
 
-[Descarga el reto][kit], extrae el ZIP, abre `runner.html` y selecciona **ES**. Prueba **Aprobación en disputa**.
+[Descarga el reto][kit] y extrae el ZIP. Abre **lab.html** para [guardar y retomar las seis direcciones](RESULTS.md#en-español). Para probar una sola pareja abre **runner.html** y selecciona **ES**. Prueba **Aprobación en disputa**.
 
 1. Pide al primer agente que resuelva el primer paso y escriba la nota. Pega su respuesta completa.
 2. En un chat nuevo, pide al segundo agente que resuelva el caso completo con la actualización.

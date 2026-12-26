@@ -45,7 +45,8 @@ def test_memory_benchmark():
 def test_handoff():
     lab = root / "lab" / "06-agent-handoff"
     for command in ([sys.executable, "study.py", "--check"],
-                    [sys.executable, "-m", "unittest", "-q"]):
+                    [sys.executable, "-m", "unittest", "-q"],
+                    ["node", "--test", "test_trial.mjs"]):
         subprocess.run(command, cwd=lab, check=True)
 
 

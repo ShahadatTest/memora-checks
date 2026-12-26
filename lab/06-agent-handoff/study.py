@@ -6,24 +6,35 @@ from handoff import ROOT, canonical, dataset, fingerprint, require
 import trail
 
 FROZEN = "9d67e2047ab0e87cfa77b6fbe5554c334b0c57bdff7799c999de62b1f0f35079"
-FILES = ("runner.html", "README.md", "challenge.svg", "TRAIL.md", "trail.py", "trail.json",
+FILES = ("lab.html", "RESULTS.md", "trial.js", "report.py", "test_trial.mjs", "test_report.py",
+         "runner.html", "README.md", "challenge.svg", "TRAIL.md", "trail.py", "trail.json",
          "scenarios.json", "handoff.py", "panel.py", "test_handoff.py", "CITATION.cff")
+
+
+def replace_script(html, tag, content):
+    require(html.count(tag) == 1, f"Missing or duplicate tag {tag}")
+    before, after = html.split(tag)
+    _, close, tail = after.partition("</script>")
+    require(close, f"Missing end tag for {tag}")
+    return before + tag + content + close + tail
 
 
 def package(write=False):
     deck = dataset()
     require(fingerprint(deck) == FROZEN, "Task data or prompts changed. Version the study first.")
     trail.verify(None)
-    runner = ROOT / "runner.html"
-    html = runner.read_text(encoding="utf-8")
-    tag = '<script id="data" type="application/json">'
-    require(html.count(tag) == 1 and "</script>" in html.split(tag)[1], "Missing task data")
-    start, end = html.split(tag)
     data = canonical(deck).replace("<", "\\u003c")
-    built = start + tag + data + "</script>" + end.partition("</script>")[2]
-    if write:
-        runner.write_bytes(built.encode())
-    require(runner.read_text(encoding="utf-8") == built, "Runner differs from prompt set")
+    engine = (ROOT / "trial.js").read_text(encoding="utf-8")
+    require("</script" not in engine.lower(), "Unexpected engine termination")
+    for name in ("runner.html", "lab.html"):
+        runner = ROOT / name
+        html = runner.read_text(encoding="utf-8")
+        built = replace_script(html, '<script id="data" type="application/json">', data)
+        if name == "lab.html":
+            built = replace_script(built, '<script id="engine">', engine)
+        if write:
+            runner.write_bytes(built.encode())
+        require(runner.read_text(encoding="utf-8") == built, f"{name} differs from source")
     kit = {f: (ROOT / f).read_text(encoding="utf-8").encode() for f in FILES}
     for f in ("LICENSE", "NOTICE"):
         kit[f] = (ROOT.parents[1] / f).read_text(encoding="utf-8").encode()
