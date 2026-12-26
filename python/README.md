@@ -125,6 +125,14 @@ memora-checks init --questions questions.txt
 
 Reads a query log (JSON Lines, a JSON list, CSV with a header, or one question per line; `--field` names the key or column) and picks the questions worth checking: the most asked first, asked at least twice (`--min-asked 1` keeps the rest), at most two that start with the same two words, nothing shorter than five characters. Anything that looks like a person or a secret is dropped before it is counted: an e-mail address, a phone number, a run of six or more digits, a URL with a query string, an IBAN, a pasted key or password. No model is involved and the log never leaves your machine; you read the picked lines before `init` asks your search about them.
 
+## Several candidates against one baseline
+
+```bash
+memora-checks base.jsonl --against l12.jsonl bge.jsonl mpnet.jsonl --k 5 --labels L12,bge-small,mpnet
+```
+
+One table, one row per candidate (recall before and after, worse, better, mixed, lower), then the questions that got worse in every candidate, then each candidate's own list. Exit code 1 if any candidate exceeds `--max-lost`. `--format csv` gives the table; `--format html --output report.html` gives the table followed by a full side-by-side page per candidate; `--json` gives every result under `candidates`.
+
 ## A report you can open
 
 ```bash
