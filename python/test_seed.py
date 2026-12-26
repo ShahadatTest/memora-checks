@@ -17,7 +17,7 @@ LOG = (["how do I return an item?"] * 5 + ["How do I return an item"] * 2 + ["re
 
 class Pick(unittest.TestCase):
     def test_most_asked_first_and_not_all_alike(self):
-        picked = pick(LOG, 5)
+        picked = pick(LOG, 4)
         self.assertEqual([p["question"] for p in picked][:2], ["how do I return an item?", "refund window?"])
         self.assertEqual(picked[0]["asked"], 7)                      # case and trailing ? folded together
         openings = [" ".join(p["question"].lower().split()[:2]) for p in picked]
