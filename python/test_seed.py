@@ -35,10 +35,11 @@ class Pick(unittest.TestCase):
     def test_drops_anything_shaped_like_an_access_string(self):
         shaped = ["access_token=abcdef12", "client_secret: qwertyuiop", "my password is hunter22", "Authorization: Basic dXNlcjpwYXNz",
                   "ghp_abcdefghijklmnopqrstuv is mine", "use hf_abcdefghijklmnop please", "gsk_abcdefghijklmnop", "xoxb-1234567890-abc",
-                  "github_pat_abcdefghijklmnop", "AIzaSyAbcdefghijklmnopqrstu", "AKIAABCDEFGHIJKLMNOP", "why eyJhbGciOiJIUzI1NiJ9 fails"]
+                  "github_pat_abcdefghijklmnop", "AIzaSyAbcdefghijklmnopqrstu", "AKIAABCDEFGHIJKLMNOP", "why eyJhbGciOiJIUzI1NiJ9 fails",
+                  '{"password":"hunter22"}', "Bearer a1b2c3d4e5f6g7h8", "bearer AbCdEfGhIjKlMnOp"]
         self.assertEqual([p["question"] for p in pick(shaped * 2, 50, 1)], [])
-        fine = ["how do I reset my password?", "what is a token in your pricing?", "where is the secret menu?"]
-        self.assertEqual(len(pick(fine * 2, 50, 1)), 3)
+        fine = ["how do I reset my password?", "what is a token in your pricing?", "where is the secret menu?", "bearer of bad news policy"]
+        self.assertEqual(len(pick(fine * 2, 50, 1)), 4)
 
     def test_fills_when_openings_run_out(self):
         self.assertEqual(len(pick(["how do I a?", "how do I b?", "how do I c?", "how do I d?"], 4, 1)), 4)
