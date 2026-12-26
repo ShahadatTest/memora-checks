@@ -10,7 +10,7 @@ Everything that does not fit on the [front page](../README.md): examples by stac
 | See which of your questions broke, with one Python file | [Compare two runs of your own retriever](../examples/ranked/) |
 | Check every pull request in your own GitHub Actions, with no saved baseline | [GitHub Actions example](../examples/github-actions/) |
 | Show a `retrieval regressions` badge in your README | [Badge snippet](../examples/github-actions/README.md#put-the-result-in-your-readme) |
-| Run it as a pytest test | [`retrieval_check` and `retrieval_compare` fixtures](../python/README.md#inside-pytest) (in this repository, not on PyPI yet) |
+| Run it as a pytest test | [`retrieval_check` and `retrieval_compare` fixtures](../python/README.md#inside-pytest) (0.1.12 or later) |
 | Record what a LangChain chain retrieves, without changing it | [LangChain recorder](../python/README.md#langchain) |
 | Compare two captured Dify retrieval runs | [Dify capture guide and local demo](../examples/dify-capture/) (Marketplace review pending) |
 | Compare Knolo receipt integrity with paired retrieval checks | [Local Knolo receipt demo](../examples/knolo-receipts/) |
@@ -19,7 +19,7 @@ Everything that does not fit on the [front page](../README.md): examples by stac
 | Catch an old document that comes back after reindexing | [LangChain and LlamaIndex notebooks](#test-stale-retrieval-after-reindexing-in-langchain-or-llamaindex) |
 | See the same two runs side by side, or check one query, in the browser | [RAG Regression Checker](https://memora.services/rag-regression-checker#first-run) |
 
-Python, in this repository and not on PyPI yet: add `--format html --output report.html` for one self-contained page you can open from disk or attach to a PR: the counts, every question that changed with its top k before and after side by side and the relevant sources highlighted, and a table of all questions. No scripts, no network.
+Python, 0.1.12 or later: add `--format html --output report.html` for one self-contained page you can open from disk or attach to a PR: the counts, every question that changed with its top k before and after side by side and the relevant sources highlighted, and a table of all questions. No scripts, no network.
 
 Add `--format csv` to a ranked comparison for one row per question: status (blank if unscored or unstable), lost and gained IDs as JSON lists, and the first relevant rank on each side (blank if missing or inconsistent across runs). Import question IDs as text in your spreadsheet.
 
@@ -166,7 +166,7 @@ Keep both files local. If a previously correct case fails, investigate the candi
 
 ### Make the check part of your next release
 
-**With pre-commit.** Add this to `.pre-commit-config.yaml` and the comparison runs on every commit; it fails the commit on one regression and passes once the index is fixed (verified with pre-commit 4 and memora-checks 0.1.10):
+**With pre-commit.** Add this to `.pre-commit-config.yaml` and the comparison runs on every commit; it fails the commit on one regression and passes once the index is fixed (verified with pre-commit 4 and memora-checks 0.1.12):
 
 ```yaml
 repos:
@@ -175,7 +175,7 @@ repos:
       - id: memora-checks
         name: memora-checks (paired retrieval regression check)
         language: python
-        additional_dependencies: ["memora-checks==0.1.10"]
+        additional_dependencies: ["memora-checks==0.1.12"]
         entry: memora-checks
         args: ["baseline.json", "candidate.json", "--max-regressions", "0"]
         pass_filenames: false

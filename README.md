@@ -54,7 +54,7 @@ npm install --save-dev --ignore-scripts memora-checks
 npx memora-checks init
 ```
 
-Have a log of what people asked? `memora-checks seed queries.jsonl --out questions.txt` picks the ten worth checking, most asked first, with anything that looks like a person dropped; no model, nothing leaves your machine. Then `memora-checks init --questions questions.txt`.
+Have a log of what people asked? `memora-checks seed queries.jsonl --out questions.txt` picks up to ten worth checking, most asked first. It drops lines with e-mail addresses, phone numbers, long numbers or keys, but not people's names, so read the file before you use it. No model, nothing leaves your machine. Python only for now. Then `memora-checks init --questions questions.txt`.
 
 What it writes, and what to do when it picks the wrong function: [Python](python/README.md#set-it-up-in-your-own-repository) · [TypeScript and JavaScript](javascript/README.md#set-it-up-in-your-own-project)
 

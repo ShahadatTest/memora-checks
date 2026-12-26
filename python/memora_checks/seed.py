@@ -5,8 +5,8 @@
     memora-checks init --questions questions.txt
 
 Reads a query log (JSON Lines, a JSON list, CSV with a header, or one question per line), keeps what was asked
-most, spreads the picks so they do not all start the same way, and drops anything that looks like a person:
-an e-mail address, a phone number, a long run of digits, a URL with a query string. The log itself never leaves
+most, spreads the picks so they do not all start the same way, and drops lines with an e-mail
+address, a phone number, a long run of digits, a key or a URL with a query string. Names of people are not detected. The log itself never leaves
 your machine; only the lines you pick are written, and you read them before they go anywhere.
 """
 
