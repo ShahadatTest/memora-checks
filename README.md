@@ -22,6 +22,9 @@ uvx memora-checks --demo     # Python 3.10+
 npx memora-checks --demo     # Node.js 20+
 ```
 
+In Node, compare one ranked baseline with several candidates using
+`npx memora-checks baseline.jsonl --against a.jsonl b.jsonl --k 5 --labels A,B`.
+
 Or repeat the run in the picture, with the real files:
 
 ```sh
