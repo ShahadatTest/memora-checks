@@ -1,0 +1,43 @@
+# Memora Checks
+
+**¿Qué preguntas dejaron de encontrar su fuente después de actualizar tu buscador?**
+
+[English](README.md) · [Python](python/README.es.md) · [Node.js](javascript/README.es.md) · [Skills](skills/README.es.md)
+
+En una [prueba con LanceDB](reports/2026-12-two-year-upgrade/), el número de preguntas que recuperaron la fuente esperada entre los cinco primeros resultados subió de **278 a 282 sobre 300**. La mejora neta de cuatro oculta dos grupos.
+
+| Qué pasó con la fuente esperada | Preguntas |
+| --- | ---: |
+| Apareció entre los cinco primeros resultados | 12 |
+| Salió de los cinco primeros resultados | 8 |
+| Siguió dentro o siguió fuera | 280 |
+
+Por ejemplo, para una pregunta sobre presidentes de EE. UU., el párrafo de Harvard pasó del puesto 2 al 8. Si solo envías cinco pasajes al modelo, ese párrafo ya no llega al contexto. La prueba mide la recuperación de evidencia. Para saber si cambió la respuesta final hay que evaluarla por separado.
+
+## Reproduce el resultado
+
+Con Git y Python 3.10 o superior puedes comparar los archivos guardados sin instalar dependencias ni usar claves.
+
+```sh
+git clone --depth 1 https://github.com/danielfullsite/memora-checks
+cd memora-checks/examples/lancedb-upgrade
+python ../ranked/ranked_diff.py before.jsonl after.jsonl --k 5
+```
+
+El código de salida 1 indica que hay pérdidas. Busca la primera línea con WORSE y repite la comparación con diez pasajes.
+
+```sh
+python ../ranked/ranked_diff.py before.jsonl after.jsonl --k 10 --report-only
+```
+
+El párrafo del puesto 8 vuelve a entrar. Ahora hay seis pérdidas respecto a la búsqueda anterior al cambio con el mismo límite de diez. [Compara las preguntas para cada límite](examples/lancedb-upgrade/eight-losses.md).
+
+## Prueba tu aplicación
+
+1. Elige cinco preguntas importantes y marca la fuente esperada de cada una.
+2. Guarda los identificadores de los pasajes en orden antes y después del cambio. Usa identificadores estables y el límite real de tu aplicación.
+3. Revisa cada fuente perdida antes de decidir si aceptas la actualización.
+
+[Comparar archivos propios](python/README.md#your-own-result-file) · [Ejemplo de reindexación](examples/stale-rag/) · [Capturar resultados de Dify](examples/dify-capture/) · [Calcular el tamaño de la muestra](lab/02-smoke-tests/)
+
+Si la comparación te sirvió, puedes guardar el proyecto con **Star** en GitHub. Para compartir un caso reproducible, consulta la [guía de contribución](CONTRIBUTING.md) y usa datos sintéticos.

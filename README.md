@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/danielfullsite/memora-checks/raw/refs/heads/main/examples/lancedb-upgrade/memora-demo.zip"><strong>Demo ↓</strong></a> ·
+  <a href="https://github.com/danielfullsite/memora-checks/raw/refs/heads/main/examples/lancedb-upgrade/memora-demo.zip"><strong>Demo ↓</strong></a> · <a href="README.es.md">Español</a> ·
   <a href="#use-it-on-your-app">Your data</a> ·
   <a href="lab/">Benchmark&nbsp;Lab</a>
 </p>
