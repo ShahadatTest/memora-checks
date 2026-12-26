@@ -27,8 +27,10 @@ PERSONAL = re.compile(
     r"|\d{6,}"                              # account, order or card number, even glued to letters
     r"|https?://\S*\?\S+"                   # URL with a query string
     r"|\b[A-Z]{2}\d{2}[A-Z0-9]{11,30}\b"    # IBAN
-    r"|\b(?:api[_ -]?key|token|secret|password|passwd|bearer|authorization)\b\s*[:=]?\s*\S{6,}"  # a credential pasted in
-    r"|\b(?:sk|pk|ghp|gho|xox[abp])[-_][A-Za-z0-9_-]{10,}",  # a key by its shape
+    r"|(?<![A-Za-z0-9])(?:[a-z_]*(?:api[_ -]?key|token|secret|password|passwd|bearer|authorization|credential)s?)"
+    r"(?:\s*[:=]\s*(?:(?:basic|bearer)\s+)?|\s+(?:is|was|basic|bearer)\s*[:=]?\s+)\S{4,}"  # something pasted after a name for it
+    r"|(?<![A-Za-z0-9])(?:sk|pk|rk|ghp|gho|ghs|ghu|ghr|hf|gsk|pcsk|xox[abprs]|github_pat)[-_][A-Za-z0-9_-]{10,}"
+    r"|(?<![A-Za-z0-9])(?:AIza[A-Za-z0-9_-]{20,}|AKIA[A-Z0-9]{12,}|ASIA[A-Z0-9]{12,}|eyJ[A-Za-z0-9_-]{15,})",  # a key by its shape
     re.I,
 )
 PER_OPENING = 2  # at most this many picks that start with the same two words
