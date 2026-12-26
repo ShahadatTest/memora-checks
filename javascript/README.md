@@ -4,12 +4,12 @@
 
 You changed the embedding model, the chunking, the reranker or a document. The average looks the same, but some questions that worked yesterday now miss their source. Memora Checks compares both runs question by question and names the ones that broke.
 
-Node.js 20 or newer, ES module with TypeScript declarations, no runtime dependencies, no account, no model key. Your data stays on your machine.
+Node.js 20 or newer, ES module with TypeScript declarations, no runtime dependencies, no account, no model key. Comparing saved results runs locally. Connecting your own search can call any service it uses.
 
 ## See it work
 
 ```sh
-npx memora-checks --demo
+npx memora-checks@0.1.11 --demo
 ```
 
 ```text
@@ -17,6 +17,16 @@ recall@2: 0.5 before, 0.5 after (2 questions)
 1 worse, 1 better, 0 mixed, 0 lower
   WORSE refund window?: lost returns-v2 (rank 1 -> rank 3)
 ```
+
+The demo exits **0**. One question gained its source and another lost it. The average stayed flat.
+
+**Try the 300-question [LanceDB example](https://github.com/danielfullsite/memora-checks/tree/main/examples/lancedb-upgrade).** Run this in the folder containing its two JSONL files.
+
+```sh
+npx memora-checks@0.1.11 before.jsonl after.jsonl --k 5
+```
+
+Expect **exit code 1**. Twelve questions gained their source in the top five, eight lost it, and thirteen kept it at a lower rank. Add `--report-only` to inspect changes without failing the check.
 
 [Full README, examples and benchmark replay](https://github.com/danielfullsite/memora-checks#readme) · [Standalone GitHub Action](https://github.com/danielfullsite/memora-action)
 
@@ -32,11 +42,11 @@ The current policy ranks first, but an obsolete revision reaches the model at ra
 npm install --save-dev --ignore-scripts memora-checks@0.1.11
 ```
 
-See [the npm package](https://www.npmjs.com/package/memora-checks). For source review, this repository remains available.
+[npm 0.1.11](https://www.npmjs.com/package/memora-checks/v/0.1.11) includes `init`, `run` and ranked comparisons with text, JSON or CSV output. [The source checkout](#run-from-source) also has `seed`, `--against`, HTML reports and Qdrant and Chroma adapters.
 
 ## Set it up in your own project
 
-Run this once, from the folder where your app runs, after installing its packages:
+Run this from the folder where your app runs, after installing its packages. Use a local or test index. Once you select a search function, `init` can send queries to its providers and incur charges.
 
 ```sh
 npx memora-checks@0.1.11 init
@@ -49,12 +59,11 @@ It reads your TypeScript or JavaScript without running it, lists the functions t
 - `retrieval-check/baseline.jsonl`: what your search finds today.
 - `.github/workflows/retrieval-check.yml`: runs `memora-checks run` on every change. It is written only after the check works in a clean copy with nothing but the files that git keeps.
 
-From then on every pull request names the questions that lost their source. A draft is named and does not fail the check. A question you checked does. When the change is meant, save the new results with `npx memora-checks run --accept`.
+From then on every pull request names the questions that lost their source. A draft is named and does not fail the check. A question you checked does. When the change is meant, save the new results with `npx memora-checks@0.1.11 run --accept`.
 
-- **Questions from what people really asked:** `npx memora-checks seed queries.jsonl --out questions.txt` reads a query log (JSON Lines, JSON, CSV, TSV or one question per line), drops anything that looks like a person or a pasted key, keeps the most asked, and writes one question per line for `init --questions questions.txt`. Nothing leaves your machine.
 - **Your search lives inside a route:** there is nothing to call yet. It shows you the line. Move it to an exported function, for example `search(question)`, and run it again.
-- **It picked the wrong function:** choose another from the list, or `npx memora-checks init --search lib/rag.ts:findRelevantContent`
-- **Your index is not in git:** `npx memora-checks init --build "npm run build-index"`
+- **It picked the wrong function:** choose another from the list, or `npx memora-checks@0.1.11 init --search lib/rag.ts:findRelevantContent`
+- **Your index is not in git:** `npx memora-checks@0.1.11 init --build "npm run build-index"`
 - **Your search needs a key:** it reads `.env.local` and `.env`, and the workflow lists the names to add as repository secrets. It never writes the values. Each run asks every question once, so a paid model is billed for that many calls. Keys are hidden from the messages it prints, as far as it can recognise them.
 - **What gets committed:** your questions and the names of your sources, which anyone can read in a public repository. If your search returns text without a source, its first words are saved too.
 - **TypeScript** runs through [tsx](https://tsx.is): yours if the project has it, otherwise npm downloads it to its cache.
@@ -63,23 +72,7 @@ From then on every pull request names the questions that lost their source. A dr
 
 ## See which questions lost their source
 
-`memora-checks` compares ranked results, question by question. It works like the [Python command](https://github.com/danielfullsite/memora-checks/tree/main/python) and prints the same report.
-
-```sh
-npx memora-checks --demo
-```
-
-```
-recall@2: 0.5 before, 0.5 after (2 questions)
-1 worse, 1 better, 0 mixed, 0 lower
-  WORSE refund window?: lost returns-v2 (rank 1 -> rank 3)
-```
-
-Add `--format html --output report.html` to write a self-contained report with both rankings side by side.
-
-Compare several candidates with one baseline: `memora-checks base.jsonl --against a.jsonl b.jsonl --k 5 --labels A,B` prints one table, the questions that got worse in every candidate, then each candidate's own list.
-
-Record each version with your own retriever, then compare the two files:
+Use stable source IDs across runs. Save the first run as `before.jsonl` and the second as `after.jsonl`.
 
 ```js
 import { record } from "memora-checks/ranked";
@@ -89,7 +82,7 @@ await record("after.jsonl", questions, async (question) => (await search(questio
 ```
 
 ```sh
-npx memora-checks before.jsonl after.jsonl --k 5
+npx memora-checks@0.1.11 before.jsonl after.jsonl --k 5
 ```
 
 `--k` is how many results reach your model. The command exits 0 when no question got worse, 1 when more than `--max-lost` did (default 0), and 2 when it cannot compare. `--json` prints the full comparison. Each line of a file is `{"id", "relevant", "retrieved"}`, with an optional `group`, or `abstain: true` for a question that should return nothing. Write IDs larger than 2^53 as text.
@@ -101,7 +94,7 @@ npx memora-checks before.jsonl after.jsonl --k 5
 Already saving results per question? Name your fields and skip the conversion. JSON Lines and JSON files both work, and dots reach inside.
 
 ```sh
-memora-checks before.json after.json --k 5 \
+npx memora-checks@0.1.11 before.json after.json --k 5 \
   --fields rows=results,id=query_id,relevant=gold,retrieved=hits.ids \
   --same dataset,index
 ```
@@ -115,14 +108,28 @@ If you only save whether each question was a hit, use `hit` and leave out `--k`:
 Put several runs of each version in two folders:
 
 ```sh
-memora-checks runs/before runs/after --k 5
+npx memora-checks@0.1.11 runs/before runs/after --k 5
 ```
 
 A question counts as worse only when every run before had its source and no run after does. What moves between runs of the same version is listed apart.
 
 ### Report without blocking
 
-`--report-only` always exits 0 unless the files cannot be compared. `--github-summary` also writes the list to the summary page of a GitHub Actions job.
+`--report-only` always exits 0 unless the files cannot be compared. `--github-summary` also writes the ranked report to the GitHub Actions job summary. Use public-safe question labels and source IDs if other people can read the logs.
+
+## Run from source
+
+These features are in [`main`](https://github.com/danielfullsite/memora-checks/tree/main/javascript) and absent from npm 0.1.11. From the repository root, generate a self-contained HTML report using only the public example files.
+
+```sh
+node javascript/cli/check.js examples/lancedb-upgrade/before.jsonl examples/lancedb-upgrade/after.jsonl --k 5 --format html --output report.html --report-only
+```
+
+Open `report.html` locally. Reports include questions and source IDs. Review them before sharing.
+
+Compare several candidates with one baseline using `node javascript/cli/check.js base.jsonl --against a.jsonl b.jsonl --k 5 --labels A,B`. The table shows the losses shared by all candidates, followed by the questions each one lost.
+
+To draft questions from a local query log, run `node javascript/cli/check.js seed queries.jsonl --out questions.txt`. It selects up to ten frequently asked questions, skipping those asked only once by default. It filters some personal data and keys but can miss names. Review the file before using `init --questions questions.txt` in your app.
 
 ## Try a known regression
 
@@ -215,13 +222,15 @@ Returns the same aggregate fields as CLI `--json`. The counts include answerable
 
 ### Export first results from Qdrant or Chroma
 
+The adapters are available on `main`. Save the snippet as an `.mjs` file at the repository root.
+
 For Qdrant, pass one point list or response with a `points` list per query. Each point needs
 an `id`. For Chroma, pass the query result with its `ids` lists in query order. Both adapters
 use the first ID in each list and return `null` for an empty list. Supply one expected ID
 and one original question or stable label per query.
 
 ```js
-import { chromaToCases, qdrantToCases } from "memora-checks";
+import { chromaToCases, qdrantToCases } from "./javascript/src/checks.js";
 
 const questions = ["How do I return it?", "Is it free?"];
 const expected = ["returns", null];
