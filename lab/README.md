@@ -4,13 +4,22 @@
 
 | Release question | Evidence | Try offline |
 | --- | --- | --- |
+| [06 · The Agent Handoff Challenge](06-agent-handoff/) | One archived conversation and six bilingual tasks for testing agent switches | [Handoff runner](https://github.com/danielfullsite/memora-checks/raw/refs/heads/main/lab/06-agent-handoff/memora-lab-06.zip) |
 | [05 · The Memory Regression Benchmark](05-memory-regression/) | 36 original scenarios with two updates each, in English and Spanish | [Try six decisions](https://github.com/danielfullsite/memora-checks/raw/refs/heads/main/lab/05-memory-regression/memora-lab-05.zip) |
 | [04 · Would you ship it?](04-would-you-ship/) | 2,624 simulated runs across four agent configurations | [Release challenge](https://github.com/danielfullsite/memora-checks/raw/refs/heads/main/lab/04-would-you-ship/memora-lab-04.zip) |
 | [03 · Same source, wrong answer](03-same-source/) | 24 retail attempts and 26 comparable airline replies | [Cancellation case and checker](https://github.com/danielfullsite/memora-checks/raw/refs/heads/main/lab/03-same-source/memora-lab-03.zip) |
 | [02 · Will 20 questions catch a regression?](02-smoke-tests/) | 300 LanceDB questions and 3,672 BEIR queries | [Sample size calculator](https://github.com/danielfullsite/memora-checks/raw/refs/heads/main/lab/02-smoke-tests/memora-lab-02.zip) |
 | [01 · Will a deeper search recover lost hits?](01-retrieval-depth/) | Four changes across five BEIR datasets | [Retrieval explorer](https://github.com/danielfullsite/memora-checks/raw/refs/heads/main/lab/01-retrieval-depth/memora-lab-01.zip) |
 
-All five interactive demos run offline in English and Spanish. Unzip one and open the HTML file in a browser.
+The six interactive tools run locally in English and Spanish. Lab 06 uses replies you supply from separate chats. Unzip one and open the HTML file in a browser.
+
+## 06 · The Agent Handoff Challenge
+
+A person carried a design task across four chats. Two drafts listed seven reasons for human intervention. Only one list mentioned a deadlock. Inspect the rule, then test a new task with Claude, ChatGPT or Gemini.
+
+[![Seven triggers in both lists. Who breaks a deadlock?](06-agent-handoff/challenge.svg)](06-agent-handoff/TRAIL.md)
+
+[**Read the study**](06-agent-handoff/) · [Download the runner](https://github.com/danielfullsite/memora-checks/raw/refs/heads/main/lab/06-agent-handoff/memora-lab-06.zip) · [Check the archive evidence](06-agent-handoff/TRAIL.md)
 
 ## 05 · The Memory Regression Benchmark
 
