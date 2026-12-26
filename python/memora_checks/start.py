@@ -1062,6 +1062,24 @@ def run(args: argparse.Namespace) -> int:
     return int(len(lost) > (0 if strict else args.max_lost + len(drafts)))
 
 
+def seed(args: argparse.Namespace) -> int:
+    from . import seed as picker
+    queries = picker.read(args.log, args.field)
+    picked = picker.pick(queries, args.count)
+    kept = len({" ".join(q.split()).casefold().rstrip("?!. ") for q in queries
+                if 5 <= len(" ".join(q.split())) <= 300 and not picker.PERSONAL.search(q)})
+    print(picker.summary(len(queries), kept, picked), file=sys.stderr)
+    if not picked:
+        raise Stop(f"Nothing usable in {args.log}. Each row needs a text under one of: {', '.join(picker.ASKED[:4])}, or pass --field.")
+    lines = "".join(item["question"] + "\n" for item in picked)
+    if args.out:
+        Path(args.out).write_text(lines, encoding="utf8")
+        print(f"wrote {args.out}. Read it, then: memora-checks init --questions {args.out}", file=sys.stderr)
+    else:
+        print(lines, end="")
+    return 0
+
+
 def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(prog="memora-checks", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     commands = parser.add_subparsers(dest="command", required=True)
@@ -1077,11 +1095,16 @@ def main(argv: list[str]) -> int:
     two.add_argument("--k", type=int, help="look at this many results instead of K in search.py")
     two.add_argument("--max-lost", type=int, default=0, help="checked questions allowed to lose their source (default 0)")
     two.add_argument("--github-summary", action="store_true", help="also write the report to the job summary")
+    three = commands.add_parser("seed", help="pick the questions to check from a log of what people asked")
+    three.add_argument("log", help="JSON Lines, a JSON list, CSV with a header, or one question per line")
+    three.add_argument("--count", type=int, default=10, help="how many questions to pick (default 10)")
+    three.add_argument("--field", help="the key or column that holds the text, if it is not question, query or text")
+    three.add_argument("--out", help="write one question per line here (default: print them)")
     args = parser.parse_args(argv)
     sys.stdout.reconfigure(line_buffering=True)  # type: ignore[union-attr]  What it says comes before what it runs.
     sys.dont_write_bytecode = True
     try:
-        return (init if args.command == "init" else run)(args)
+        return {"init": init, "run": run, "seed": seed}[args.command](args)
     except (KeyboardInterrupt, EOFError):
         print("\nStopped.", file=sys.stderr)
         return 2

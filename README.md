@@ -54,6 +54,8 @@ npm install --save-dev --ignore-scripts memora-checks
 npx memora-checks init
 ```
 
+Have a log of what people asked? `memora-checks seed queries.jsonl --out questions.txt` picks the ten worth checking, most asked first, with anything that looks like a person dropped; no model, nothing leaves your machine. Then `memora-checks init --questions questions.txt`.
+
 What it writes, and what to do when it picks the wrong function: [Python](python/README.md#set-it-up-in-your-own-repository) · [TypeScript and JavaScript](javascript/README.md#set-it-up-in-your-own-project)
 
 ### Or compare two runs yourself
@@ -88,6 +90,7 @@ Already using Ragas, DeepEval or promptfoo? Keep it. If it saves results per que
 
 - **About to change something?** [Embedding model](docs/guides/embedding-model-change.md) · [index](docs/guides/reindex.md) · [chunking](docs/guides/chunking-change.md) · [reranker](docs/guides/reranker-change.md)
 - **Your stack:** [LangChain](python/README.md#langchain) · [LlamaIndex, Promptfoo, DeepEval](examples/README.md) · [Qdrant, Chroma, Haystack](examples/adapters/) · [Dify](examples/dify-capture/) · [GitHub Actions](examples/github-actions/)
+- **In your tooling:** [pytest fixtures](python/README.md#inside-pytest) · [HTML report](python/README.md#a-report-you-can-open) · [CSV](python/README.md#a-report-you-can-open) · [README badge](examples/github-actions/README.md#put-the-result-in-your-readme)
 - **Everything else:** [the long guide](docs/guide.md), with notebooks, pre-commit, agent skills and privacy
 - **Other languages:** [简体中文](README.zh-CN.md) · [Português](README.pt-BR.md) · [日本語](README.ja.md) · [Español (skills)](skills/README.es.md)
 

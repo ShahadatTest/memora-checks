@@ -96,7 +96,7 @@ def _append_summary(report: Report, baseline: Path, candidate: Path) -> None:
 
 def main(argv: list[str] | None = None) -> int:
     argv = sys.argv[1:] if argv is None else argv
-    if argv and argv[0] in ("init", "run"):
+    if argv and argv[0] in ("init", "run", "seed"):
         from . import start
 
         return start.main(argv)
