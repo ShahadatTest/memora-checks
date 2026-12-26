@@ -40,7 +40,7 @@ El párrafo del puesto 8 vuelve a entrar. Ahora hay seis pérdidas respecto a la
 
 [Lab 06 · El reto del relevo](lab/06-agent-handoff/#en-español) sigue una decisión en un hilo público. Dos listas conservaron siete motivos para pedir revisión humana, pero cambió quién podía resolver un desacuerdo. ¿Qué pasa cuando Claude, ChatGPT o Gemini reciben solo una nota de 160 caracteres a mitad de una tarea?
 
-[Descargar el reto de relevo](https://github.com/danielfullsite/memora-checks/raw/refs/heads/main/lab/06-agent-handoff/memora-lab-06.zip) · [Ver los pasajes originales](lab/06-agent-handoff/TRAIL.md)
+[Descargar el reto de relevo](https://github.com/danielfullsite/memora-checks/raw/refs/heads/main/lab/06-agent-handoff/memora-lab-06.zip) · [Guardar el avance y compartir resultados](lab/06-agent-handoff/RESULTS.md#en-español) · [Ver los pasajes originales](lab/06-agent-handoff/TRAIL.md)
 
 [Lab 05](lab/05-memory-regression/#en-español) contiene 36 escenarios originales con dos variantes en inglés y español. El agente programa un envío para las 11:00 y a esa hora le retiran el permiso. ¿Qué cambia si lo retiran a las 11:01? Compara las decisiones de dos modelos con el mismo historial o después de un relevo.
 

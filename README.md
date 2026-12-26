@@ -162,7 +162,7 @@ memora-checks before.jsonl after.jsonl --k 5 --format html --output report.html 
 
 Seven reasons to involve a human went in. Seven came out. [One rule changed](lab/06-agent-handoff/TRAIL.md). See who could settle a dispute in a public conversation, then try a task with Claude, ChatGPT or Gemini. Can a second agent still make the right decision from a 160-character note?
 
-[Download the bilingual challenge](https://github.com/danielfullsite/memora-checks/raw/refs/heads/main/lab/06-agent-handoff/memora-lab-06.zip) · [Test all six directions](lab/06-agent-handoff/#test-all-six-directions)
+[Download the bilingual challenge](https://github.com/danielfullsite/memora-checks/raw/refs/heads/main/lab/06-agent-handoff/memora-lab-06.zip) · [Run all six directions and share a report](lab/06-agent-handoff/RESULTS.md)
 
 **[Lab 05 · The Memory Regression Benchmark](lab/05-memory-regression/)**
 

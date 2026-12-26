@@ -19,7 +19,7 @@ A person carried a design task across four chats. Two drafts listed seven reason
 
 [![Seven triggers in both lists. Who breaks a deadlock?](06-agent-handoff/challenge.svg)](06-agent-handoff/TRAIL.md)
 
-[**Read the study**](06-agent-handoff/) · [Download the runner](https://github.com/danielfullsite/memora-checks/raw/refs/heads/main/lab/06-agent-handoff/memora-lab-06.zip) · [Check the archive evidence](06-agent-handoff/TRAIL.md)
+[**Read the study**](06-agent-handoff/) · [Download the runner](https://github.com/danielfullsite/memora-checks/raw/refs/heads/main/lab/06-agent-handoff/memora-lab-06.zip) · [Live trial status](06-agent-handoff/RESULTS.md) · [Check the archive evidence](06-agent-handoff/TRAIL.md)
 
 ## 05 · The Memory Regression Benchmark
 
