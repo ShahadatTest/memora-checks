@@ -25,7 +25,7 @@ Add `--format csv` to a ranked comparison for one row per question: status (blan
 
 Want to see it before you connect anything? [Run the demo](../examples/ranked/#see-it-work-first), two commands and no install.
 
-About to change something specific? Guides by symptom: [embedding model swap](guides/embedding-model-change.md) · [reindex](guides/reindex.md) · [chunking](guides/chunking-change.md) · [adding a reranker](guides/reranker-change.md).
+About to change something specific? Guides by symptom: [embedding model swap](guides/embedding-model-change.md) · [reindex](guides/reindex.md) · [chunking](guides/chunking-change.md) · [adding a reranker](guides/reranker-change.md) · [runtime or quantization change](guides/runtime-change.md).
 
 Stuck, or it worked? [Tell us in four lines](https://github.com/danielfullsite/memora-checks/issues/new?title=I%20tried%20ranked_diff.py&body=Framework%20or%20vector%20store%3A%0ANumber%20of%20questions%3A%0ADid%20it%20name%20a%20question%20that%20broke%3F%20%28yes%20/%20no%20/%20could%20not%20run%20it%29%3A%0AWhat%20got%20in%20the%20way%2C%20or%20what%20was%20missing%3A%0A%0APlease%20leave%20out%20private%20questions%2C%20documents%20and%20source%20IDs.). Please leave out private questions and documents.
 
