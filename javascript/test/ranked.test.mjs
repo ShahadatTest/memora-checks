@@ -244,3 +244,28 @@ test("first-result check names the differing question index and both questions",
   assert.match(cliResult.stderr, /"Second\?"/);
   assert.match(cliResult.stderr, /"Third\?"/);
 });
+
+test("ranked candidates match Python for text, CSV, JSON, and the loss gate", () => {
+  const baseline = file("against-base.jsonl", [
+    { id: "lost", relevant: ["a"], retrieved: ["a"] },
+    { id: "kept", relevant: ["b"], retrieved: ["b"] },
+  ]);
+  const a = file("against-a.jsonl", [
+    { id: "lost", relevant: ["a"], retrieved: ["x"] },
+    { id: "kept", relevant: ["b"], retrieved: ["b"] },
+  ]);
+  const b = file("against-b.jsonl", [
+    { id: "lost", relevant: ["a"], retrieved: ["x"] },
+    { id: "kept", relevant: ["b"], retrieved: ["x"] },
+  ]);
+  const args = [baseline, "--against", a, b, "--k", "1", "--labels", "A,B", "--max-lost", "1"];
+  for (const format of [[], ["--format", "csv"], ["--json"]]) {
+    const js = run(process.execPath, [cli, ...args, ...format]);
+    const py = run("python3", [python, ...args, ...format]);
+    assert.equal(js.status, 1, js.stderr);
+    assert.equal(py.status, 1, py.stderr);
+    if (format.includes("--json")) assert.deepEqual(JSON.parse(js.stdout), JSON.parse(py.stdout));
+    else assert.equal(js.stdout, py.stdout);
+  }
+  assert.equal(run(process.execPath, [cli, ...args, "--report-only"]).status, 0);
+});
