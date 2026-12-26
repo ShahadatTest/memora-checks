@@ -1,7 +1,13 @@
 """Render the fixed top-three loss cohort for the study README."""
 
 
+from pathlib import Path
+
+
 def draw(rows):
+    mark = Path(__file__).resolve().parents[2] / "docs/brand/memora.svg"
+    logo = mark.read_text(encoding="utf-8").replace(
+        'width="1024" height="1024"', 'x="23" y="19" width="48" height="48"')
     pooled = {r["k"]: r for r in rows if r["model"] == "mpnet" and r["corpus"] == "all"}
     initial = pooled[3]["lost"]
     recovered = pooled[6]["recovered"]
@@ -15,9 +21,7 @@ At six results, {same} queries recover an original source and {recovered - same}
   <radialGradient id="bg" cx="5%" cy="0%" r="88%"><stop stop-color="#38256a"/><stop offset="1" stop-color="#151324"/></radialGradient>
 </defs>
 <rect width="820" height="414" rx="20" fill="url(#bg)"/>
-<g transform="translate(47 43)" stroke="#d3c0ff" stroke-width="3" fill="none">
-  <ellipse rx="16" ry="8.5"/><ellipse rx="16" ry="8.5" transform="rotate(60)"/><ellipse rx="16" ry="8.5" transform="rotate(120)"/>
-</g>
+{logo.strip()}
 <text x="76" y="49" font-size="16" font-family="ui-monospace,monospace" letter-spacing="1.2" fill="#ded5ff">MEMORA BENCHMARK LAB  /  01</text>
 <text x="786" y="50" text-anchor="end" font-size="18" fill="#d7d2ed">MiniLM-L6 → MPNet</text>
 <text x="32" y="108" font-size="35" font-weight="700" letter-spacing="-1.1" fill="#ffffff">How many of the {initial} lost hits come back?</text>"""]

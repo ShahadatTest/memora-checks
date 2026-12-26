@@ -16,7 +16,7 @@ header{padding:26px 0;border-bottom:1px solid var(--line);font-size:14px}
 strong{font-weight:650}
 .brand{font-size:20px;font-weight:720;display:flex;align-items:center;letter-spacing:-.7px;gap:8px}
 .brand span{font-weight:445;color:var(--mute)}
-svg{stroke:var(--accent);stroke-width:3.5;fill:none;width:33px;height:33px}
+svg{width:38px;height:38px}
 section{padding:32px 0 19px}
 .eyebrow,small,code{font:13px/1.5 ui-monospace,monospace}
 .eyebrow{font-weight:bold;letter-spacing:1.2px;color:var(--a)}
@@ -56,7 +56,18 @@ footer{display:block;font-size:13px;margin-top:26px;border-top:1px solid var(--l
 code{white-space:pre-wrap;overflow-wrap:anywhere;display:block;background:var(--card);padding:14px;border:1px solid var(--line);border-radius:9px}
 @media(max-width:620px){header{padding:18px 0}.brand{font-size:18px}body{font-size:15px}section{padding:26px 0 17px}.row{grid-template-columns:minmax(0,1fr) 44px 44px;gap:6px;font-size:14px}.row.labels{font-size:12px}nav{display:grid;grid-template-columns:1fr 1fr}button{padding:7px 10px}#dots{grid-template-columns:repeat(25,1fr);gap:3px;margin:19px 0 10px}.eyebrow{font-size:11px}#limits{width:100%}#limits button{flex:1;padding:5px}small{font-size:12px}}
 </style>
-<header><div class="brand"><svg viewBox="-22 -22 44 44" aria-hidden="true"><ellipse rx="19" ry="10"/><ellipse rx="19" ry="10" transform="rotate(60)"/><ellipse rx="19" ry="10" transform="rotate(120)"/></svg>Memora <span>Checks</span></div>
+<header><div class="brand"><svg viewBox="0 0 1024 1024" aria-hidden="true">
+  <defs>
+    <linearGradient id="memora-violet" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1024" y2="1024">
+      <stop stop-color="#a88aff"/>
+      <stop offset="1" stop-color="#552fe8"/>
+    </linearGradient>
+  </defs>
+  <path stroke="url(#memora-violet)" stroke-width="76" fill="none"
+    d="M512 112a184 400 0 1 1 0 800a184 400 0 1 1 0-800Z
+       M858.41016 312a184 400 60 1 1-692.82032 400a184 400 60 1 1 692.82032-400Z
+       M165.58984 312a184 400-60 1 1 692.82032 400a184 400-60 1 1-692.82032-400Z"/>
+</svg>Memora <span>Checks</span></div>
 <a href="https://github.com/danielfullsite/memora-checks">GitHub</a></header>
 <main>
 <section><div class="eyebrow">LANCEDB &nbsp; 0.17.0 → 0.42.1</div>
