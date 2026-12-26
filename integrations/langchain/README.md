@@ -4,8 +4,10 @@ Retrieval regression testing for LangChain. Record the sources a retriever or ch
 
 Part of [Memora Checks](https://github.com/danielfullsite/memora-checks). Standard library plus `langchain-core`; nothing leaves your machine.
 
+Not on PyPI yet. Install it from this repository (needs Git):
+
 ```sh
-pip install langchain-memora-checks
+pip install "git+https://github.com/danielfullsite/memora-checks#subdirectory=integrations/langchain"
 ```
 
 ## Compare two versions in one call

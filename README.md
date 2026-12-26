@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/danielfullsite/memora-checks/raw/refs/heads/main/examples/lancedb-upgrade/memora-demo.zip"><strong>Demo ↓</strong></a> · <a href="README.es.md">Español</a> ·
+  <a href="https://htmlpreview.github.io/?https://github.com/danielfullsite/memora-checks/blob/main/examples/lancedb-upgrade/demo.html"><strong>Live demo</strong></a> · <a href="README.es.md">Español</a> ·
   <a href="#use-it-on-your-app">Your data</a> ·
   <a href="lab/">Benchmark&nbsp;Lab</a> ·
   <a href="lab/04-would-you-ship/"><strong>Would you ship it?</strong></a>
@@ -51,7 +51,7 @@ Both searches used the same 300 questions and 2,067 paragraphs. A hit means the 
 
 ## Try it
 
-[**Download the demo ZIP**](https://github.com/danielfullsite/memora-checks/raw/refs/heads/main/examples/lancedb-upgrade/memora-demo.zip), unzip it and open `demo.html` in your browser. Switch from 5 to 10 results and see which sources come back. No account, API key or model download required.
+[**Open the demo in your browser**](https://htmlpreview.github.io/?https://github.com/danielfullsite/memora-checks/blob/main/examples/lancedb-upgrade/demo.html). Switch from 5 to 10 results and see which sources come back. No account, API key or model download required. Prefer to run it offline? [Download the ZIP](https://github.com/danielfullsite/memora-checks/raw/refs/heads/main/examples/lancedb-upgrade/memora-demo.zip) and open `demo.html`.
 
 ### Two questions, one command
 
