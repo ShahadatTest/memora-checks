@@ -51,6 +51,7 @@ It reads your TypeScript or JavaScript without running it, lists the functions t
 
 From then on every pull request names the questions that lost their source. A draft is named and does not fail the check. A question you checked does. When the change is meant, save the new results with `npx memora-checks run --accept`.
 
+- **Questions from what people really asked:** `npx memora-checks seed queries.jsonl --out questions.txt` reads a query log (JSON Lines, JSON, CSV, TSV or one question per line), drops anything that looks like a person or a pasted key, keeps the most asked, and writes one question per line for `init --questions questions.txt`. Nothing leaves your machine.
 - **Your search lives inside a route:** there is nothing to call yet. It shows you the line. Move it to an exported function, for example `search(question)`, and run it again.
 - **It picked the wrong function:** choose another from the list, or `npx memora-checks init --search lib/rag.ts:findRelevantContent`
 - **Your index is not in git:** `npx memora-checks init --build "npm run build-index"`
