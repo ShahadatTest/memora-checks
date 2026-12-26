@@ -224,7 +224,7 @@ The result contains `passed`, `baseline`, `candidate`, `comparison` and both thr
 
 Returns the same aggregate fields as CLI `--json`. The counts include answerable cases, correct first notes (`hits`) and correct abstentions (`rejected`). Accuracy and its signed change (`delta`) are fractions. The two-sided exact McNemar p-value is descriptive and does not affect the gate. Its statistical interpretation assumes independent pairs and may be unreliable when many questions share a profile.
 
-### Export first results from Qdrant or Chroma
+### Export first results from Qdrant, Chroma or LlamaIndex
 
 For Qdrant, pass one point list or response with a `points` list per query. Each point needs
 an `id`. For Chroma, pass the query result with its `ids` lists in query order. Both adapters
@@ -245,6 +245,11 @@ const candidate = chromaToCases({ ids: [["returns"], []] }, expected, { question
 ```
 
 Use the same question order and stable IDs in both runs before passing these cases to `check`.
+
+For [LlamaIndex.TS retrievers](https://developers.llamaindex.ai/typescript/framework/modules/rag/retriever/),
+pass one `NodeWithScore` list per question to `llamaindexToCases(results, expected, { questions })`.
+It uses the first hit's `node.id_` or falls back to `node.node_id`. An empty hit list
+records `null`. The adapter also accepts plain objects with these fields.
 
 ## GitHub Actions
 
