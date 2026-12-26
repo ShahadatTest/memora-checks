@@ -123,7 +123,7 @@ memora-checks seed queries.jsonl --count 10 --out questions.txt
 memora-checks init --questions questions.txt
 ```
 
-Reads a query log (JSON Lines, a JSON list, CSV with a header, or one question per line; `--field` names the key or column) and picks the questions worth checking: the most asked first, at most two that start with the same two words, nothing shorter than five characters. Anything that looks like a person is dropped before it is counted: an e-mail address, a phone number, a run of six or more digits, a URL with a query string. No model is involved and the log never leaves your machine; you read the picked lines before `init` asks your search about them.
+Reads a query log (JSON Lines, a JSON list, CSV with a header, or one question per line; `--field` names the key or column) and picks the questions worth checking: the most asked first, asked at least twice (`--min-asked 1` keeps the rest), at most two that start with the same two words, nothing shorter than five characters. Anything that looks like a person or a secret is dropped before it is counted: an e-mail address, a phone number, a run of six or more digits, a URL with a query string, an IBAN, a pasted key or password. No model is involved and the log never leaves your machine; you read the picked lines before `init` asks your search about them.
 
 ## A report you can open
 

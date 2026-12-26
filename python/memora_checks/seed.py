@@ -24,9 +24,11 @@ ASKED = ("question", "query", "q", "text", "prompt", "query_text", "search_query
 PERSONAL = re.compile(
     r"[\w.+-]+@[\w-]+\.[\w.-]+"            # e-mail
     r"|\+?\d[\d\s().-]{7,}\d"               # phone
-    r"|\b\d{6,}\b"                          # account, order or card number
+    r"|\d{6,}"                              # account, order or card number, even glued to letters
     r"|https?://\S*\?\S+"                   # URL with a query string
-    r"|\b[A-Z]{2}\d{2}[A-Z0-9]{11,30}\b",   # IBAN
+    r"|\b[A-Z]{2}\d{2}[A-Z0-9]{11,30}\b"    # IBAN
+    r"|\b(?:api[_ -]?key|token|secret|password|passwd|bearer|authorization)\b\s*[:=]?\s*\S{6,}"  # a credential pasted in
+    r"|\b(?:sk|pk|ghp|gho|xox[abp])[-_][A-Za-z0-9_-]{10,}",  # a key by its shape
     re.I,
 )
 PER_OPENING = 2  # at most this many picks that start with the same two words
@@ -73,10 +75,13 @@ def read(path: str | Path, field: str | None = None) -> list[str]:
     return [line for line in text.splitlines()]
 
 
-def pick(queries: list[str], count: int = 10) -> list[dict]:
-    """The questions to keep, most asked first and not all alike. Each item: question, asked (times), skipped reason."""
-    if count < 1:
-        raise ValueError("count must be at least 1")
+def pick(queries: list[str], count: int = 10, min_asked: int = 2) -> list[dict]:
+    """The questions to keep, most asked first and not all alike. Each item: question and asked (times).
+
+    A question asked once is left out by default: one person's typo or one person's business. Pass min_asked=1 to keep them.
+    """
+    if count < 1 or min_asked < 1:
+        raise ValueError("count and min_asked must be at least 1")
     seen: dict[str, str] = {}
     times: Counter = Counter()
     for raw in queries:
@@ -86,7 +91,7 @@ def pick(queries: list[str], count: int = 10) -> list[dict]:
             continue
         seen.setdefault(key, q)
         times[key] += 1
-    ranked = sorted(times, key=lambda key: (-times[key], -len(seen[key]), seen[key]))
+    ranked = sorted((key for key in times if times[key] >= min_asked), key=lambda key: (-times[key], -len(seen[key]), seen[key]))
     chosen, openings = [], Counter()
     for key in ranked:
         opening = " ".join(key.split()[:2])
@@ -106,5 +111,5 @@ def pick(queries: list[str], count: int = 10) -> list[dict]:
 
 
 def summary(total: int, kept: int, picked: list[dict]) -> str:
-    return (f"{total} queries read, {kept} distinct after dropping what looks personal, {len(picked)} picked"
+    return (f"{total} queries read, {kept} distinct after dropping what looks personal or asked once, {len(picked)} picked"
             + (f" (asked {picked[0]['asked']} to {picked[-1]['asked']} times)" if picked else ""))

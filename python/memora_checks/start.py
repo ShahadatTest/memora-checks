@@ -1065,12 +1065,12 @@ def run(args: argparse.Namespace) -> int:
 def seed(args: argparse.Namespace) -> int:
     from . import seed as picker
     queries = picker.read(args.log, args.field)
-    picked = picker.pick(queries, args.count)
-    kept = len({" ".join(q.split()).casefold().rstrip("?!. ") for q in queries
-                if 5 <= len(" ".join(q.split())) <= 300 and not picker.PERSONAL.search(q)})
+    picked = picker.pick(queries, args.count, args.min_asked)
+    kept = len(picker.pick(queries, 100_000, args.min_asked))
     print(picker.summary(len(queries), kept, picked), file=sys.stderr)
     if not picked:
-        raise Stop(f"Nothing usable in {args.log}. Each row needs a text under one of: {', '.join(picker.ASKED[:4])}, or pass --field.")
+        raise Stop(f"Nothing usable in {args.log}. Each row needs a text under one of: {', '.join(picker.ASKED[:4])}, or pass "
+                   "--field. A question asked only once is left out unless you pass --min-asked 1.")
     lines = "".join(item["question"] + "\n" for item in picked)
     if args.out:
         Path(args.out).write_text(lines, encoding="utf8")
@@ -1099,6 +1099,7 @@ def main(argv: list[str]) -> int:
     three.add_argument("log", help="JSON Lines, a JSON list, CSV with a header, or one question per line")
     three.add_argument("--count", type=int, default=10, help="how many questions to pick (default 10)")
     three.add_argument("--field", help="the key or column that holds the text, if it is not question, query or text")
+    three.add_argument("--min-asked", type=int, default=2, help="keep only questions asked this many times (default 2)")
     three.add_argument("--out", help="write one question per line here (default: print them)")
     args = parser.parse_args(argv)
     sys.stdout.reconfigure(line_buffering=True)  # type: ignore[union-attr]  What it says comes before what it runs.

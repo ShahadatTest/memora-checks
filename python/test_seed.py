@@ -25,17 +25,21 @@ class Pick(unittest.TestCase):
         self.assertIn("download an invoice", [p["question"] for p in picked])
 
     def test_drops_what_looks_personal_and_too_short(self):
-        texts = [p["question"] for p in pick(LOG, 50)]
-        for bad in ("ana@example.com", "123456789", "+52 81", "token=abc"):
+        texts = [p["question"] for p in pick(LOG + ["ref ABC123456789 status", "my api_key: zzzzzzzzzz", "sk-abcdefghijklmnop"], 50, 1)]
+        for bad in ("ana@example.com", "123456789", "+52 81", "token=abc", "api_key", "sk-abc"):
             self.assertFalse(any(bad in t for t in texts), bad)
         self.assertNotIn("ok", texts)
+        self.assertIn("is shipping free?", texts)                     # asked once, kept with min_asked=1
+        self.assertNotIn("is shipping free?", [p["question"] for p in pick(LOG, 50)])  # default needs two asks
 
     def test_fills_when_openings_run_out(self):
-        self.assertEqual(len(pick(["how do I a?", "how do I b?", "how do I c?", "how do I d?"], 4)), 4)
+        self.assertEqual(len(pick(["how do I a?", "how do I b?", "how do I c?", "how do I d?"], 4, 1)), 4)
 
     def test_rejects_bad_count(self):
         with self.assertRaises(ValueError):
             pick(LOG, 0)
+        with self.assertRaises(ValueError):
+            pick(LOG, 3, 0)
 
 
 class Read(unittest.TestCase):
@@ -75,7 +79,9 @@ class Command(unittest.TestCase):
             target = Path(tmp) / "questions.txt"
             code, out, err = self.go("seed", log, "--out", target)
             self.assertEqual((code, out), (0, ""))
-            self.assertEqual(len(target.read_text(encoding="utf-8").splitlines()), 7)
+            self.assertEqual(len(target.read_text(encoding="utf-8").splitlines()), 6)
+            code, _, _ = self.go("seed", log, "--out", target, "--min-asked", "1")
+            self.assertEqual((code, len(target.read_text(encoding="utf-8").splitlines())), (0, 7))
             self.assertIn("memora-checks init --questions", err)
             empty = Path(tmp) / "empty.jsonl"
             empty.write_text('{"foo": "bar"}\n', encoding="utf-8")
