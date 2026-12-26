@@ -18,7 +18,8 @@
 <p align="center">
   <a href="https://github.com/danielfullsite/memora-checks/raw/refs/heads/main/examples/lancedb-upgrade/memora-demo.zip"><strong>Demo ↓</strong></a> · <a href="README.es.md">Español</a> ·
   <a href="#use-it-on-your-app">Your data</a> ·
-  <a href="lab/">Benchmark&nbsp;Lab</a>
+  <a href="lab/">Benchmark&nbsp;Lab</a> ·
+  <a href="lab/04-would-you-ship/"><strong>Would you ship it?</strong></a>
 </p>
 
 <a href="examples/lancedb-upgrade/eight-losses.md">
@@ -90,6 +91,7 @@ Start with **five questions** you cannot afford to break. [Size a broader sample
 | --- | --- |
 | Two files of search results | [Map your JSON or JSONL fields](python/README.md#your-own-result-file) |
 | A LangChain or LlamaIndex app | [Record a search](python/README.md#langchain) · [Check a reindex](examples/stale-rag/) |
+| Ragas JSONL files | [Find lost sources even when ID recall stays flat](examples/ragas/) |
 | Promptfoo or DeepEval results | [Compare exported source IDs](examples/README.md#promptfoo-and-deepeval-reuse-your-existing-evaluations) |
 | A vector store or a Dify app | [Adapters](examples/adapters/) · [Dify capture](examples/dify-capture/) |
 | A pull request | [Add a retrieval check](examples/github-actions/) · [Use pytest fixtures](python/README.md#inside-pytest) |
@@ -152,6 +154,15 @@ memora-checks before.jsonl after.jsonl --k 5 --format html --output report.html 
 [See the two-question report](https://htmlpreview.github.io/?https://github.com/danielfullsite/memora-checks/blob/main/examples/ranked/report.html) · [Export CSV](python/README.md#a-report-you-can-open) · [Add a README badge](examples/github-actions/README.md#put-the-result-in-your-readme)
 
 ## What it has found
+
+<details>
+<summary><strong>Lab 04 · Two airline agents score 50% and 59% on the same test. Would you switch?</strong></summary>
+
+The higher-scoring agent won all four rounds overall. On a task that required cancelling two bookings, the lower-scoring agent succeeded 4/4 times and the higher-scoring one succeeded 0/4. Twice it cancelled one too many. Twice it missed one. These are archived simulations.
+
+[Explore all 12 comparisons](lab/04-would-you-ship/) · [Download the offline challenge](https://github.com/danielfullsite/memora-checks/raw/refs/heads/main/lab/04-would-you-ship/memora-lab-04.zip) · [Check your own outcomes](lab/04-would-you-ship/CHECK.md)
+
+</details>
 
 - **[Benchmark Lab 03](lab/03-same-source/) · Same source, wrong answer.** Five simulated flight changes earned full credit. Four replies misstated the same $414 refund. [Replay a cancellation decision offline](https://github.com/danielfullsite/memora-checks/raw/refs/heads/main/lab/03-same-source/memora-lab-03.zip) · [Check your own records](lab/03-same-source/CHECK.md)
 - **[Benchmark Lab 02](lab/02-smoke-tests/) · Can 20 questions catch the eight losses?** A random sample of 20 from the 300 LanceDB questions misses every loss 57.19% of the time. [Download the offline calculator](https://github.com/danielfullsite/memora-checks/raw/refs/heads/main/lab/02-smoke-tests/memora-lab-02.zip)
