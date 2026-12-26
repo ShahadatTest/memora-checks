@@ -14,6 +14,8 @@ En una [prueba con LanceDB](reports/2026-12-two-year-upgrade/), el número de pr
 
 Por ejemplo, para una pregunta sobre presidentes de EE. UU., el párrafo de Harvard pasó del puesto 2 al 8. Si solo envías cinco pasajes al modelo, ese párrafo ya no llega al contexto. La prueba mide la recuperación de evidencia. Para saber si cambió la respuesta final hay que evaluarla por separado.
 
+**[Probar en Google Colab](https://colab.research.google.com/github/danielfullsite/memora-checks/blob/main/examples/lancedb-upgrade/compare.ipynb)** · Elige seis pasajes. Ambas versiones logran 284 aciertos de 300, pero siete preguntas pierden su fuente y otras siete la ganan. Cambia el límite para ver cuáles son. No necesitas instalar nada ni usar claves.
+
 ## Reproduce el resultado
 
 Con Git y Python 3.10 o superior puedes comparar los archivos guardados sin instalar dependencias ni usar claves.

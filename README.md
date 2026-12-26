@@ -30,6 +30,8 @@
 
 **Would you ship it?** In a [LanceDB upgrade](reports/2026-12-two-year-upgrade/), 12 questions gained a source and [eight lost one](examples/lancedb-upgrade/eight-losses.md). The total improved. One question about US presidents saw its source drop from **rank 2 to rank 8**. An app using five passages would lose that evidence.
 
+**[Run the comparison in Colab](https://colab.research.google.com/github/danielfullsite/memora-checks/blob/main/examples/lancedb-upgrade/compare.ipynb)** · Try six passages. Both versions score 284/300, yet seven questions lose their source and seven gain one. Change the cutoff to inspect the exact questions. No API key needed.
+
 <details>
 <summary><strong>See what changes at 1, 3, 5 or 10 results</strong></summary>
 
