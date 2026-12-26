@@ -263,6 +263,27 @@ Repeat with the new results and save as `candidate.json`, then run
 same order. Each adapter requires `questions` as a keyword argument so a query
 order mismatch can be detected rather than silently comparing the wrong rows.
 
+### Export first results from LlamaIndex
+
+Pass one list of `NodeWithScore` objects returned by `retriever.retrieve(question)`
+per query. The adapter reads only the first hit's `node.node_id` and records an
+empty list as `None`. Use stable node IDs and the original questions or stable
+labels for both runs. The adapter is duck-typed and adds no dependency on LlamaIndex.
+
+```python
+import json
+from pathlib import Path
+from types import SimpleNamespace
+from memora_checks.adapters.llamaindex import to_cases
+
+questions = ["How do I return it?", "Is it free?"]
+expected = ["returns", None]
+# Synthetic NodeWithScore-like results; no model or service needed.
+results = [[SimpleNamespace(node=SimpleNamespace(node_id="returns"), score=0.9)], []]
+cases = to_cases(results, expected, questions=questions)
+Path("baseline.json").write_text(json.dumps(cases), encoding="utf-8")
+```
+
 ## Input format
 
 Pass a JSON array or an object containing a `cases` array. Use the corresponding parsed Python values in the SDK. Both runs must contain 1–100,000 cases in the same order.
