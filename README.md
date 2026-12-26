@@ -19,6 +19,7 @@
   <a href="https://htmlpreview.github.io/?https://github.com/danielfullsite/memora-checks/blob/main/examples/lancedb-upgrade/demo.html"><strong>Live demo</strong></a> · <a href="README.es.md">Español</a> ·
   <a href="#use-it-on-your-app">Your data</a> ·
   <a href="lab/">Benchmark&nbsp;Lab</a> ·
+  <a href="lab/06-agent-handoff/"><strong>Agent handoff challenge</strong></a> ·
   <a href="lab/05-memory-regression/"><strong>Test agent memory</strong></a>
 </p>
 
@@ -94,6 +95,7 @@ Start with **five questions** you cannot afford to break. [Size a broader sample
 | Ragas JSONL files | [Find lost sources even when ID recall stays flat](examples/ragas/) |
 | Promptfoo or DeepEval results | [Compare exported source IDs](examples/README.md#promptfoo-and-deepeval-reuse-your-existing-evaluations) |
 | A vector store or a Dify app | [Adapters](examples/adapters/) · [Dify capture](examples/dify-capture/) |
+| A task passed between two agents | [Test a 160-character handoff](lab/06-agent-handoff/) |
 | Two agents or model versions | [Compare 144 decisions in English and Spanish](lab/05-memory-regression/CHECK.md) |
 | A pull request | [Add a retrieval check](examples/github-actions/) · [Use pytest fixtures](python/README.md#inside-pytest) |
 
@@ -155,6 +157,12 @@ memora-checks before.jsonl after.jsonl --k 5 --format html --output report.html 
 [See the two-question report](https://htmlpreview.github.io/?https://github.com/danielfullsite/memora-checks/blob/main/examples/ranked/report.html) · [Export CSV](python/README.md#a-report-you-can-open) · [Add a README badge](examples/github-actions/README.md#put-the-result-in-your-readme)
 
 ## What it has found
+
+**[Lab 06 · The Agent Handoff Challenge](lab/06-agent-handoff/)**
+
+Seven reasons to involve a human went in. Seven came out. [One rule changed](lab/06-agent-handoff/TRAIL.md). See who could settle a dispute in a public conversation, then try a task with Claude, ChatGPT or Gemini. Can a second agent still make the right decision from a 160-character note?
+
+[Download the bilingual challenge](https://github.com/danielfullsite/memora-checks/raw/refs/heads/main/lab/06-agent-handoff/memora-lab-06.zip) · [Test all six directions](lab/06-agent-handoff/#test-all-six-directions)
 
 **[Lab 05 · The Memory Regression Benchmark](lab/05-memory-regression/)**
 
