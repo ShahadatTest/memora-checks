@@ -9,7 +9,7 @@ Catch retrieval regressions after a reindex, embedding change or new reranker. C
 [![npm](https://img.shields.io/npm/v/memora-checks?label=npm)](https://www.npmjs.com/package/memora-checks)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-lightgrey)](LICENSE)
 
-[**Inspect the 8 losses**](examples/lancedb-upgrade/eight-losses.md) · [Interactive demo](examples/lancedb-upgrade/README.md#explore-the-300-questions) · [Run on your data](#use-it-on-your-app) · [Check every PR](examples/github-actions/)
+[**Inspect the 8 losses**](examples/lancedb-upgrade/eight-losses.md) · [Interactive demo](examples/lancedb-upgrade/README.md#explore-the-300-questions) · [Benchmark Lab](lab/) · [Run on your data](#use-it-on-your-app) · [Check every PR](examples/github-actions/)
 
 <a href="examples/lancedb-upgrade/eight-losses.md">
   <picture>
@@ -122,6 +122,7 @@ memora-checks before.jsonl after.jsonl --k 5 --format html --output report.html 
 
 ## What it has found
 
+- **[Benchmark Lab 01](lab/01-retrieval-depth/) · Does doubling search depth fix a model switch?** Switching from MiniLM-L6 to MPNet gained 367 top-three hits and lost 318. Looking six results deep recovered 170 of the losses. [Explore four changes offline](lab/) · [Try it on your own rankings](lab/01-retrieval-depth/#try-your-own-rankings)
 - **Six RAG libraries, two years apart.** Nothing got reliably worse. LangChain, LlamaIndex and txtai did not change a single question. LanceDB, Haystack and Chroma gained 68 and lost 31. [Report, data and scripts](reports/2026-12-two-year-upgrade/)
 - **Adding a reranker.** Across 3,672 public queries, a cross-encoder left Recall@10 identical and improved the ranking on average. It still left 214 queries with no relevant result in the top three, where they had one before. Another 405 gained one. [Method and data](research/rank-v4/)
 
