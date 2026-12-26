@@ -88,9 +88,9 @@ Already using Ragas, DeepEval or promptfoo? Keep it. If it saves results per que
 
 ## More
 
-- **About to change something?** [Embedding model](docs/guides/embedding-model-change.md) · [index](docs/guides/reindex.md) · [chunking](docs/guides/chunking-change.md) · [reranker](docs/guides/reranker-change.md)
+- **About to change something?** [Embedding model](docs/guides/embedding-model-change.md) · [index](docs/guides/reindex.md) · [chunking](docs/guides/chunking-change.md) · [reranker](docs/guides/reranker-change.md) · [runtime or quantization](docs/guides/runtime-change.md)
 - **Your stack:** [LangChain](python/README.md#langchain) · [LlamaIndex, Promptfoo, DeepEval](examples/README.md) · [Qdrant, Chroma, Haystack](examples/adapters/) · [Dify](examples/dify-capture/) · [GitHub Actions](examples/github-actions/)
-- **In your tooling:** [pytest fixtures](python/README.md#inside-pytest) · [HTML report](python/README.md#a-report-you-can-open) · [CSV](python/README.md#a-report-you-can-open) · [README badge](examples/github-actions/README.md#put-the-result-in-your-readme)
+- **In your tooling:** [pytest fixtures](python/README.md#inside-pytest) · [HTML report](python/README.md#a-report-you-can-open) ([see one](https://htmlpreview.github.io/?https://github.com/danielfullsite/memora-checks/blob/main/examples/ranked/report.html)) · [CSV](python/README.md#a-report-you-can-open) · [README badge](examples/github-actions/README.md#put-the-result-in-your-readme)
 - **Everything else:** [the long guide](docs/guide.md), with notebooks, pre-commit, agent skills and privacy
 - **Other languages:** [简体中文](README.zh-CN.md) · [Português](README.pt-BR.md) · [日本語](README.ja.md) · [Español (skills)](skills/README.es.md)
 
