@@ -65,7 +65,7 @@ Caveats, so nobody over-reads it: one MiniLM cross-encoder and one bi-encoder, n
 | Catch an old document that comes back after reindexing | [LangChain and LlamaIndex notebooks](#test-stale-retrieval-after-reindexing-in-langchain-or-llamaindex) |
 | See the same two runs side by side, or check one query, in the browser | [RAG Regression Checker](https://memora.services/rag-regression-checker#first-run) |
 
-Add `--format csv` to a ranked comparison for one row per question: status (blank if unscored or unstable), lost and gained IDs as JSON lists, and the first relevant rank on each side (blank if missing or inconsistent across runs). Import question IDs as text in your spreadsheet.
+Add `--format html --output report.html` for one self-contained page you can open from disk or attach to a PR: the counts, every question that changed with its top k before and after side by side and the relevant sources highlighted, and a table of all questions. No scripts, no network. Add `--format csv` to a ranked comparison for one row per question: status (blank if unscored or unstable), lost and gained IDs as JSON lists, and the first relevant rank on each side (blank if missing or inconsistent across runs). Import question IDs as text in your spreadsheet.
 
 Want to see it before you connect anything? [Run the demo](examples/ranked/#see-it-work-first), two commands and no install.
 

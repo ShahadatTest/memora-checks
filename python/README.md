@@ -116,6 +116,14 @@ for question in questions:
 - One retrieval per question. An agent that searches several times for one question needs `record` and your own list of IDs.
 - When one retriever calls others, only the final list is saved. Calls that skip the retriever, such as `similarity_search`, are not seen by LangChain callbacks.
 
+## A report you can open
+
+```bash
+memora-checks before.jsonl after.jsonl --k 5 --format html --output report.html
+```
+
+One file, no scripts, no network: counts, every question that changed with both top-k lists side by side (relevant sources highlighted, sources that left the top k struck through), and a table of every question with the rank of its first relevant source before and after. `--output` also works with `text` and `csv`.
+
 ## Inside pytest
 
 Installing `memora-checks` registers a pytest plugin. Two fixtures; the failure message is the report above.
