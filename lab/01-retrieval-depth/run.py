@@ -8,6 +8,7 @@ import json
 from pathlib import Path
 import re
 import sys
+import zipfile
 
 HERE = Path(__file__).resolve().parent
 SOURCE = HERE.parents[1] / "research"
@@ -167,6 +168,18 @@ def embed(html, rows):
     return page
 
 
+def bundle(files):
+    """Build a portable ZIP with fixed entry order, permissions and timestamps."""
+    out = io.BytesIO()
+    with zipfile.ZipFile(out, "w") as archive:
+        for name, text in sorted(files.items()):
+            info = zipfile.ZipInfo(name)
+            info.create_system = 3
+            info.external_attr = 0o100644 << 16
+            archive.writestr(info, text.encode("utf-8"))
+    return out.getvalue()
+
+
 def artifacts(rows, write=False):
     from chart import draw
 
@@ -179,6 +192,12 @@ def artifacts(rows, write=False):
             path.write_bytes(content.encode("utf-8"))
         elif path.read_text(encoding="utf-8") != content:
             raise ValueError(f"Recomputed data do not match {name}")
+
+    archive = HERE / "memora-lab-01.zip"
+    if write:
+        archive.write_bytes(bundle(files))
+    elif archive.read_bytes() != bundle(files):
+        raise ValueError("Offline ZIP does not match the public artifacts")
 
 
 def summary(row, label):
