@@ -19,7 +19,7 @@ Everything that does not fit on the [front page](../README.md): examples by stac
 | Catch an old document that comes back after reindexing | [LangChain and LlamaIndex notebooks](#test-stale-retrieval-after-reindexing-in-langchain-or-llamaindex) |
 | See the same two runs side by side, or check one query, in the browser | [RAG Regression Checker](https://memora.services/rag-regression-checker#first-run) |
 
-Python, 0.1.12 or later: add `--format html --output report.html` for one self-contained page you can open from disk or attach to a PR: the counts, every question that changed with its top k before and after side by side and the relevant sources highlighted, and a table of all questions. No scripts, no network.
+Python 0.1.12 or npm 0.1.13, or later: add `--format html --output report.html` for one self-contained page you can open from disk or attach to a PR: the counts, every question that changed with its top k before and after side by side and the relevant sources highlighted, and a table of all questions. No scripts, no network.
 
 Add `--format csv` to a ranked comparison for one row per question: status (blank if unscored or unstable), lost and gained IDs as JSON lists, and the first relevant rank on each side (blank if missing or inconsistent across runs). Import question IDs as text in your spreadsheet.
 
@@ -166,7 +166,7 @@ Keep both files local. If a previously correct case fails, investigate the candi
 
 ### Make the check part of your next release
 
-**With pre-commit.** Add this to `.pre-commit-config.yaml` and the comparison runs on every commit; it fails the commit on one regression and passes once the index is fixed (verified with pre-commit 4 and memora-checks 0.1.12):
+**With pre-commit.** Add this to `.pre-commit-config.yaml` and the comparison runs on every commit; it fails the commit on one regression and passes once the index is fixed (verified with pre-commit 4 and memora-checks 0.1.13):
 
 ```yaml
 repos:
@@ -175,7 +175,7 @@ repos:
       - id: memora-checks
         name: memora-checks (paired retrieval regression check)
         language: python
-        additional_dependencies: ["memora-checks==0.1.12"]
+        additional_dependencies: ["memora-checks==0.1.13"]
         entry: memora-checks
         args: ["baseline.json", "candidate.json", "--max-regressions", "0"]
         pass_filenames: false
