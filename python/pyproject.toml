@@ -24,6 +24,7 @@ classifiers = [
 
 [project.optional-dependencies]
 langchain = ["langchain-core>=0.3"]
+pytest = ["pytest>=7"]
 
 [project.urls]
 Homepage = "https://memora.services/rag-regression-checker"
@@ -34,6 +35,9 @@ Issues = "https://github.com/danielfullsite/memora-checks/issues"
 
 [project.scripts]
 memora-checks = "memora_checks.__main__:main"
+
+[project.entry-points.pytest11]
+memora_checks = "memora_checks.pytest_plugin"
 
 [tool.setuptools]
 packages = ["memora_checks", "memora_checks.adapters"]
