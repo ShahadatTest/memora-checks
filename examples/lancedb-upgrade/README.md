@@ -6,7 +6,7 @@ We tested full-text search with default settings on LanceDB 0.17.0 and 0.42.1. T
 
 ## Explore the 300 questions
 
-1. Open [demo.html](demo.html), click **Download raw file** in GitHub’s toolbar, then open the saved file in your browser. If you cloned the repo, open the file directly.
+1. [Download the demo ZIP](https://github.com/danielfullsite/memora-checks/raw/refs/heads/main/examples/lancedb-upgrade/memora-demo.zip), unzip it and open `demo.html` in your browser. If you cloned the repo, open [demo.html](demo.html) directly.
 2. Choose Top 1, 3, 5 or 10. Filter by lost sources, gains or drops in rank. Search by question or paragraph ID.
 3. Select **Save full summary** to export a Markdown table for the selected cutoff. It contains aggregate counts across all 300 questions and the public example link.
 

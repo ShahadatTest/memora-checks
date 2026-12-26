@@ -15,7 +15,7 @@ header,footer,.brand,.save,.tabs,.depth{display:flex;align-items:center}
 header,footer{justify-content:space-between;gap:18px}
 header{padding:22px 0;border-bottom:1px solid var(--line)}
 .brand{gap:9px;font-size:21px;letter-spacing:-.045em}
-.brand svg{stroke:var(--accent);stroke-width:3.5;fill:none;width:33px;height:33px}
+.brand svg{width:38px;height:38px}
 button,select,.save{font:inherit;color:inherit;cursor:pointer;background:var(--card);min-height:44px;border-radius:9px;border:1px solid var(--line);padding:6px 12px}
 :focus-visible{outline:3px solid var(--a);outline-offset:3px}
 select:hover,button:hover{border-color:var(--a)}
@@ -79,7 +79,18 @@ section,.controls{padding:16px}
 .save{justify-content:center;width:100%}}
 </style>
 <header>
-  <div class="brand"><svg viewBox="-22 -22 44 44" aria-hidden="true"><ellipse rx="19" ry="10"/><ellipse rx="19" ry="10" transform="rotate(60)"/><ellipse rx="19" ry="10" transform="rotate(120)"/></svg><strong>Memora</strong></div>
+  <div class="brand"><svg viewBox="0 0 1024 1024" aria-hidden="true">
+  <defs>
+    <linearGradient id="memora-violet" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1024" y2="1024">
+      <stop stop-color="#a88aff"/>
+      <stop offset="1" stop-color="#552fe8"/>
+    </linearGradient>
+  </defs>
+  <path stroke="url(#memora-violet)" stroke-width="76" fill="none"
+    d="M512 112a184 400 0 1 1 0 800a184 400 0 1 1 0-800Z
+       M858.41016 312a184 400 60 1 1-692.82032 400a184 400 60 1 1 692.82032-400Z
+       M165.58984 312a184 400-60 1 1 692.82032 400a184 400-60 1 1-692.82032-400Z"/>
+</svg><strong>Memora</strong></div>
   <div class="tabs" role="group" aria-label="Language / Idioma">
     <button lang="en" data-lang="en" aria-label="English" aria-pressed="true">EN</button>
     <button lang="es" data-lang="es" aria-label="Español" aria-pressed="false">ES</button>
@@ -162,13 +173,20 @@ function saveImage(row, name, copy, tr, num) {
   }
   c.fillStyle = '#181728';
   c.fillRect(0, 0, 1200, 630);
-  c.strokeStyle = purple;
-  c.lineWidth = 4;
-  for (const angle of [0, Math.PI/3, 2*Math.PI/3]) {
+  c.save();
+  c.translate(51, 34);
+  c.scale(56/1024, 56/1024);
+  const gradient = c.createLinearGradient(0, 0, 1024, 1024);
+  gradient.addColorStop(0, '#a88aff');
+  gradient.addColorStop(1, '#552fe8');
+  c.strokeStyle = gradient;
+  c.lineWidth = 76;
+  for (const angle of [0, Math.PI/3, -Math.PI/3]) {
     c.beginPath();
-    c.ellipse(79, 62, 22, 12, angle, 0, Math.PI*2);
+    c.ellipse(512, 512, 184, 400, angle, 0, Math.PI*2);
     c.stroke();
   }
+  c.restore();
   text('Memora', 114, 72, 30, ink, 750);
   text('Benchmark Lab  /  01', 265, 71, 23, purple);
   c.textAlign = 'right';

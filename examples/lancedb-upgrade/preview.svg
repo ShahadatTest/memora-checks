@@ -6,9 +6,18 @@
 <stop stop-color="#352264"/><stop offset="1" stop-color="#131120"/></radialGradient></defs>
 <rect width="100%" height="100%" rx="20" fill="url(#glow)"/>
 <g transform="translate(0 21)">
-<g transform="translate(51 47)" stroke="#c5afff" stroke-width="3.3" fill="none">
-<ellipse rx="17" ry="9"/><ellipse rx="17" ry="9" transform="rotate(60)"/><ellipse rx="17" ry="9" transform="rotate(120)"/>
-</g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" x="26" y="22" width="50" height="50" role="img" aria-label="Memora">
+  <defs>
+    <linearGradient id="memora-violet" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1024" y2="1024">
+      <stop stop-color="#a88aff"/>
+      <stop offset="1" stop-color="#552fe8"/>
+    </linearGradient>
+  </defs>
+  <path stroke="url(#memora-violet)" stroke-width="76" fill="none"
+    d="M512 112a184 400 0 1 1 0 800a184 400 0 1 1 0-800Z
+       M858.41016 312a184 400 60 1 1-692.82032 400a184 400 60 1 1 692.82032-400Z
+       M165.58984 312a184 400-60 1 1 692.82032 400a184 400-60 1 1-692.82032-400Z"/>
+</svg>
 <text x="82" y="53" font-family="ui-monospace,monospace" font-size="16" letter-spacing="1.4" fill="#d9ceff">MEMORA CHECKS</text>
 <text x="32" y="120" font-weight="700" font-size="58" letter-spacing="-2.5" fill="#ffffff">278 <tspan fill="#b89bff">→</tspan> 282<tspan font-size="28" letter-spacing="-1" fill="#c3bddc"> / 300</tspan></text>
 <text x="35" y="154" fill="#d6d1ee" font-size="19">Expected source in the top 5</text>
