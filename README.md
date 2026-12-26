@@ -93,7 +93,7 @@ Start with **five questions** you cannot afford to break. [Size a broader sample
 | If you already have… | Start here |
 | --- | --- |
 | Two files of search results | [Map your JSON or JSONL fields](python/README.md#your-own-result-file) |
-| A LangChain or LlamaIndex app | [Record a search](python/README.md#langchain) · [Check a reindex](examples/stale-rag/) |
+| A LangChain or LlamaIndex app | [Compare two retrievers](docs/guides/langchain-retriever.md) · [Record a search](python/README.md#langchain) · [Check a reindex](examples/stale-rag/) |
 | Ragas JSONL files | [Find lost sources even when ID recall stays flat](examples/ragas/) |
 | Promptfoo or DeepEval results | [Compare exported source IDs](examples/README.md#promptfoo-and-deepeval-reuse-your-existing-evaluations) |
 | A vector store or a Dify app | [Adapters](examples/adapters/) · [Dify capture](examples/dify-capture/) |

@@ -1,16 +1,14 @@
 # langchain-memora-checks
 
-Retrieval regression testing for LangChain. Record the sources a retriever or chain returns for your questions, change something (the embedding model, the chunking, a reranker, a reindex), and see which questions lost their source. Recall can stay flat while that happens; this names the question.
+Retrieval regression testing for LangChain. Record the sources a retriever or chain returns for your questions, change something (the embedding model, the chunking, a reranker, a reindex), and see which questions lost their source. Recall can stay flat while that happens; this names the question. [See a complete example](https://github.com/danielfullsite/memora-checks/blob/main/docs/guides/langchain-retriever.md) that runs with no model and no key.
 
 Part of [Memora Checks](https://github.com/danielfullsite/memora-checks). Standard library plus `langchain-core`; nothing leaves your machine.
-
-Install the release from PyPI:
 
 ```sh
 pip install langchain-memora-checks
 ```
 
-If PyPI does not have it yet, or you want the latest code, install it from the repository (needs Git):
+For code that is not released yet, install it from the repository (needs Git):
 
 ```sh
 pip install "git+https://github.com/danielfullsite/memora-checks#subdirectory=integrations/langchain"
