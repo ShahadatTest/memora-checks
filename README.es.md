@@ -32,6 +32,10 @@ python ../ranked/ranked_diff.py before.jsonl after.jsonl --k 10 --report-only
 
 El párrafo del puesto 8 vuelve a entrar. Ahora hay seis pérdidas respecto a la búsqueda anterior al cambio con el mismo límite de diez. [Compara las preguntas para cada límite](examples/lancedb-upgrade/eight-losses.md).
 
+## Misma fuente, respuesta incorrecta
+
+En [Benchmark Lab 03](lab/03-same-source/#en-español), cinco cambios de vuelo simulados obtuvieron la puntuación máxima. Cuatro respuestas indicaron mal el reembolso de 414 USD. [Prueba el caso de la tienda en español](https://github.com/danielfullsite/memora-checks/raw/refs/heads/main/lab/03-same-source/memora-lab-03.zip) y decide cuál de dos agentes tenía permiso para cancelar un pedido.
+
 ## Prueba tu aplicación
 
 1. Elige cinco preguntas importantes y marca la fuente esperada de cada una.
