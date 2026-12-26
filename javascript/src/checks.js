@@ -152,3 +152,4 @@ export function summarize({
 }
 
 export { integrity } from "./integrityV1.js";
+export { chromaToCases, qdrantToCases } from "./adapters.js";
