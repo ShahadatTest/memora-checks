@@ -7,6 +7,7 @@ from pathlib import Path
 import sys
 import tempfile
 import unittest
+import zipfile
 from unittest.mock import patch
 
 import run
@@ -23,6 +24,14 @@ class StudyTests(unittest.TestCase):
         self.assertEqual(self.rows[1], dict(
             model="mpnet", corpus="all", n=3672, k=6, before=2217, after=2244,
             lost=303, gained=330, initial_lost=318, recovered=170, same_doc=156, missing=148))
+
+    def test_download(self):
+        names = ["explorer.html", "recovery.svg", "results.csv"]
+        with zipfile.ZipFile(run.HERE / "memora-lab-01.zip") as archive:
+            self.assertEqual(archive.namelist(), names)
+            for name in names:
+                source = (run.HERE / name).read_text(encoding="utf-8")
+                self.assertEqual(archive.read(name), source.encode("utf-8"))
 
     def test_aggregation(self):
         for model in run.MODELS:

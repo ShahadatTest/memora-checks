@@ -8,7 +8,7 @@ Switching from MiniLM-L6 to MPNet improved the total by 49 hits across 3,672 que
 
 [![Of 318 top-three losses, 170 regain a judged hit at six results, 260 at ten and 305 at twenty.](01-retrieval-depth/recovery.svg)](01-retrieval-depth/)
 
-[**Read Study 01**](01-retrieval-depth/) · [Download the offline explorer in English and Spanish](https://github.com/danielfullsite/memora-checks/raw/refs/heads/main/lab/01-retrieval-depth/explorer.html) · [Browse the 96 results](01-retrieval-depth/results.csv)
+[**Read Study 01**](01-retrieval-depth/) · [Offline explorer · ZIP · English and Spanish](https://github.com/danielfullsite/memora-checks/raw/refs/heads/main/lab/01-retrieval-depth/memora-lab-01.zip) · [Browse the 96 results](01-retrieval-depth/results.csv)
 
 ## Check the numbers
 
@@ -26,7 +26,7 @@ An [independent implementation in Node.js](01-retrieval-depth/audit.mjs) verifie
 
 Use [two saved runs](01-retrieval-depth/#try-your-own-rankings) to see whether your results follow the same pattern. A null result is useful too. The most interesting reports explain whether the comparison changed a release decision.
 
-- **Public study** — open the downloaded HTML file, choose a dataset and save a PNG or Markdown summary.
+- **Public study** — unzip the download, open §explorer.html§, choose a dataset and save a PNG or Markdown summary.
 - **Your data** — review the local aggregate summary and share only approved counts. Even small totals can be sensitive. Keep queries, source IDs, customer names and files private.
 - **Replication or correction** — [share a result in the community thread](https://github.com/danielfullsite/memora-checks/issues/4). Mention the study number, what changed, the cutoff and the outcome.
 
