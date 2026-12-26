@@ -59,9 +59,11 @@ Both searches used the same 300 questions and 2,067 paragraphs. A hit means the 
 Pick either command for the built-in example. One question gains a source and one loses it. The average stays flat. This demo exits 0.
 
 ```sh
-uvx memora-checks@0.1.12 --demo    # Python 3.10+
-npx memora-checks@0.1.11 --demo    # Node.js 20+
+uvx memora-checks@0.1.13 --demo    # Python 3.10+
+npx memora-checks@0.1.13 --demo    # Node.js 20+
 ```
+
+Planning an upgrade? [Star the repo](https://github.com/danielfullsite/memora-checks) to find it again when you need it.
 
 <details>
 <summary><strong>Replay the 300 questions with Python</strong></summary>
@@ -91,7 +93,7 @@ Start with **five questions** you cannot afford to break. [Size a broader sample
 | If you already have… | Start here |
 | --- | --- |
 | Two files of search results | [Map your JSON or JSONL fields](python/README.md#your-own-result-file) |
-| A LangChain or LlamaIndex app | [Record a search](python/README.md#langchain) · [Check a reindex](examples/stale-rag/) |
+| A LangChain or LlamaIndex app | [Compare two retrievers](docs/guides/langchain-retriever.md) · [Record a search](python/README.md#langchain) · [Check a reindex](examples/stale-rag/) |
 | Ragas JSONL files | [Find lost sources even when ID recall stays flat](examples/ragas/) |
 | Promptfoo or DeepEval results | [Compare exported source IDs](examples/README.md#promptfoo-and-deepeval-reuse-your-existing-evaluations) |
 | A vector store or a Dify app | [Adapters](examples/adapters/) · [Dify capture](examples/dify-capture/) |
@@ -140,7 +142,7 @@ In your project folder, run `memora-checks init` for Python or `npx memora-check
 
 Use a local test index. After you select a function, `init` can call it repeatedly. If your search uses external services, those calls may cost money. Keep customer data out of committed fixtures and reports.
 
-Have a local query log? In Python, `memora-checks seed queries.jsonl --out questions.txt` suggests frequent questions. Check for names and sensitive text before running `memora-checks init --questions questions.txt`. For Node, see [which features require the source checkout](javascript/README.md#run-from-source).
+Have a local query log? `memora-checks seed queries.jsonl --out questions.txt` suggests frequent questions. Check for names and sensitive text before running `memora-checks init --questions questions.txt`. In Node, put `npx` in front of both commands.
 
 [Python setup](python/README.md#set-it-up-in-your-own-repository) · [Node.js setup](javascript/README.md#set-it-up-in-your-own-project)
 
@@ -148,7 +150,7 @@ Have a local query log? In Python, `memora-checks seed queries.jsonl --out quest
 
 ## Share the result
 
-Generate a self-contained HTML report with the Python CLI. It includes question text and source IDs. Review it before sharing. For public examples, use synthetic cases or public datasets.
+Generate a self-contained HTML report. It includes question text and source IDs. Review it before sharing. For public examples, use synthetic cases or public datasets.
 
 ```sh
 memora-checks before.jsonl after.jsonl --k 5 --format html --output report.html --report-only
@@ -193,6 +195,6 @@ The higher-scoring agent won all four rounds overall. On a task that required ca
 
 Did a check change your decision to ship? [Tell us what happened](https://github.com/danielfullsite/memora-checks/issues/new?template=tried-it.yml) or [get help with your first comparison](https://github.com/danielfullsite/memora-checks/issues/4). Share aggregate counts only. Keep private queries, documents and identifiers out of public threads.
 
-If the check caught a regression you would have missed, star the repo to help other developers find it. Want to add an adapter? [Start contributing](CONTRIBUTING.md).
+Want to add an adapter? [Start contributing](CONTRIBUTING.md).
 
 Apache-2.0. Memora Core and Cloud are separate, proprietary products and are not required to use Memora Checks.

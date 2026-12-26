@@ -41,13 +41,15 @@ function list(items, targets, other, k) {
   return `<ol>${rows.join("")}</ol>${more}`;
 }
 
+const where = (rank) => (rank ? `rank ${rank}` : "not returned");
+
 function why(kind, row) {
   const reasons = [];
   if (row.abstain) reasons.push("should abstain, now returns a source");
-  for (const { source, before } of row.lost)
-    reasons.push(source === "(hit)" ? "a hit before, a miss now" : `lost ${source} (rank ${before} → not returned)`);
-  for (const { source, after } of row.found)
-    reasons.push(`found ${source} (not returned → rank ${after})`);
+  for (const { source, before, after } of row.lost)
+    reasons.push(source === "(hit)" ? "a hit before, a miss now" : `lost ${source} (${where(before)} → ${where(after)})`);
+  for (const { source, before, after } of row.found)
+    reasons.push(`found ${source} (${where(before)} → ${where(after)})`);
   for (const { source, before, after } of row.lower)
     reasons.push(`${source} moved rank ${before} → ${after}`);
   return escape(reasons.join("; ") || kind);

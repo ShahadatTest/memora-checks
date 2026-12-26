@@ -81,6 +81,9 @@ class RankedCommand(unittest.TestCase):
             self.assertEqual(self.run_cli(a, b, "--k=2", "--format=html")[0], 2)          # needs --output
             self.assertEqual(self.run_cli(a, b, "--k=2", "--format=html", "--output", out, "--json")[0], 2)
             self.assertEqual(self.run_cli("--demo", "--format", "html", "--output", out)[0], 0)
+            demo = out.read_text(encoding="utf-8")  # A source past k has a rank. "Not returned" is for one that is gone.
+            self.assertIn("lost returns-v2 (rank 1 → rank 3)", demo)
+            self.assertIn("found billing (rank 3 → rank 1)", demo)
             self.assertIn("refund window?", out.read_text(encoding="utf-8"))
 
     def test_against_puts_several_candidates_side_by_side(self):

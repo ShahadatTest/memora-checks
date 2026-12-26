@@ -388,9 +388,9 @@ def _html_why(kind: str, case: dict) -> str:
     if case.get("abstain"):
         bits.append("should abstain, now returns a source")
     for item in case.get("lost", []):
-        bits.append("a hit before, a miss now" if item["source"] == "(hit)" else f"lost {item['source']} (rank {item['before']} → not returned)")
+        bits.append("a hit before, a miss now" if item["source"] == "(hit)" else f"lost {item['source']} ({_where(item['before'])} → {_where(item['after'])})")
     for item in case.get("found", []):
-        bits.append(f"found {item['source']} (not returned → rank {item['after']})")
+        bits.append(f"found {item['source']} ({_where(item['before'])} → {_where(item['after'])})")
     for item in case.get("lower", []):
         bits.append(f"{item['source']} moved rank {item['before']} → {item['after']}")
     return escape("; ".join(bits)) or escape(kind)
