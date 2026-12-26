@@ -14,6 +14,7 @@ Usage: memora-check BASELINE CANDIDATE [options]
        memora-checks BEFORE.jsonl AFTER.jsonl --k N   Ranked results: name each question that lost its source
        memora-checks --demo                           Show that output on two made-up questions
        memora-checks init                             Set up the check in your own project (init --help)
+       memora-checks seed LOG                         Pick test questions from a query log (seed --help)
 
   BASELINE CANDIDATE    Ordered UTF-8 CSV or JSON files with question, expected and actual
   --max-regressions N   Maximum newly incorrect cases (integer 0–100000, default 0)
@@ -127,6 +128,7 @@ async function main() {
   // These options select the ranked-results comparison.
   const argv = process.argv.slice(2);
   if (argv[0] === "init" || argv[0] === "run") return (await import("./start.js")).main(argv);
+  if (argv[0] === "seed") return (await import("../src/seed.js")).main(argv.slice(1));
   if (argv.some((arg) => ["--k", "--demo", "--fields", "--against"].includes(arg.split("=")[0])))
     return ranked.main(argv.filter((arg) => arg !== "--no-telemetry"));
   let args;

@@ -74,6 +74,10 @@ recall@2: 0.5 before, 0.5 after (2 questions)
   WORSE refund window?: lost returns-v2 (rank 1 -> rank 3)
 ```
 
+Add `--format html --output report.html` to write a self-contained report with both rankings side by side.
+
+Compare several candidates with one baseline: `memora-checks base.jsonl --against a.jsonl b.jsonl --k 5 --labels A,B` prints one table, the questions that got worse in every candidate, then each candidate's own list.
+
 Record each version with your own retriever, then compare the two files:
 
 ```js

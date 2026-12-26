@@ -82,6 +82,61 @@ test("CSV matches Python for the demo and real files without changing exit codes
   }
 });
 
+test("HTML writes the shared demo and escapes question and source IDs", () => {
+  const output = join(dir, "ranked.html");
+  const format = ["--format", "html", "--output", output];
+  const demo = run(process.execPath, [cli, "--demo", ...format]);
+  assert.deepEqual([demo.status, demo.stdout, demo.stderr], [0, "", ""]);
+  const page = readFileSync(output, "utf8");
+  assert.match(page, /^<!doctype html>/);
+  assert.match(page, /<div class="case worse">/);
+  assert.match(page, /<h4>before<\/h4>.*<h4>after<\/h4>/);
+  assert.match(page, /<li class="hit"[^>]*>returns-v2<\/li>/);
+  assert.match(page, /<details><summary>All 2 questions<\/summary>/);
+
+  const id = "<question>&", source = '<source "quoted">';
+  const a = file("html-before.jsonl", [
+    { id, relevant: [source], retrieved: [source] },
+    { id: "unlabeled", retrieved: ["old"] },
+  ]);
+  const b = file("html-after.jsonl", [
+    { id, relevant: [source], retrieved: [] },
+    { id: "unlabeled", retrieved: ["new"] },
+  ]);
+  const comparison = run(process.execPath, [cli, a, b, "--k", "1", ...format]);
+  assert.deepEqual([comparison.status, comparison.stdout, comparison.stderr], [1, "", ""]);
+  const changed = readFileSync(output, "utf8");
+  assert.match(changed, /&lt;question&gt;&amp;/);
+  assert.match(changed, /&lt;source &quot;quoted&quot;&gt;/);
+  assert.match(changed, /<li class="gone"[^>]*>old<\/li>/);
+  assert.doesNotMatch(changed, /<question>|<source /);
+});
+
+test("HTML needs an output path and cannot be combined with JSON", () => {
+  const missing = run(process.execPath, [cli, "--demo", "--format", "html"]);
+  assert.equal(missing.status, 2);
+  assert.match(missing.stderr, /--format html needs --output/);
+
+  const mixed = run(process.execPath, [cli, "--demo", "--format", "html", "--json"]);
+  assert.equal(mixed.status, 2);
+  assert.match(mixed.stderr, /choose --json or --format html/);
+});
+
+test("HTML matches Python for the demo and ranked logs", () => {
+  const pythonCommand = process.platform === "win32" ? "python" : "python3";
+  const a = file("html-parity-before.jsonl", before);
+  const b = file("html-parity-after.jsonl", after);
+  const nodeOutput = join(dir, "node-report.html");
+  const pythonOutput = join(dir, "python-report.html");
+  for (const args of [["--demo"], [a, b, "--k", "2"]]) {
+    const flags = [...args, "--format", "html", "--output"];
+    const js = run(process.execPath, [cli, ...flags, nodeOutput]);
+    const py = run(pythonCommand, [python, ...flags, pythonOutput]);
+    assert.equal(js.status, py.status, py.stderr);
+    assert.equal(readFileSync(nodeOutput, "utf8"), readFileSync(pythonOutput, "utf8").replaceAll("\r\n", "\n"));
+  }
+});
+
 test("own files, several runs and the job summary match Python", { skip: run("python3", ["--version"]).error && "needs python3" }, () => {
   const report = (name, index, ids, ok) => {
     const row = { query_id: 7, gold: ["x"], got: { ids }, ok, topic: "law" };

@@ -22,9 +22,6 @@ uvx memora-checks --demo     # Python 3.10+
 npx memora-checks --demo     # Node.js 20+
 ```
 
-In Node, compare one ranked baseline with several candidates using
-`npx memora-checks baseline.jsonl --against a.jsonl b.jsonl --k 5 --labels A,B`.
-
 Or repeat the run in the picture, with the real files:
 
 ```sh
@@ -57,7 +54,7 @@ npm install --save-dev --ignore-scripts memora-checks
 npx memora-checks init
 ```
 
-Have a log of what people asked? `memora-checks seed queries.jsonl --out questions.txt` picks the ten worth checking, most asked first, with anything that looks like a person dropped; no model, nothing leaves your machine. Then `memora-checks init --questions questions.txt`.
+Have a log of what people asked? `memora-checks seed queries.jsonl --out questions.txt` picks up to ten worth checking, most asked first. It drops lines with e-mail addresses, phone numbers, long numbers or keys, but not people's names, so read the file before you use it. No model, nothing leaves your machine. Python only for now. Then `memora-checks init --questions questions.txt`.
 
 What it writes, and what to do when it picks the wrong function: [Python](python/README.md#set-it-up-in-your-own-repository) · [TypeScript and JavaScript](javascript/README.md#set-it-up-in-your-own-project)
 
@@ -91,9 +88,9 @@ Already using Ragas, DeepEval or promptfoo? Keep it. If it saves results per que
 
 ## More
 
-- **About to change something?** [Embedding model](docs/guides/embedding-model-change.md) · [index](docs/guides/reindex.md) · [chunking](docs/guides/chunking-change.md) · [reranker](docs/guides/reranker-change.md)
+- **About to change something?** [Embedding model](docs/guides/embedding-model-change.md) · [index](docs/guides/reindex.md) · [chunking](docs/guides/chunking-change.md) · [reranker](docs/guides/reranker-change.md) · [runtime or quantization](docs/guides/runtime-change.md)
 - **Your stack:** [LangChain](python/README.md#langchain) · [LlamaIndex, Promptfoo, DeepEval](examples/README.md) · [Qdrant, Chroma, Haystack](examples/adapters/) · [Dify](examples/dify-capture/) · [GitHub Actions](examples/github-actions/)
-- **In your tooling:** [pytest fixtures](python/README.md#inside-pytest) · [HTML report](python/README.md#a-report-you-can-open) · [CSV](python/README.md#a-report-you-can-open) · [README badge](examples/github-actions/README.md#put-the-result-in-your-readme)
+- **In your tooling:** [pytest fixtures](python/README.md#inside-pytest) · [HTML report](python/README.md#a-report-you-can-open) ([see one](https://htmlpreview.github.io/?https://github.com/danielfullsite/memora-checks/blob/main/examples/ranked/report.html)) · [CSV](python/README.md#a-report-you-can-open) · [README badge](examples/github-actions/README.md#put-the-result-in-your-readme)
 - **Everything else:** [the long guide](docs/guide.md), with notebooks, pre-commit, agent skills and privacy
 - **Other languages:** [简体中文](README.zh-CN.md) · [Português](README.pt-BR.md) · [日本語](README.ja.md) · [Español (skills)](skills/README.es.md)
 

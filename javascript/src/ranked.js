@@ -4,6 +4,7 @@
 import { appendFile, readdir, readFile, stat, writeFile } from "node:fs/promises";
 import { basename, extname, join } from "node:path";
 import { parseArgs } from "node:util";
+import { htmlReport } from "./ranked-html.js";
 
 const KINDS = ["worse", "better", "mixed", "lower"];
 
@@ -394,7 +395,8 @@ BEFORE and AFTER are files, or folders with several runs of the same version.
   --max-lost N      Questions allowed to get worse (default 0)
   --report-only     Exit 0 whatever got worse
   --github-summary  Also write the report to the job summary
-  --format csv      Print one CSV row per question
+  --format FORMAT   Write text (default), CSV, or HTML
+  --output PATH     Write the report to a file (required for HTML)
   --json            Print the full comparison as JSON
   --demo            Show the output on two made-up questions
 
@@ -513,6 +515,7 @@ export async function main(argv) {
         demo: { type: "boolean" },
         json: { type: "boolean" },
         format: { type: "string", default: "text" },
+        output: { type: "string" },
         help: { type: "boolean", short: "h" },
       },
     });
@@ -520,11 +523,20 @@ export async function main(argv) {
       console.log(usage);
       return 0;
     }
-    if (!["text", "csv"].includes(values.format)) throw new Error("--format must be text or csv");
-    if (values.json && values.format === "csv") throw new Error("choose --json or --format csv, not both");
+    if (!["text", "csv", "html"].includes(values.format)) throw new Error("--format must be text, csv or html");
+    if (values.json && values.format !== "text")
+      throw new Error(`choose --json or --format ${values.format}, not both`);
+    if (values.format === "html" && !values.output) throw new Error("--format html needs --output report.html");
+    const emit = async (result, before, after, plain) => {
+      let rendered = plain;
+      if (values.format === "csv") rendered = csvReport(result, before, after);
+      if (values.format === "html") rendered = htmlReport(result, before, after);
+      if (values.output) await writeFile(values.output, rendered + "\n", "utf8");
+      else console.log(rendered);
+    };
     if (values.demo) {
       const result = compare(...DEMO, 2);
-      console.log(values.format === "csv" ? csvReport(result, [DEMO[0]], [DEMO[1]]) : text(result));
+      await emit(result, [DEMO[0]], [DEMO[1]], text(result));
       return 0;
     }
     const fields = values.fields ? pairs(values.fields) : {};
@@ -553,7 +565,7 @@ export async function main(argv) {
       const markdown = `## Questions that got worse\n\n\`\`\`\`text\n${report}\n\`\`\`\`\n`;
       await appendFile(process.env.GITHUB_STEP_SUMMARY, markdown);
     }
-    console.log(values.format === "csv" ? csvReport(result, before, after) : values.json ? JSON.stringify(result) : report);
+    await emit(result, before, after, values.json ? JSON.stringify(result) : report);
     if (values["report-only"]) return 0;
     return result.worse.length + result.mixed.length > Number(values["max-lost"]) ? 1 : 0;
   } catch (error) {
