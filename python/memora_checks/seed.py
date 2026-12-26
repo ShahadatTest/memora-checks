@@ -28,7 +28,8 @@ PERSONAL = re.compile(
     r"|https?://\S*\?\S+"                   # URL with a query string
     r"|\b[A-Z]{2}\d{2}[A-Z0-9]{11,30}\b"    # IBAN
     r"|(?<![A-Za-z0-9])(?:[a-z_]*(?:api[_ -]?key|token|secret|password|passwd|bearer|authorization|credential)s?)"
-    r"(?:\s*[:=]\s*(?:(?:basic|bearer)\s+)?|\s+(?:is|was|basic|bearer)\s*[:=]?\s+)\S{4,}"  # something pasted after a name for it
+    r"(?:[\"']?\s*[:=]\s*[\"']?(?:(?:basic|bearer)\s+)?|\s+(?:is|was|basic|bearer)\s*[:=]?\s+)\S{4,}"  # pasted after a name for it
+    r"|(?<![A-Za-z0-9])(?:bearer|basic)\s+(?=\S*\d|\S*[a-z]\S*[A-Z]|\S*[A-Z]\S*[a-z])\S{12,}"  # a bare auth header value
     r"|(?<![A-Za-z0-9])(?:sk|pk|rk|ghp|gho|ghs|ghu|ghr|hf|gsk|pcsk|xox[abprs]|github_pat)[-_][A-Za-z0-9_-]{10,}"
     r"|(?<![A-Za-z0-9])(?:AIza[A-Za-z0-9_-]{20,}|AKIA[A-Z0-9]{12,}|ASIA[A-Z0-9]{12,}|eyJ[A-Za-z0-9_-]{15,})",  # a key by its shape
     re.I,
