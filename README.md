@@ -110,7 +110,7 @@ npm install --save-dev --ignore-scripts memora-checks
 npx memora-checks before.jsonl after.jsonl --k 5
 ```
 
-Memora Checks measures which sources were retrieved. It cannot tell you whether the model answered correctly. To see changes without scoring them, record questions without expected IDs.
+The retrieval CLI measures which sources were retrieved. To check what the agent said or did with that evidence, see [Same source, wrong answer](lab/03-same-source/). To see changes without scoring them, record questions without expected IDs.
 
 <details>
 <summary><strong>Record two runs with your search function</strong></summary>
@@ -153,6 +153,7 @@ memora-checks before.jsonl after.jsonl --k 5 --format html --output report.html 
 
 ## What it has found
 
+- **[Benchmark Lab 03](lab/03-same-source/) · Same source, wrong answer.** Five simulated flight changes earned full credit. Four replies misstated the same $414 refund. [Replay a cancellation decision offline](https://github.com/danielfullsite/memora-checks/raw/refs/heads/main/lab/03-same-source/memora-lab-03.zip) · [Check your own records](lab/03-same-source/CHECK.md)
 - **[Benchmark Lab 02](lab/02-smoke-tests/) · Can 20 questions catch the eight losses?** A random sample of 20 from the 300 LanceDB questions misses every loss 57.19% of the time. [Download the offline calculator](https://github.com/danielfullsite/memora-checks/raw/refs/heads/main/lab/02-smoke-tests/memora-lab-02.zip)
 - **[Benchmark Lab 01](lab/01-retrieval-depth/) · Does doubling search depth fix a model switch?** Switching from MiniLM-L6 to MPNet gained 367 top-three hits and lost 318. Looking six results deep recovered 170 of the losses. [Explore four changes offline](lab/) · [Try it on your own rankings](lab/01-retrieval-depth/#try-your-own-rankings)
 - **Six RAG libraries, two years apart.** Nothing got reliably worse. LangChain, LlamaIndex and txtai did not change a single question. LanceDB, Haystack and Chroma gained 68 and lost 31. [Report, data and scripts](reports/2026-12-two-year-upgrade/)
