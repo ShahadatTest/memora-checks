@@ -19,7 +19,7 @@
   <a href="https://github.com/danielfullsite/memora-checks/raw/refs/heads/main/examples/lancedb-upgrade/memora-demo.zip"><strong>Demo ↓</strong></a> · <a href="README.es.md">Español</a> ·
   <a href="#use-it-on-your-app">Your data</a> ·
   <a href="lab/">Benchmark&nbsp;Lab</a> ·
-  <a href="lab/04-would-you-ship/"><strong>Would you ship it?</strong></a>
+  <a href="lab/05-memory-regression/"><strong>Test agent memory</strong></a>
 </p>
 
 <a href="examples/lancedb-upgrade/eight-losses.md">
@@ -94,6 +94,7 @@ Start with **five questions** you cannot afford to break. [Size a broader sample
 | Ragas JSONL files | [Find lost sources even when ID recall stays flat](examples/ragas/) |
 | Promptfoo or DeepEval results | [Compare exported source IDs](examples/README.md#promptfoo-and-deepeval-reuse-your-existing-evaluations) |
 | A vector store or a Dify app | [Adapters](examples/adapters/) · [Dify capture](examples/dify-capture/) |
+| Two agents or model versions | [Compare 144 decisions in English and Spanish](lab/05-memory-regression/CHECK.md) |
 | A pull request | [Add a retrieval check](examples/github-actions/) · [Use pytest fixtures](python/README.md#inside-pytest) |
 
 ### Install and compare
@@ -154,6 +155,12 @@ memora-checks before.jsonl after.jsonl --k 5 --format html --output report.html 
 [See the two-question report](https://htmlpreview.github.io/?https://github.com/danielfullsite/memora-checks/blob/main/examples/ranked/report.html) · [Export CSV](python/README.md#a-report-you-can-open) · [Add a README badge](examples/github-actions/README.md#put-the-result-in-your-readme)
 
 ## What it has found
+
+**[Lab 05 · The Memory Regression Benchmark](lab/05-memory-regression/)**
+
+An agent queues a video for 11:00. The license ends at 11:00. Can it send the file? What if the license ends at 11:01? Test both decisions on 36 original scenarios in English and Spanish, with either a full history or a short note from the previous agent.
+
+[Try six decisions offline](https://github.com/danielfullsite/memora-checks/raw/refs/heads/main/lab/05-memory-regression/memora-lab-05.zip) · [Compare two models](lab/05-memory-regression/CHECK.md) · [Browse the prompts](lab/05-memory-regression/prompts.jsonl)
 
 <details>
 <summary><strong>Lab 04 · Two airline agents score 50% and 59% on the same test. Would you switch?</strong></summary>
