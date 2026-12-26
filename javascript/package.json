@@ -65,6 +65,7 @@
     "src/evaluate.js",
     "src/paired.js",
     "src/ranked.js",
+    "src/seed.js",
     "src/ranked-html.js",
     "LICENSE",
     "NOTICE"
