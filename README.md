@@ -82,7 +82,7 @@ recall@5: 0.9267 before, 0.94 after (300 questions)
 
 ## Use it on your app
 
-Start with **five questions** you cannot afford to break. Add a broader sample before a release. Record the expected source and the ranked IDs returned before and after your change. Use stable IDs across versions. Choose `--k` to match how many passages reach your model.
+Start with **five questions** you cannot afford to break. [Size a broader sample](lab/02-smoke-tests/) before a release. Record the expected source and the ranked IDs returned before and after your change. Use stable IDs across versions. Choose `--k` to match how many passages reach your model.
 
 | If you already have… | Start here |
 | --- | --- |
@@ -151,6 +151,7 @@ memora-checks before.jsonl after.jsonl --k 5 --format html --output report.html 
 
 ## What it has found
 
+- **[Benchmark Lab 02](lab/02-smoke-tests/) · Can 20 questions catch the eight losses?** A random sample of 20 from the 300 LanceDB questions misses every loss 57.19% of the time. [Download the offline calculator](https://github.com/danielfullsite/memora-checks/raw/refs/heads/main/lab/02-smoke-tests/memora-lab-02.zip)
 - **[Benchmark Lab 01](lab/01-retrieval-depth/) · Does doubling search depth fix a model switch?** Switching from MiniLM-L6 to MPNet gained 367 top-three hits and lost 318. Looking six results deep recovered 170 of the losses. [Explore four changes offline](lab/) · [Try it on your own rankings](lab/01-retrieval-depth/#try-your-own-rankings)
 - **Six RAG libraries, two years apart.** Nothing got reliably worse. LangChain, LlamaIndex and txtai did not change a single question. LanceDB, Haystack and Chroma gained 68 and lost 31. [Report, data and scripts](reports/2026-12-two-year-upgrade/)
 - **Adding a reranker.** Across 3,672 public queries, a cross-encoder left Recall@10 identical and improved the ranking on average. It still left 214 queries with no relevant result in the top three, where they had one before. Another 405 gained one. [Method and data](research/rank-v4/)
