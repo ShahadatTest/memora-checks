@@ -26,7 +26,7 @@ An [independent implementation in Node.js](01-retrieval-depth/audit.mjs) verifie
 
 Use [two saved runs](01-retrieval-depth/#try-your-own-rankings) to see whether your results follow the same pattern. A null result is useful too. The most interesting reports explain whether the comparison changed a release decision.
 
-- **Public study** — unzip the download, open §explorer.html§, choose a dataset and save a PNG or Markdown summary.
+- **Public study** — unzip the download, open `explorer.html`, choose a dataset and save a PNG or Markdown summary.
 - **Your data** — review the local aggregate summary and share only approved counts. Even small totals can be sensitive. Keep queries, source IDs, customer names and files private.
 - **Replication or correction** — [share a result in the community thread](https://github.com/danielfullsite/memora-checks/issues/4). Mention the study number, what changed, the cutoff and the outcome.
 

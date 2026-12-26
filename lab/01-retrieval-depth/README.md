@@ -10,7 +10,7 @@ We followed those 318 queries down MPNet’s ranked lists. At six results, **170
 
 [**Download the offline explorer · ZIP · EN / ES**](https://github.com/danielfullsite/memora-checks/raw/refs/heads/main/lab/01-retrieval-depth/memora-lab-01.zip) · [Results CSV](results.csv) · [Reproduce](#reproduce) · [Try your data](#try-your-own-rankings)
 
-Unzip the download and open [§explorer.html§](explorer.html) in your browser. Switch model, dataset or depth and export a PNG or Markdown summary. The file includes all data for the charts and works offline.
+Unzip the download and open [`explorer.html`](explorer.html) in your browser. Switch model, dataset or depth and export a PNG or Markdown summary. The file includes all data for the charts and works offline.
 
 <details>
 <summary>Resumen en español</summary>
@@ -19,7 +19,7 @@ Al cambiar de MiniLM-L6 a MPNet, **367 consultas ganaron una fuente relevante y 
 
 Al revisar seis resultados de MPNet, 170 de las 318 consultas recuperaron al menos un documento marcado como relevante. En 156 apareció una fuente original y en 14 solo aparecieron otras fuentes relevantes. **148 siguieron sin acierto**. Si comparamos ambos modelos con seis resultados, sobre las 3,672 consultas hay 303 pérdidas y 330 ganancias.
 
-El estudio analiza rankings publicados. Las etiquetas de relevancia pueden estar incompletas. No medimos la calidad de las respuestas, el costo ni la latencia. Descomprime el ZIP, abre §explorer.html§ en tu navegador y pulsa **ES** para cambiar el idioma. Puedes guardar una imagen o un resumen con cifras públicas. Para usar tus datos, sigue el ejemplo de dos archivos locales más abajo.
+El estudio analiza rankings publicados. Las etiquetas de relevancia pueden estar incompletas. No medimos la calidad de las respuestas, el costo ni la latencia. Descomprime el ZIP, abre `explorer.html` en tu navegador y pulsa **ES** para cambiar el idioma. Puedes guardar una imagen o un resumen con cifras públicas. Para usar tus datos, sigue el ejemplo de dos archivos locales más abajo.
 
 </details>
 
