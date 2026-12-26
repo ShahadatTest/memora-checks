@@ -2,7 +2,7 @@
 // Show which questions got worse between two retrieval runs. Same rules and output as python/memora_checks/ranked.py.
 // No dependencies, no network.
 import { appendFile, readdir, readFile, stat, writeFile } from "node:fs/promises";
-import { extname, join } from "node:path";
+import { basename, extname, join } from "node:path";
 import { parseArgs } from "node:util";
 import { htmlReport } from "./ranked-html.js";
 
@@ -313,9 +313,10 @@ const DEMO = [
 ];
 
 /** The report the command prints. */
+const recall = (value) => (Number.isInteger(value) ? value.toFixed(1) : String(value));
+
 export function text(result) {
   const lines = [];
-  const recall = (value) => (Number.isInteger(value) ? value.toFixed(1) : String(value));
   const where = (rank) => (rank ? `rank ${rank}` : "not returned");
   if (result.runs)
     lines.push(`${result.runs[0]} runs before, ${result.runs[1]} after: lost means in every run before and none after`);
@@ -373,10 +374,15 @@ function csvReport(result, before, after) {
     });
     rows.push([id, status, JSON.stringify(lost), JSON.stringify(gained), ...ranks]);
   }
+  return csvRows(rows);
+}
+
+function csvRows(rows) {
   return rows.map((row) => row.map((cell) => `"${String(cell).replaceAll('"', '""')}"`).join(",")).join("\n");
 }
 
 export const usage = `Usage: memora-checks BEFORE AFTER --k N [options]
+       memora-checks BEFORE --against CANDIDATE [CANDIDATE ...] --k N [options]
        memora-checks --demo
 
 BEFORE and AFTER are files, or folders with several runs of the same version.
@@ -384,6 +390,7 @@ BEFORE and AFTER are files, or folders with several runs of the same version.
   --k N             How many results reach your model
   --fields NAMES    Names in your own file: rows=results,id=query_id,relevant=gold,retrieved=ids
   --same NAMES      Refuse to compare if these differ between runs: index,model
+  --labels NAMES    Comma-separated names for --against candidates
   --common          Compare the questions both sides hold and list the rest
   --max-lost N      Questions allowed to get worse (default 0)
   --report-only     Exit 0 whatever got worse
@@ -427,13 +434,78 @@ function checkSame(paths, contents, fields, names) {
 }
 
 /** Run the command. Returns the exit code. */
+async function against(baseline, candidates, fields, k, values) {
+  const labels = values.labels
+    ? values.labels.split(",")
+    : candidates.map((name) => basename(name, extname(basename(name))));
+  if (labels.length !== candidates.length || new Set(labels).size !== labels.length)
+    throw new Error("--labels needs one distinct name per --against file");
+
+  const basePaths = await files(baseline);
+  const baseContents = await Promise.all(basePaths.map(read));
+  const base = baseContents.map((content) => parse(content, fields));
+  const rows = [];
+  let everywhere;
+  for (const [index, candidate] of candidates.entries()) {
+    const paths = await files(candidate);
+    const contents = await Promise.all(paths.map(read));
+    if (values.same)
+      checkSame([...basePaths, ...paths], [...baseContents, ...contents], fields, values.same.split(","));
+    let [before, after, extra] = [base, contents.map((content) => parse(content, fields)), {}];
+    if (values.common) [before, after, extra] = shared(before, after);
+    const result = { ...compareRuns(before, after, k), ...extra };
+    rows.push({ label: labels[index], ...result });
+    const ids = new Set([...result.worse, ...result.mixed].map(({ id }) => id));
+    everywhere = everywhere ? new Set([...everywhere].filter((id) => ids.has(id))) : ids;
+  }
+
+  const width = Math.max("candidate".length, ...labels.map((label) => [...label].length));
+  const padLabel = (label) => label + " ".repeat(width - [...label].length);
+  const lines = [
+    `baseline ${baseline}, ${rows.length} candidates, ${rows[0].scored} scored questions`,
+    `${padLabel("candidate")}  ${`recall@${k}`.padEnd(18)}  worse  better  mixed  lower`,
+  ];
+  const counts = (result) => KINDS.map((kind) => result[kind].length);
+  for (const result of rows) {
+    const change = result.scored ? `${recall(result.recall_before)} to ${recall(result.recall_after)}` : "-";
+    const columns = counts(result).map((count, index) => String(count).padStart(index === 1 ? 6 : 5));
+    lines.push(`${padLabel(result.label)}  ${change.padEnd(18)}  ${columns.join("  ")}`);
+  }
+  if (everywhere.size) {
+    const ids = [...everywhere].sort(byCodePoint);
+    lines.push(`worse in every candidate: ${ids.length}: ${ids.slice(0, 10).join(", ")}${ids.length > 10 ? ", ..." : ""}`);
+  }
+  for (const result of rows) {
+    const bad = text(result).split("\n").filter((line) => /^  (WORSE|MIXED)/.test(line));
+    if (bad.length) lines.push(`${result.label}:`, ...bad);
+  }
+
+  const plain = lines.join("\n");
+  if (values["github-summary"]) {
+    if (!process.env.GITHUB_STEP_SUMMARY) throw new Error("--github-summary needs GITHUB_STEP_SUMMARY");
+    await appendFile(process.env.GITHUB_STEP_SUMMARY, `## Candidates against ${baseline}\n\n\`\`\`\`text\n${plain}\n\`\`\`\`\n`);
+  }
+  if (values.json) console.log(JSON.stringify({ k, baseline, candidates: rows }));
+  else if (values.format === "csv") {
+    const csvRecall = (value) => value === null ? "" : recall(value);
+    console.log(csvRows([
+      ["candidate", "recall_before", "recall_after", ...KINDS],
+      ...rows.map((r) => [r.label, csvRecall(r.recall_before), csvRecall(r.recall_after), ...counts(r)]),
+    ]));
+  } else console.log(plain);
+  return !values["report-only"] && rows.some((r) => r.worse.length + r.mixed.length > Number(values["max-lost"])) ? 1 : 0;
+}
+
 export async function main(argv) {
   try {
-    const { positionals, values } = parseArgs({
+    const { positionals, values, tokens } = parseArgs({
       args: argv,
       allowPositionals: true,
+      tokens: true,
       options: {
         k: { type: "string" },
+        against: { type: "boolean" },
+        labels: { type: "string" },
         fields: { type: "string" },
         same: { type: "string" },
         common: { type: "boolean" },
@@ -469,9 +541,16 @@ export async function main(argv) {
     }
     const fields = values.fields ? pairs(values.fields) : {};
     const k = values.k ?? (fields.hit ? "1" : undefined);
-    if (positionals.length !== 2 || k === undefined) throw new Error("name the two files and --k, or use --demo");
+    if (positionals.length < 2 || (!values.against && positionals.length !== 2) || k === undefined) throw new Error("name the two files and --k, or use --demo");
     if (!/^\d+$/.test(k) || !Number(k) || !/^\d+$/.test(values["max-lost"]))
       throw new Error("--k must be at least 1 and --max-lost at least 0");
+    if (values.against) {
+      const marker = tokens.findIndex((token) => token.kind === "option" && token.name === "against");
+      if (tokens.slice(0, marker).filter((token) => token.kind === "positional").length !== 1)
+        throw new Error("name one baseline before --against and the candidates after it");
+      return await against(positionals[0], positionals.slice(1), fields, Number(k), values);
+    }
+    if (values.labels !== undefined) throw new Error("--labels requires --against");
     const sides = [await files(positionals[0]), await files(positionals[1])];
     const paths = sides.flat();
     const contents = await Promise.all(paths.map(read));

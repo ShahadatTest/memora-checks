@@ -20,7 +20,7 @@ La política actual aparece en primer lugar, pero una revisión obsoleta llega a
 npm install --save-dev --ignore-scripts memora-checks@0.1.11
 ```
 
-[npm 0.1.11](https://www.npmjs.com/package/memora-checks/v/0.1.11) incluye `init`, `run` y comparaciones con salida en texto, JSON o CSV. [El código de la rama principal](#ejecutar-desde-el-código-fuente) también ofrece `seed`, informes HTML y adaptadores para Qdrant y Chroma.
+[npm 0.1.11](https://www.npmjs.com/package/memora-checks/v/0.1.11) incluye `init`, `run` y comparaciones con salida en texto, JSON o CSV. [El código de la rama principal](#ejecutar-desde-el-código-fuente) también ofrece `seed`, `--against`, informes HTML y adaptadores para Qdrant y Chroma.
 
 ## Ve qué preguntas perdieron su fuente
 
@@ -104,6 +104,8 @@ node javascript/cli/check.js examples/lancedb-upgrade/before.jsonl examples/lanc
 ```
 
 Abre `report.html` en tu equipo. Los informes incluyen preguntas e identificadores de fuentes. Revísalos antes de compartirlos.
+
+Para comparar varias versiones contra una referencia, ejecuta `node javascript/cli/check.js base.jsonl --against a.jsonl b.jsonl --k 5 --labels A,B`. El informe muestra las pérdidas comunes y las preguntas que perdió cada versión.
 
 Para seleccionar preguntas de un registro local, ejecuta `node javascript/cli/check.js seed queries.jsonl --out questions.txt`. Por defecto selecciona hasta diez preguntas frecuentes y descarta las que solo aparecen una vez. Filtra algunos datos personales y claves, pero puede incluir nombres. Revisa el archivo antes de usar `init --questions questions.txt` en tu aplicación.
 

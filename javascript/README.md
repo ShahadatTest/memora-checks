@@ -42,7 +42,7 @@ The current policy ranks first, but an obsolete revision reaches the model at ra
 npm install --save-dev --ignore-scripts memora-checks@0.1.11
 ```
 
-[npm 0.1.11](https://www.npmjs.com/package/memora-checks/v/0.1.11) includes `init`, `run` and ranked comparisons with text, JSON or CSV output. [The source checkout](#run-from-source) also has `seed`, HTML reports and Qdrant and Chroma adapters.
+[npm 0.1.11](https://www.npmjs.com/package/memora-checks/v/0.1.11) includes `init`, `run` and ranked comparisons with text, JSON or CSV output. [The source checkout](#run-from-source) also has `seed`, `--against`, HTML reports and Qdrant and Chroma adapters.
 
 ## Set it up in your own project
 
@@ -126,6 +126,8 @@ node javascript/cli/check.js examples/lancedb-upgrade/before.jsonl examples/lanc
 ```
 
 Open `report.html` locally. Reports include questions and source IDs. Review them before sharing.
+
+Compare several candidates with one baseline using `node javascript/cli/check.js base.jsonl --against a.jsonl b.jsonl --k 5 --labels A,B`. The table shows the losses shared by all candidates, followed by the questions each one lost.
 
 To draft questions from a local query log, run `node javascript/cli/check.js seed queries.jsonl --out questions.txt`. It selects up to ten frequently asked questions, skipping those asked only once by default. It filters some personal data and keys but can miss names. Review the file before using `init --questions questions.txt` in your app.
 
