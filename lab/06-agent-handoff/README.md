@@ -60,7 +60,7 @@ python3 panel.py finish ~/lab06-first --task review-en
 python3 panel.py score ~/lab06-first --task review-en
 ```
 
-The panel keeps the first replies fixed when generating continuation prompts. Use `notes.txt` in the trial directory for UTC time, visible model labels, settings, order, deviations and failed attempts. Record any automatic model selection as such. For a full trial, choose a new directory and omit `--task review-en` from **all three commands**.
+Fill all available first replies before running `finish`. Once a task produces continuation prompts, the notes, controls and their availability are fixed. The panel lists missing or invalid files in `missing_or_invalid`. An invalid sender note removes only its outgoing pairs. A missing control removes that recipient’s incoming pairs. A missing continuation leaves one pair unmeasured. The other results remain available. Use `notes.txt` in the trial directory for UTC time, visible model labels, settings, order, deviations and failed attempts. Record any automatic model selection as such. For a full trial, choose a new directory and omit `--task review-en` from **all three commands**.
 
 **Full design** · 6 task families × 2 languages × 6 directions = 72 paired records, from 36 sender replies, 36 controls and 72 continuations. That is **144 chats**, with shared observations. English and Spanish are matched versions of the same situations. The six families cover shipping fees, license withdrawal, refund exceptions, voided receipts, decision authority and a price change that should have no effect. Some themes recur from [Lab 05](https://github.com/danielfullsite/memora-checks/tree/main/lab/05-memory-regression).
 
@@ -114,7 +114,7 @@ See [TRAIL.md](TRAIL.md) for the separate command to verify against the original
 3. En otro chat nuevo del mismo agente, usa únicamente la nota y la misma actualización que genera la página.
 4. Si acertó con el caso completo y falló con la nota, registra una pérdida. Revisa también si el primer agente había acertado.
 
-El comparador se ejecuta en tu equipo. Usa solo acceso incluido y autorizado a los agentes. Desactiva memoria, herramientas y personalización. Conserva la primera respuesta. Registra cualquier intento inválido por separado y deja sin medir las comparaciones afectadas. Los JSON contienen las respuestas y deben quedar en privado.
+El comparador se ejecuta en tu equipo. Usa solo acceso incluido y autorizado a los agentes. Desactiva memoria, herramientas y personalización. Conserva la primera respuesta. Registra cualquier intento inválido por separado. El panel conserva las demás comparaciones y señala los archivos faltantes o inválidos en `missing_or_invalid`. Los JSON contienen las respuestas y deben quedar en privado.
 
 Para las seis direcciones, usa los tres comandos de [la guía](#test-all-six-directions) con `--task review-es` y una carpeta privada nueva. Cada archivo de `prompts/` corresponde a un chat independiente. Guarda la respuesta en el archivo del mismo nombre de `replies/`. En `finish-A-to-B` responde B. La prueba de un caso requiere 12 chats. El panel bilingüe completo requiere 144. Reporta cuántos intentos hiciste, los errores del primer paso, aciertos conservados, pérdidas, ganancias, fallos en ambos y respuestas `UNKNOWN`. Sin aciertos de control, la tasa de pérdida queda indefinida.
 

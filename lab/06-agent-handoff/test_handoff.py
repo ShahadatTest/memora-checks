@@ -188,6 +188,48 @@ class HandoffTests(unittest.TestCase):
         self.assertFalse(report["complete"])
         self.assertTrue(all(r["observed"]["lost"] == 1 for r in report["routes"]))
 
+    def test_bad_sender_retains_unrelated_routes(self):
+        trial = self.tmp / "trial"
+        task = "review-es"
+        panel.run("start", trial, task)
+        folder = trial / task / "replies"
+        for app in h.APPS:
+            (folder / f"start-{app}.txt").write_text("invalid" if app == "Gemini" else "REED|Nota")
+            (folder / f"full-{app}.txt").write_text("OWNER")
+        partial = panel.run("finish", trial, task)
+        self.assertEqual(partial["prepared"], 4)
+        self.assertEqual(partial["missing_or_invalid"], ["review-es/start-Gemini.txt"])
+        self.assertFalse(list(folder.glob("finish-Gemini-*")))
+        self.assertEqual(panel.run("score", trial, task)["recorded"], 0)
+        for path in folder.glob("finish*"):
+            if path.name != "finish-Claude-to-ChatGPT.txt":
+                path.write_text("OWNER")
+        report = panel.run("score", trial, task)
+        self.assertEqual((report["recorded"], report["planned"]), (3, 6))
+        self.assertEqual(len(list((trial / "records").glob("*.json"))), 3)
+        self.assertEqual(len(report["missing_or_invalid"]), 2)
+        self.assertEqual(report["controls"], 2)
+        (folder / "finish-Claude-to-Gemini.txt").unlink()
+        with self.assertRaises(ValueError):
+            panel.run("score", trial, task)
+
+    def test_missing_control_full_panel(self):
+        trial = self.tmp / "trial"
+        panel.run("start", trial)
+        for task in self.tasks:
+            folder = trial / task["id"] / "replies"
+            for app in h.APPS:
+                (folder / f"start-{app}.txt").write_text("A|Note")
+                if (task["id"], app) != ("parcel-en", "ChatGPT"):
+                    (folder / f"full-{app}.txt").write_text("UNKNOWN")
+        self.assertEqual(panel.run("finish", trial)["prepared"], 70)
+        for path in trial.glob("*/replies/finish*"):
+            path.write_text("UNKNOWN")
+        report = panel.run("score", trial)
+        self.assertEqual(report["recorded"], 70)
+        self.assertFalse(report["complete"])
+        self.assertEqual(report["missing_or_invalid"], ["parcel-en/full-ChatGPT.txt"])
+
     def test_cli(self):
         cmd = [sys.executable, str(h.ROOT / "handoff.py")]
         def run(*args):

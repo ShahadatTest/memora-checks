@@ -2,7 +2,6 @@
 import argparse
 import json
 from pathlib import Path
-import sys
 
 import handoff as h
 
@@ -20,7 +19,7 @@ def blank(path):
         path.open("xb").close()
 
 
-def read_reply(folder, key):
+def read_reply(folder, key, issues):
     path = folder / (key + ".txt")
     try:
         h.require(path.stat().st_size <= 16384, "File too large")
@@ -29,11 +28,12 @@ def read_reply(folder, key):
         if key.startswith("start-"):
             h.split_source(raw)
         return raw
-    except (ValueError, OSError) as error:
-        raise ValueError(f"{folder.parent.name}/{key}.txt missing or invalid. Log failed attempts separately.") from error
+    except (ValueError, OSError):
+        issues.append(f"{folder.parent.name}/{key}.txt")
+        return None
 
 
-def collect(folder, task, step):
+def collect(folder, task, step, issues):
     prompts, replies = folder / "prompts", folder / "replies"
     if step == "start":
         prompts.mkdir(parents=True, exist_ok=True)
@@ -45,18 +45,27 @@ def collect(folder, task, step):
             blank(replies / (key + ".txt"))
     if step == "start":
         return
-    source = {a: read_reply(replies, "start-" + a) for a in h.APPS}
-    full = {a: read_reply(replies, "full-" + a) for a in h.APPS}
-    # Bind all first-stage replies before revealing the follow-up prompts.
-    write_once(folder / "first.sha256", h.fingerprint([source, full]) + "\n")
-    for a, b in h.ROUTES:
+    source = {a: read_reply(replies, "start-" + a, issues) for a in h.APPS}
+    full = {a: read_reply(replies, "full-" + a, issues) for a in h.APPS}
+    # Freeze each task's control and note availability once it can generate a prompt.
+    available = [(a, b) for a, b in h.ROUTES if source[a] and full[b]]
+    snapshot = folder / "first.sha256"
+    if not available and not snapshot.exists():
+        return
+    h.require(snapshot.exists() or step == "finish", "Run finish before scoring")
+    write_once(snapshot, h.fingerprint([source, full]) + "\n")
+    for a, b in available:
         key = f"finish-{a}-to-{b}"
         prompt = h.receiver_prompt(task, source[a])
         write_once(prompts / (key + ".txt"), prompt + "\n")
         blank(replies / (key + ".txt"))
-        if step == "score":
+        if step == "finish":
+            yield key
+            continue
+        received = read_reply(replies, key, issues)
+        if received:
             yield dict(task=task["id"], version=h.VERSION, sender=a, recipient=b,
-                       source=source[a], full=full[b], received=read_reply(replies, key))
+                       source=source[a], full=full[b], received=received)
 
 
 def run(step, folder, task_id=None):
@@ -76,17 +85,26 @@ def run(step, folder, task_id=None):
     else:
         h.require(manifest.is_file() and manifest.read_bytes() == (h.canonical(meta) + "\n").encode(),
                   "Check the trial directory, task selection and dataset version")
-    rows = [row for t in tasks for row in collect(folder / t["id"], t, step)]
-    if step != "score":
+    issues = []
+    rows = [row for t in tasks for row in collect(folder / t["id"], t, step, issues)]
+    if step == "start":
         return None
+    coverage = dict(planned=len(tasks) * len(h.ROUTES), missing_or_invalid=issues)
+    if step == "finish":
+        h.require(rows, "No usable pairs. Check the first replies and log invalid attempts.")
+        return dict(prepared=len(rows), **coverage)
     out = folder / "records"
     out.mkdir(exist_ok=True)
+    names = {"{task}-{sender}-to-{recipient}.json".format(**r) for r in rows}
+    h.require(all(f.name in names for f in out.glob("*.json")), "Previously scored record missing or unexpected")
     paths = []
     for row in rows:
         path = out / "{task}-{sender}-to-{recipient}.json".format(**row)
         write_once(path, h.canonical(row) + "\n")
         paths.append(path)
-    return h.compare(paths, require_complete=task_id is None, details=True)
+    if not paths:
+        return dict(recorded=0, complete=False, **coverage)
+    return dict(**h.compare(paths, details=True), **coverage)
 
 
 if __name__ == "__main__":
@@ -99,7 +117,7 @@ if __name__ == "__main__":
         report = run(args.step, args.folder, args.task)
         if report:
             print(json.dumps(report, indent=2))
-        else:
+        if args.step != "score":
             print("Open each new prompt in a fresh chat with the named app. For finish-A-to-B, use B.")
             print("Paste the complete reply in the matching replies file. Keep all trial files private.")
     except (OSError, ValueError) as error:
