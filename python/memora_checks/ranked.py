@@ -266,6 +266,8 @@ def compare_runs(before: list[dict], after: list[dict], k: int) -> dict:
 
 
 # Two made-up questions: one source falls out of the first two results, another one comes in.
+NEXT = ("Two made-up questions. Your own: memora-checks before.jsonl after.jsonl --k 5\n"
+        "Docs, examples and source: https://github.com/danielfullsite/memora-checks")
 DEMO = (
     {"refund window?": (["returns-v2"], ["returns-v2", "faq"], False, None),
      "download an invoice?": (["billing"], ["faq", "terms", "billing"], False, None)},
@@ -608,6 +610,8 @@ def main(argv: list[str] | None = None, prog: str | None = None) -> int:
         result = compare(*DEMO, 2)
         report = _render(args.format, result, [DEMO[0]], [DEMO[1]], text(result))
         _emit(report, args.output)
+        if args.format == "text" and not args.json:
+            print(NEXT, file=sys.stderr)
         return 0
     try:
         fields = _pairs(args.fields) if args.fields else {}
