@@ -40,7 +40,10 @@ class RankedCommand(unittest.TestCase):
             self.assertEqual((code, json.loads(out)["passed"]), (0, True))
             record(b, {"q": ["x"], "r": ["x"]}, lambda q: ["x"])
             self.assertIn("add --k", self.run_cli(b, b)[2])
-        self.assertIn("1 worse, 1 better", self.run_cli("--demo")[1])
+        code, out, err = self.run_cli("--demo")
+        self.assertIn("1 worse, 1 better", out)
+        self.assertIn("github.com/danielfullsite/memora-checks", err)  # the pointer goes to stderr, never into the report
+        self.assertEqual(self.run_cli("--demo", "--format", "csv")[2], "")
 
     def test_csv_preserves_question_order_and_exact_ranked_cells(self):
         with tempfile.TemporaryDirectory() as tmp:

@@ -307,6 +307,8 @@ const demo = (refund, invoice) =>
     ["refund window?", { expected: ["returns-v2"], retrieved: refund, abstain: false, group: null }],
     ["download an invoice?", { expected: ["billing"], retrieved: invoice, abstain: false, group: null }],
   ]);
+const NEXT = "Two made-up questions. Your own: npx memora-checks before.jsonl after.jsonl --k 5\n" +
+  "Docs, examples and source: https://github.com/danielfullsite/memora-checks";
 const DEMO = [
   demo(["returns-v2", "faq"], ["faq", "terms", "billing"]),
   demo(["returns-v1", "faq", "returns-v2"], ["billing", "faq"]),
@@ -537,6 +539,7 @@ export async function main(argv) {
     if (values.demo) {
       const result = compare(...DEMO, 2);
       await emit(result, [DEMO[0]], [DEMO[1]], text(result));
+      if (values.format === "text" && !values.json) console.error(NEXT);
       return 0;
     }
     const fields = values.fields ? pairs(values.fields) : {};

@@ -64,6 +64,7 @@ test("prints and exits like the Python command", { skip: run("python3", ["--vers
   for (const args of [[a, b, "--k", "2"], [a, b, "--k=9"], [a, b, "--k", "2", "--max-lost", "3"], [t, t, "--k", "1"], [a, t, "--k", "1"], ["--demo"]]) {
     const [js, py] = [run(process.execPath, [cli, ...args]), run("python3", [python, ...args])];
     assert.deepEqual([js.status, js.stdout], [py.status, py.stdout]);
+    if (args[0] === "--demo") assert.match(js.stderr, /github\.com\/danielfullsite\/memora-checks/);
     if (js.status === 2 || args[0] === "--demo") continue;
     const json = [run(process.execPath, [cli, ...args, "--json"]), run("python3", [python, ...args, "--json"])];
     assert.deepEqual(JSON.parse(json[0].stdout), JSON.parse(json[1].stdout));
