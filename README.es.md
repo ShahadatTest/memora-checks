@@ -36,6 +36,12 @@ python ../ranked/ranked_diff.py before.jsonl after.jsonl --k 10 --report-only
 
 El párrafo del puesto 8 vuelve a entrar. Ahora hay seis pérdidas respecto a la búsqueda anterior al cambio con el mismo límite de diez. [Compara las preguntas para cada límite](examples/lancedb-upgrade/eight-losses.md).
 
+## ¿Qué olvida tu agente cuando cambias de modelo?
+
+[Lab 05](lab/05-memory-regression/#en-español) contiene 36 escenarios originales con dos variantes en inglés y español. El agente programa un envío para las 11:00 y a esa hora le retiran el permiso. ¿Qué cambia si lo retiran a las 11:01? Compara las decisiones de dos modelos con el mismo historial o después de un relevo.
+
+[Descargar el reto bilingüe](https://github.com/danielfullsite/memora-checks/raw/refs/heads/main/lab/05-memory-regression/memora-lab-05.zip) · [Comparar dos agentes](lab/05-memory-regression/CHECK.md#en-español)
+
 ## ¿Lo publicarías?
 
 Dos agentes intentan resolver las mismas 50 tareas de vuelos. El porcentaje de aciertos sube del 50 % al 59 %. [Toma la decisión en Lab 04](lab/04-would-you-ship/) o [descarga el reto en español](https://github.com/danielfullsite/memora-checks/raw/refs/heads/main/lab/04-would-you-ship/memora-lab-04.zip). Puedes guardar una tarjeta en PNG para preguntarle a tu equipo antes de revelar el resultado.
