@@ -116,6 +116,20 @@ for question in questions:
 - One retrieval per question. An agent that searches several times for one question needs `record` and your own list of IDs.
 - When one retriever calls others, only the final list is saved. Calls that skip the retriever, such as `similarity_search`, are not seen by LangChain callbacks.
 
+## Inside pytest
+
+Installing `memora-checks` registers a pytest plugin. Two fixtures; the failure message is the report above.
+
+```python
+def test_reindex_kept_every_source(retrieval_check):
+    retrieval_check("before.jsonl", "after.jsonl", k=5)          # files in the ranked format
+
+def test_new_embedding_model(retrieval_compare):
+    retrieval_compare(old_search, new_search, questions, k=5)    # two callables, asked here
+```
+
+`k` can also come from `pytest --memora-k 5`; `max_lost=` or `--memora-max-lost` allows a few. Both fixtures return the same dict as `--json`, so a test can assert on `result["worse"]` directly.
+
 ## Stop a bad change in CI
 
 Save `before.jsonl` once. In each build, create `after.jsonl` and run the same command. It exits with 1 when a question loses its source, 0 when none does, and 2 when the files cannot be compared. Allow a few with `--max-lost`, or add `--json`. The output prints your questions and source IDs, so keep the log private if they are sensitive.

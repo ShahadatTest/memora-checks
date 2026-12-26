@@ -56,6 +56,7 @@ Caveats, so nobody over-reads it: one MiniLM cross-encoder and one bi-encoder, n
 | See which of your questions broke, with one Python file | [Compare two runs of your own retriever](examples/ranked/) |
 | Check every pull request in your own GitHub Actions, with no saved baseline | [GitHub Actions example](examples/github-actions/) |
 | Show a `retrieval regressions` badge in your README | [Badge snippet](examples/github-actions/README.md#put-the-result-in-your-readme) |
+| Run it as a pytest test | [`retrieval_check` and `retrieval_compare` fixtures](python/README.md#inside-pytest) |
 | Record what a LangChain chain retrieves, without changing it | [LangChain recorder](python/README.md#langchain) |
 | Compare two captured Dify retrieval runs | [Dify capture guide and local demo](examples/dify-capture/) (Marketplace review pending) |
 | Compare Knolo receipt integrity with paired retrieval checks | [Local Knolo receipt demo](examples/knolo-receipts/) |
