@@ -4,6 +4,7 @@ import html
 import json
 from pathlib import Path
 import re
+import zipfile
 
 HERE = Path(__file__).resolve().parent
 
@@ -133,6 +134,8 @@ def preview(rows, narrow):
     lost = len(marks["lost"])
     aside = '' if narrow else f'<text x="34" y="265" font-size="19" fill="#d6d1ee">LanceDB 0.17.0 → 0.42.1</text>'
     shift = 0 if narrow else 21
+    logo = (HERE.parents[1] / "docs/brand/memora.svg").read_text(encoding="utf-8")
+    logo = logo.replace('width="1024" height="1024"', 'x="26" y="22" width="50" height="50"')
     return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}"
   font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif" role="img" aria-labelledby="t d">
 <title id="t">More hits, {lost} lost sources</title>
@@ -141,9 +144,7 @@ def preview(rows, narrow):
 <stop stop-color="#352264"/><stop offset="1" stop-color="#131120"/></radialGradient></defs>
 <rect width="100%" height="100%" rx="20" fill="url(#glow)"/>
 <g transform="translate(0 {shift})">
-<g transform="translate(51 47)" stroke="#c5afff" stroke-width="3.3" fill="none">
-<ellipse rx="17" ry="9"/><ellipse rx="17" ry="9" transform="rotate(60)"/><ellipse rx="17" ry="9" transform="rotate(120)"/>
-</g>
+{logo.strip()}
 <text x="82" y="53" font-family="ui-monospace,monospace" font-size="16" letter-spacing="1.4" fill="#d9ceff">MEMORA CHECKS</text>
 <text x="32" y="120" font-weight="700" font-size="58" letter-spacing="-2.5" fill="#ffffff">{old} <tspan fill="#b89bff">→</tspan> {new}<tspan font-size="28" letter-spacing="-1" fill="#c3bddc"> / {len(rows)}</tspan></text>
 <text x="35" y="154" fill="#d6d1ee" font-size="19">Expected source in the top 5</text>
@@ -178,6 +179,28 @@ def main():
                 raise SystemExit(f"{path.name} is stale. Run python3 {Path(__file__).name}")
         else:
             path.write_bytes(content.encode("utf-8"))
+
+    # Keep the standalone demo and the provenance of the adapted SQuAD data together.
+    archive = HERE / "memora-demo.zip"
+    credit = (
+        "# Memora Checks · LanceDB upgrade\n\n"
+        "Open demo.html in your browser. The interactive demo works offline.\n\n"
+        "Questions and paragraph names from SQuAD 1.1 by Rajpurkar et al.\n"
+        "https://github.com/rajpurkar/SQuAD-explorer\n\n"
+        "Adapted questions and rankings licensed under CC BY-SA 4.0.\n"
+        "https://creativecommons.org/licenses/by-sa/4.0/\n\n"
+        "Code, original data files and reproduction steps\n"
+        "https://github.com/danielfullsite/memora-checks/tree/main/examples/lancedb-upgrade/\n"
+    )
+    files = {"demo.html": page, "sources.md": credit}
+    if args.check:
+        with zipfile.ZipFile(archive) as z:
+            if z.namelist() != list(files) or any(z.read(n) != s.encode("utf-8") for n, s in files.items()):
+                raise SystemExit("The demo ZIP is stale")
+    else:
+        with zipfile.ZipFile(archive, "w") as z:
+            for name, content in files.items():
+                z.writestr(zipfile.ZipInfo(name), content.encode("utf-8"))
 
 
 if __name__ == "__main__":

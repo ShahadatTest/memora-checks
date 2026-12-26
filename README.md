@@ -1,15 +1,25 @@
-# Memora Checks
+<h1 align="center">
+  <img src="docs/brand/memora.svg" width="76" height="76" alt=""><br>
+  Memora Checks
+</h1>
 
-**Your RAG score went up. Which questions lost their source?**
+<p align="center">
+  <strong>Find the questions your RAG upgrade broke.</strong><br>
+  Compare two search runs locally. See which sources vanished, appeared or fell in rank.
+</p>
 
-Catch retrieval regressions after a reindex, embedding change or new reranker. Compare two saved runs locally with Python or Node.js. No account, API key or runtime dependencies.
+<p align="center">
+  <a href="https://github.com/danielfullsite/memora-checks/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/danielfullsite/memora-checks/actions/workflows/ci.yml/badge.svg"></a>
+  <a href="https://pypi.org/project/memora-checks/"><img alt="PyPI" src="https://img.shields.io/pypi/v/memora-checks?label=PyPI"></a>
+  <a href="https://www.npmjs.com/package/memora-checks"><img alt="npm" src="https://img.shields.io/npm/v/memora-checks?label=npm"></a>
+  <a href="LICENSE"><img alt="License: Apache-2.0" src="https://img.shields.io/badge/license-Apache--2.0-lightgrey"></a>
+</p>
 
-[![CI](https://github.com/danielfullsite/memora-checks/actions/workflows/ci.yml/badge.svg)](https://github.com/danielfullsite/memora-checks/actions/workflows/ci.yml)
-[![PyPI](https://img.shields.io/pypi/v/memora-checks?label=PyPI)](https://pypi.org/project/memora-checks/)
-[![npm](https://img.shields.io/npm/v/memora-checks?label=npm)](https://www.npmjs.com/package/memora-checks)
-[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-lightgrey)](LICENSE)
-
-[**Inspect the 8 losses**](examples/lancedb-upgrade/eight-losses.md) · [Interactive demo](examples/lancedb-upgrade/README.md#explore-the-300-questions) · [Run on your data](#use-it-on-your-app) · [Check every PR](examples/github-actions/)
+<p align="center">
+  <a href="https://github.com/danielfullsite/memora-checks/raw/refs/heads/main/examples/lancedb-upgrade/memora-demo.zip"><strong>Demo ↓</strong></a> ·
+  <a href="#use-it-on-your-app">Your data</a> ·
+  <a href="lab/">Benchmark&nbsp;Lab</a>
+</p>
 
 <a href="examples/lancedb-upgrade/eight-losses.md">
   <picture>
@@ -18,13 +28,39 @@ Catch retrieval regressions after a reindex, embedding change or new reranker. C
   </picture>
 </a>
 
-**Would you ship the upgrade?** Two versions of LanceDB searched the same 2,067 paragraphs. More of the 300 questions found their source, yet eight lost it. For one question about US presidents, the correct paragraph fell from rank **2** to **8**. An app that sends five passages to the model drops that evidence.
+**Would you ship it?** In a [LanceDB upgrade](reports/2026-12-two-year-upgrade/), 12 questions gained a source and [eight lost one](examples/lancedb-upgrade/eight-losses.md). The total improved. One question about US presidents saw its source drop from **rank 2 to rank 8**. An app using five passages would lose that evidence.
 
-[Change the cutoff on GitHub](examples/lancedb-upgrade/eight-losses.md#how-many-passages-reach-your-model) · [Read the experiment](reports/2026-12-two-year-upgrade/) · [Reproduce the chart](examples/lancedb-upgrade/)
+<details>
+<summary><strong>See what changes at 1, 3, 5 or 10 results</strong></summary>
+
+Both searches used the same 300 questions and 2,067 paragraphs. A hit means the expected paragraph made the cut.
+
+| Passages used | Before | After | Lost | Gained |
+| ---: | ---: | ---: | ---: | ---: |
+| 1 | 219 | 238 | 8 | 27 |
+| 3 | 263 | 273 | 7 | 17 |
+| 5 | 278 | 282 | 8 | 12 |
+| 10 | 290 | 289 | 6 | 5 |
+
+[Inspect the questions at each cutoff](examples/lancedb-upgrade/eight-losses.md#how-many-passages-reach-your-model) · [Reproduce the chart](examples/lancedb-upgrade/)
+
+</details>
 
 ## Try it
 
-### Replay the 300 questions
+[**Download the demo ZIP**](https://github.com/danielfullsite/memora-checks/raw/refs/heads/main/examples/lancedb-upgrade/memora-demo.zip), unzip it and open `demo.html` in your browser. Switch from 5 to 10 results and see which sources come back. No account, API key or model download required.
+
+### Two questions, one command
+
+Pick either command for the built-in example. One question gains a source and one loses it. The average stays flat. This demo exits 0.
+
+```sh
+uvx memora-checks@0.1.12 --demo    # Python 3.10+
+npx memora-checks@0.1.11 --demo    # Node.js 20+
+```
+
+<details>
+<summary><strong>Replay the 300 questions with Python</strong></summary>
 
 With Git and Python 3.10+ installed, use the standalone script. It reads the saved files locally without installing packages, running a model or rebuilding an index.
 
@@ -42,18 +78,11 @@ recall@5: 0.9267 before, 0.94 after (300 questions)
 
 **Exit code 1 is expected.** Eight questions lost a source. Try `--k 10` to see which ones still miss it. Add `--report-only` to inspect the results without failing the build.
 
-### Two questions, one command
-
-Pick either command for the built-in example. One question gains a source and one loses it. The average stays flat. This demo exits 0.
-
-```sh
-uvx memora-checks@0.1.12 --demo    # Python 3.10+
-npx memora-checks@0.1.11 --demo    # Node.js 20+
-```
+</details>
 
 ## Use it on your app
 
-Start with **five questions** you care about. Record the expected source and the ranked IDs returned before and after your change. Use stable IDs across versions. Choose `--k` to match how many passages reach your model.
+Start with **five questions** you cannot afford to break. [Size a broader sample](lab/02-smoke-tests/) before a release. Record the expected source and the ranked IDs returned before and after your change. Use stable IDs across versions. Choose `--k` to match how many passages reach your model.
 
 | If you already have… | Start here |
 | --- | --- |
@@ -122,6 +151,8 @@ memora-checks before.jsonl after.jsonl --k 5 --format html --output report.html 
 
 ## What it has found
 
+- **[Benchmark Lab 02](lab/02-smoke-tests/) · Can 20 questions catch the eight losses?** A random sample of 20 from the 300 LanceDB questions misses every loss 57.19% of the time. [Download the offline calculator](https://github.com/danielfullsite/memora-checks/raw/refs/heads/main/lab/02-smoke-tests/memora-lab-02.zip)
+- **[Benchmark Lab 01](lab/01-retrieval-depth/) · Does doubling search depth fix a model switch?** Switching from MiniLM-L6 to MPNet gained 367 top-three hits and lost 318. Looking six results deep recovered 170 of the losses. [Explore four changes offline](lab/) · [Try it on your own rankings](lab/01-retrieval-depth/#try-your-own-rankings)
 - **Six RAG libraries, two years apart.** Nothing got reliably worse. LangChain, LlamaIndex and txtai did not change a single question. LanceDB, Haystack and Chroma gained 68 and lost 31. [Report, data and scripts](reports/2026-12-two-year-upgrade/)
 - **Adding a reranker.** Across 3,672 public queries, a cross-encoder left Recall@10 identical and improved the ranking on average. It still left 214 queries with no relevant result in the top three, where they had one before. Another 405 gained one. [Method and data](research/rank-v4/)
 
